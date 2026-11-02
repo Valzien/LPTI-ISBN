@@ -135,6 +135,7 @@ LPTI_ISBN/
 ├── docs/
 │   ├── ANALISIS.md               # Tahap 1: kebutuhan, asumsi, arsitektur, alur status
 │   ├── ALUR.md                   # Peta alur (Mermaid): auth, pengajuan, verifikasi, notifikasi
+│   ├── TOKO.md                   # Rencana modul toko buku (Tahap 10-14)
 │   ├── DATABASE.md               # ERD & spesifikasi tabel
 │   ├── API.md                    # Kontrak API /api/v1
 │   ├── OTENTIKASI.md             # Arsitektur autentikasi BFF
@@ -395,6 +396,7 @@ npm start
 | [`docs/ANALISIS.md`](docs/ANALISIS.md) | Kebutuhan, asumsi, arsitektur, keputusan teknis, alur status, risiko |
 | [`docs/ALUR.md`](docs/ALUR.md) | Peta alur (diagram Mermaid siap flowchart): auth, pengajuan, verifikasi, notifikasi, guard akses |
 | [`docs/ALUR.drawio`](docs/ALUR.drawio) | Versi draw.io siap edit (3 halaman: alur end-to-end, status, masuk & guard) |
+| [`docs/TOKO.md`](docs/TOKO.md) | Rencana modul Unpam Press Store: ruang lingkup, skema (siap multi-penjual), status pesanan, endpoint, rencana Tahap 10–14 |
 | [`docs/DATABASE.md`](docs/DATABASE.md) | ERD (Mermaid) dan spesifikasi setiap tabel |
 | [`docs/API.md`](docs/API.md) | Kontrak API `/api/v1`: format respons, otorisasi, kode error |
 | [`docs/OTENTIKASI.md`](docs/OTENTIKASI.md) | Autentikasi BFF: Sanctum PAT, cookie httpOnly, proteksi route |
