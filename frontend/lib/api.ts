@@ -43,6 +43,21 @@ interface ApiFetchOptions {
   formData?: FormData;
   /** Sertakan token Bearer dari cookie. Default: true. */
   auth?: boolean;
+  /** Header tambahan, mis. `X-Cart-Token` untuk keranjang tamu toko. */
+  headers?: Record<string, string>;
+}
+
+/** URL absolut aset backend (cover produk, dsb.) dari path relatif API. */
+export function apiAssetUrl(path: string | null | undefined): string | null {
+  if (!path) {
+    return null;
+  }
+
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
 /** Membaca token sesi dari cookie httpOnly (sisi server saja). */
@@ -86,9 +101,12 @@ async function apiFetchEnvelope<T>(
   path: string,
   options: ApiFetchOptions,
 ): Promise<{ data: T; meta?: ApiMeta }> {
-  const { method = "GET", body, formData, auth = true } = options;
+  const { method = "GET", body, formData, auth = true, headers: extraHeaders } = options;
 
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...extraHeaders,
+  };
 
   if (auth) {
     const token = await getToken();
@@ -146,4 +164,23 @@ async function apiFetchEnvelope<T>(
   }
 
   return { data: payload.data, meta: payload.meta as ApiMeta | undefined };
+}
+
+/**
+ * Meminta respons mentah (bukan envelope JSON) — dipakai untuk mengunduh
+ * ekspor CSV lewat Route Handler tanpa membocorkan token ke browser.
+ */
+export async function apiRawFetch(path: string): Promise<Response> {
+  const headers: Record<string, string> = { Accept: "*/*" };
+  const token = await getToken();
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  return fetch(`${API_URL}${path}`, {
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
 }

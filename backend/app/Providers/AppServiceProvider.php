@@ -34,5 +34,22 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('register', function (Request $request) {
             return Limit::perMinute(3)->by($request->ip());
         });
+
+        // Toko: cegah spam keranjang/checkout/bukti bayar & tebak nomor pesanan.
+        RateLimiter::for('store-cart', function (Request $request) {
+            return Limit::perMinute(60)->by($request->header('X-Cart-Token') ?: $request->ip());
+        });
+
+        RateLimiter::for('store-checkout', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('store-proof', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('store-track', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
     }
 }

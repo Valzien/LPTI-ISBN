@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             DocumentRequirementSeeder::class,
+            StoreSeeder::class,
             UserSeeder::class,
             BookSubmissionSeeder::class,
         ]);

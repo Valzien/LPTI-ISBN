@@ -8,7 +8,11 @@ import {
   FileText,
   LayoutDashboard,
   type LucideIcon,
+  Package,
   ScrollText,
+  ShoppingBag,
+  Store,
+  Truck,
   User,
   UserRound,
   Users,
@@ -27,20 +31,26 @@ export interface NavItem {
 export const PEMOHON_NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/pengajuan", label: "Pengajuan Saya", icon: FileText },
+  { href: "/akun/pesanan", label: "Pesanan Toko", icon: ShoppingBag },
   { href: "/notifikasi", label: "Notifikasi", icon: Bell },
   { href: "/profil", label: "Profil Saya", icon: User },
 ];
 
-/** Item navigasi area admin (Tahap 6–7: verifikasi, laporan, akun, audit). */
+/** Item navigasi area admin (Tahap 6–7 + toko Tahap 10–14). */
 export const ADMIN_NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Dashboard Admin", icon: LayoutDashboard, exact: true },
   { href: "/admin/pengajuan", label: "Semua Pengajuan", icon: ClipboardCheck },
   { href: "/admin/pemohon", label: "Daftar Pemohon", icon: UserRound },
-  { href: "/admin/laporan", label: "Laporan", icon: FileBarChart },
+  { href: "/admin/laporan", label: "Laporan ISBN", icon: FileBarChart },
   { href: "/admin/notifikasi", label: "Notifikasi", icon: Bell },
   { href: "/admin/pengguna", label: "Pengguna", icon: Users },
   { href: "/admin/persyaratan", label: "Persyaratan Dokumen", icon: FileCheck },
   { href: "/admin/audit", label: "Log Audit", icon: ScrollText },
+  { href: "/admin/toko", label: "Dashboard Toko", icon: Store, exact: true },
+  { href: "/admin/toko/produk", label: "Produk Toko", icon: Package },
+  { href: "/admin/toko/pesanan", label: "Pesanan Toko", icon: ShoppingBag },
+  { href: "/admin/toko/ongkir", label: "Ongkir Toko", icon: Truck },
+  { href: "/admin/toko/laporan", label: "Laporan Toko", icon: FileBarChart },
 ];
 
 interface DashboardNavLinksProps {

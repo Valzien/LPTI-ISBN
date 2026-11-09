@@ -5,11 +5,24 @@ use App\Http\Controllers\Api\V1\AdminDashboardController;
 use App\Http\Controllers\Api\V1\AdminDocumentController;
 use App\Http\Controllers\Api\V1\AdminDocumentRequirementController;
 use App\Http\Controllers\Api\V1\AdminReportController;
+use App\Http\Controllers\Api\V1\AdminStoreDashboardController;
+use App\Http\Controllers\Api\V1\AdminStoreOrderController;
+use App\Http\Controllers\Api\V1\AdminStoreProductController;
+use App\Http\Controllers\Api\V1\AdminStoreReportController;
+use App\Http\Controllers\Api\V1\AdminStoreShippingZoneController;
 use App\Http\Controllers\Api\V1\AdminSubmissionController;
 use App\Http\Controllers\Api\V1\AdminUserController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DocumentRequirementController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\StoreCartController;
+use App\Http\Controllers\Api\V1\StoreCategoryController;
+use App\Http\Controllers\Api\V1\StoreCheckoutController;
+use App\Http\Controllers\Api\V1\StoreOrderController;
+use App\Http\Controllers\Api\V1\StoreProductController;
+use App\Http\Controllers\Api\V1\StoreSettingController;
+use App\Http\Controllers\Api\V1\StoreShippingZoneController;
+use App\Http\Controllers\Api\V1\StoreTrackController;
 use App\Http\Controllers\Api\V1\SubmissionController;
 use App\Http\Controllers\Api\V1\SubmissionDocumentController;
 use Illuminate\Support\Facades\Route;
@@ -24,10 +37,44 @@ Route::prefix('v1')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
+    /*
+    |--------------------------------------------------------------------------
+    | Toko Unpam Press — publik (docs/TOKO.md §10)
+    |--------------------------------------------------------------------------
+    | Keranjang & checkout boleh diakses tamu. Keranjang tamu memakai header
+    | X-Cart-Token; pesanan tamu memakai access_token pada query/header.
+    */
+    Route::prefix('store')->group(function () {
+        Route::get('products', [StoreProductController::class, 'index']);
+        Route::get('products/{slug}', [StoreProductController::class, 'show']);
+        Route::get('categories', [StoreCategoryController::class, 'index']);
+        Route::get('shipping-zones', [StoreShippingZoneController::class, 'index']);
+        Route::get('settings', [StoreSettingController::class, 'show']);
+        Route::post('track', [StoreTrackController::class, 'store'])->middleware('throttle:store-track');
+
+        Route::get('cart', [StoreCartController::class, 'index']);
+        Route::post('cart/items', [StoreCartController::class, 'storeItem'])->middleware('throttle:store-cart');
+        Route::patch('cart/items/{item}', [StoreCartController::class, 'updateItem'])->middleware('throttle:store-cart');
+        Route::delete('cart/items/{item}', [StoreCartController::class, 'destroyItem'])->middleware('throttle:store-cart');
+        Route::delete('cart', [StoreCartController::class, 'clear']);
+
+        Route::post('checkout', [StoreCheckoutController::class, 'store'])->middleware('throttle:store-checkout');
+
+        Route::get('orders/{orderNumber}', [StoreOrderController::class, 'show']);
+        Route::post('orders/{orderNumber}/cancel', [StoreOrderController::class, 'cancel']);
+        Route::post('orders/{orderNumber}/complete', [StoreOrderController::class, 'complete']);
+        Route::post('orders/{orderNumber}/payment-proof', [StoreOrderController::class, 'uploadProof'])
+            ->middleware('throttle:store-proof');
+        Route::get('payments/{payment}/proof', [StoreOrderController::class, 'downloadProof']);
+    });
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::put('me', [AuthController::class, 'update']);
         Route::post('logout', [AuthController::class, 'logout']);
+
+        // Riwayat pesanan toko milik akun yang login.
+        Route::get('store/orders', [StoreOrderController::class, 'index']);
 
         // Pengajuan & dokumen (docs/API.md §3.2 — Tahap 5).
         Route::get('document-requirements', [DocumentRequirementController::class, 'index']);
@@ -74,6 +121,35 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('users', AdminUserController::class)
                 ->only(['index', 'store', 'show', 'update', 'destroy'])
                 ->middleware('super_admin');
+
+            // ---------------------------------------------------------------
+            // Toko Unpam Press — kelola katalog, pesanan, ongkir, laporan.
+            // ---------------------------------------------------------------
+            Route::prefix('store')->group(function () {
+                Route::get('dashboard', [AdminStoreDashboardController::class, 'index']);
+
+                Route::get('products', [AdminStoreProductController::class, 'index']);
+                Route::get('products/{product}', [AdminStoreProductController::class, 'show']);
+                Route::post('products', [AdminStoreProductController::class, 'store']);
+                Route::put('products/{product}', [AdminStoreProductController::class, 'update']);
+                Route::delete('products/{product}', [AdminStoreProductController::class, 'destroy']);
+                Route::post('products/{product}/cover', [AdminStoreProductController::class, 'uploadCover']);
+
+                Route::get('orders', [AdminStoreOrderController::class, 'index']);
+                Route::get('orders/{order}', [AdminStoreOrderController::class, 'show']);
+                Route::post('orders/{order}/verify-payment', [AdminStoreOrderController::class, 'verifyPayment']);
+                Route::post('orders/{order}/reject-payment', [AdminStoreOrderController::class, 'rejectPayment']);
+                Route::post('orders/{order}/process', [AdminStoreOrderController::class, 'process']);
+                Route::post('orders/{order}/ship', [AdminStoreOrderController::class, 'ship']);
+                Route::post('orders/{order}/complete', [AdminStoreOrderController::class, 'complete']);
+                Route::post('orders/{order}/cancel', [AdminStoreOrderController::class, 'cancel']);
+
+                Route::apiResource('shipping-zones', AdminStoreShippingZoneController::class)
+                    ->except(['show']);
+
+                Route::get('reports/sales', [AdminStoreReportController::class, 'sales']);
+                Route::get('reports/sales.csv', [AdminStoreReportController::class, 'salesCsv']);
+            });
         });
     });
 });

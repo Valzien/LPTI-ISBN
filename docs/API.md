@@ -186,3 +186,70 @@ lintas origin di development — browser hanya bicara ke Next.js. Bila kelak
 dipilih pola stateful cookie (satu root domain), konfigurasi yang perlu
 disetel: `SANCTUM_STATEFUL_DOMAINS`, `SESSION_DOMAIN`, CORS
 `supports_credentials=true`, dan cookie CSRF — didokumentasikan di Tahap 4.
+
+---
+
+## 6. Modul Toko Unpam Press (v1.1)
+
+Semua endpoint memakai envelope standar (§1). Autentikasi admin memakai
+Bearer token Sanctum; tamu memakai header `X-Cart-Token` (keranjang) dan
+`?token=` / `X-Order-Token` (pesanan).
+
+### 6.1 Publik & pembeli
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/store/products` | Katalog aktif. Filter: `q`, `category` (slug), `sort` (`newest`, `price_asc`, `price_desc`, `title`), `price_min`, `price_max`, `featured`, `page`, `per_page`. |
+| GET | `/store/products/{slug}` | Detail produk tampil (404 bila nonaktif). |
+| GET | `/store/categories` | Kategori aktif + `products_count`. |
+| GET | `/store/shipping-zones` | Zona ongkir aktif. |
+| GET | `/store/settings` | Rekening transfer publik, kontak, batas bayar, driver pembayaran. |
+| POST | `/store/track` | Lacak tamu: `order_number` + `contact` (email/HP). Mengembalikan `access_token` bila cocok. |
+| GET | `/store/cart` | Isi keranjang (tamu via `X-Cart-Token`, login via token). |
+| POST | `/store/cart/items` | Tambah item `{store_product_id, quantity}`. |
+| PATCH | `/store/cart/items/{item}` | Ubah jumlah `{quantity}` (min. 1). |
+| DELETE | `/store/cart/items/{item}` | Hapus satu item. |
+| DELETE | `/store/cart` | Kosongkan keranjang. |
+| POST | `/store/checkout` | Buat pesanan dari keranjang. Body: kontak, alamat, `shipping_zone_id`, `notes`. Respons berisi `order` + `access_token`. |
+| GET | `/store/orders` | Riwayat pesanan pembeli login (paginasi). |
+| GET | `/store/orders/{order_number}` | Detail pesanan. Tamu wajib `?token=` atau header `X-Order-Token`. |
+| POST | `/store/orders/{order_number}/payment-proof` | Unggah bukti transfer (multipart `proof`; PDF/JPG/PNG, maks. 4 MB). |
+| POST | `/store/orders/{order_number}/cancel` | Batalkan dari `pending_payment`/`awaiting_confirmation`. Stok dikembalikan sekali. |
+| POST | `/store/orders/{order_number}/complete` | Konfirmasi terima, hanya dari `shipped`. |
+| GET | `/store/payments/{payment}/proof` | Unduh bukti transfer (privat; pemilik/admin). |
+
+### 6.2 Admin toko (`admin` / `super_admin`)
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/admin/store/dashboard` | Hitungan status, pendapatan hari ini, stok menipis, pesanan terbaru. |
+| GET | `/admin/store/products` | Daftar produk. Filter: `q`, `status` (`all`, `active`, `inactive`, `out_of_stock`), `category_id`, paginasi. |
+| GET | `/admin/store/products/{product}` | Detail produk untuk form edit. |
+| POST | `/admin/store/products` | Tambah produk. |
+| PUT | `/admin/store/products/{product}` | Ubah produk. |
+| DELETE | `/admin/store/products/{product}` | Hapus; otomatis diarsipkan bila sudah pernah dipesan. |
+| POST | `/admin/store/products/{product}/cover` | Unggah cover (multipart `cover`, maks. 4 MB). |
+| GET | `/admin/store/orders` | Daftar pesanan. Filter: `q`, `status`, `from`, `to`, paginasi. |
+| GET | `/admin/store/orders/{order}` | Detail pesanan + item, pembayaran, pengiriman, riwayat. |
+| POST | `/admin/store/orders/{order}/verify-payment` | Verifikasi bukti transfer terakhir. |
+| POST | `/admin/store/orders/{order}/reject-payment` | Tolak bukti `{reason}` (min. 5 karakter). |
+| POST | `/admin/store/orders/{order}/process` | Mulai proses (dari `paid`). |
+| POST | `/admin/store/orders/{order}/ship` | Input resi `{courier, service?, tracking_number, note?}`. |
+| POST | `/admin/store/orders/{order}/complete` | Tandai selesai (dari `shipped`). |
+| POST | `/admin/store/orders/{order}/cancel` | Batalkan `{reason}`; stok dikembalikan sekali. |
+| GET/POST | `/admin/store/shipping-zones` | Daftar / tambah zona ongkir. |
+| PUT/DELETE | `/admin/store/shipping-zones/{zone}` | Ubah / hapus zona (zona terpakai tidak bisa dihapus). |
+| GET | `/admin/store/reports/sales` | Laporan penjualan. Filter `from`, `to`. |
+| GET | `/admin/store/reports/sales.csv` | Ekspor CSV laporan penjualan. |
+
+### 6.3 Status pesanan
+
+`pending_payment` → `awaiting_confirmation` (bukti diunggah) → `paid`
+(diverifikasi admin) → `processing` → `shipped` → `completed`.
+Pesanan dapat menjadi `cancelled` (pembeli/admin) atau `expired` (batas
+`STORE_ORDER_EXPIRY_HOURS` lewat; command `store:expire-orders`).
+
+> Reservasi stok dilakukan saat checkout dengan `lockForUpdate`. Stok
+> dikembalikan tepat sekali (kolom `stock_restored_at`) saat pesanan menjadi
+> `cancelled`/`expired`. Bukti transfer disimpan privat dan tidak pernah
+> diekspos sebagai URL publik.

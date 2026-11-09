@@ -121,6 +121,17 @@ sudo -u www-data php artisan queue:work --tries=3 --timeout=90
 # supervisor: restart otomatis, jalankan minimal satu worker
 ```
 
+Jadwal wajib untuk toko (tambahkan ke cron `schedule:run`):
+
+```bash
+* * * * * cd /path/ke/backend && php artisan schedule:run >> /dev/null 2>&1
+```
+
+`store:expire-orders` menandai pesanan `pending_payment` yang melewati
+`STORE_ORDER_EXPIRY_HOURS` sebagai `expired` dan mengembalikan stok tepat
+sekali. Jadwalnya berjalan tiap 10 menit; halaman pesanan juga memicu
+pengecekan malas. Konfigurasi ada di `routes/console.php`.
+
 ## 3. Deployment frontend (Next.js 16)
 
 ### 3.1 Build produksi
@@ -188,6 +199,17 @@ Nilai wajib diubah dari default pengembangan:
 | `SANCTUM_STATEFUL_DOMAINS` | domain frontend, mis. `lpti-isbn.example.id` | Hanya bila memakai mode SPA stateful |
 | `MAIL_MAILER` | `log` (default) atau SMTP bila diaktifkan | Email sengaja tidak diaktifkan pada versi ini |
 | `QUEUE_CONNECTION` | `database` | Konsisten dengan worker |
+| `STORE_PAYMENT_DRIVER` | `manual` | Transfer manual + verifikasi admin (gateway menyusul) |
+| `STORE_BANK_NAME` | nama bank tujuan | Ditampilkan di halaman pesanan |
+| `STORE_BANK_ACCOUNT` | nomor rekening | Jangan hardcode di kode |
+| `STORE_BANK_HOLDER` | nama pemilik rekening | Ditampilkan di halaman pesanan |
+| `STORE_CONTACT_WHATSAPP` | nomor WA admin toko | Kontak publik toko |
+| `STORE_CONTACT_EMAIL` | email admin toko | Kontak publik toko |
+| `STORE_ORDER_EXPIRY_HOURS` | `24` | Batas bayar sebelum pesanan kedaluwarsa |
+| `STORE_COVER_DISK` | `s3` (wajib di produksi) | Container Render ephemeral — cover harus object storage |
+| `STORE_COVER_MAX_KB` | `4096` | Ukuran maksimum cover |
+| `STORE_PROOF_DISK` | `local` | Bukti transfer privat, diunduh lewat endpoint ber-otorisasi |
+| `STORE_PROOF_MAX_KB` | `4096` | Ukuran maksimum bukti transfer |
 
 > **Catatan** — `backend/.env.example` sengaja memakai placeholder
 > (`APP_KEY=` kosong, `DB_PASSWORD=` kosong) dan **tidak** memuat
@@ -389,6 +411,17 @@ neon deploy           # terapkan policy + refresh .env.local
    | `ADMIN_EMAIL` | email super_admin produksi |
    | `ADMIN_PASSWORD` | password kuat (bukan demo!) |
    | `ADMIN_NAME` | opsional, default `Admin Utama LPTI` |
+   | `STORE_PAYMENT_DRIVER` | `manual` |
+   | `STORE_BANK_NAME` | nama bank tujuan transfer |
+   | `STORE_BANK_ACCOUNT` | nomor rekening Unpam Press |
+   | `STORE_BANK_HOLDER` | nama pemilik rekening |
+   | `STORE_CONTACT_WHATSAPP` | nomor WA admin toko |
+   | `STORE_CONTACT_EMAIL` | email admin toko |
+   | `STORE_ORDER_EXPIRY_HOURS` | `24` |
+   | `STORE_COVER_DISK` | `s3` (bucket object storage) |
+   | `STORE_COVER_MAX_KB` | `4096` |
+   | `STORE_PROOF_DISK` | `local` |
+   | `STORE_PROOF_MAX_KB` | `4096` |
    | `TRUSTED_PROXIES` | opsional — lihat catatan 9.6 |
 
    > `DB_HOST` harus **endpoint direct** Neon (`ep-xxx.aws.neon.tech` tanpa
@@ -400,10 +433,13 @@ neon deploy           # terapkan policy + refresh .env.local
    `migrate --force` → seed persyaratan (hanya bila tabel kosong) + akun admin
    (idempoten) → `php artisan serve` di `$PORT`.
 5. **Catatan penyimpanan**: container Render bersifat **ephemeral** —
-   dokumen terunggah di `storage/app/private` **hilang** saat redeploy/restart
-   pada instance gratis. Untuk persistensi: instance berbayar + **Persistent
-   Disk** dengan mount path `/app/storage/app/private` (entrypoint membuat
-   ulang direktori bila mount mengosongkan path tersebut).
+   dokumen terunggah di `storage/app/private` dan cover toko di
+   `storage/app/public` **hilang** saat redeploy/restart pada instance gratis.
+   Untuk persistensi: instance berbayar + **Persistent Disk** dengan mount path
+   `/app/storage/app/private` (entrypoint membuat ulang direktori bila mount
+   mengosongkan path tersebut), dan untuk cover produksi gunakan **object
+   storage** (`STORE_COVER_DISK=s3` + kredensial `AWS_*` yang kompatibel S3/R2)
+   agar URL cover tetap stabil. Bukti transfer tetap privat di disk `local`.
 
 ### 9.5 Frontend di Vercel
 

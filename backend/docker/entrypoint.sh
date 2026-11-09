@@ -41,6 +41,12 @@ fi
 php artisan db:seed --class=DocumentRequirementSeeder --force
 php artisan db:seed --class=AdminUserSeeder --force
 
+# Fondasi toko (penjual Unpam Press, kategori, zona ongkir awal) — idempoten.
+php artisan db:seed --class=StoreSeeder --force
+
+# Tandai pesanan toko yang lewat batas bayar sebagai kedaluwarsa + balik stok.
+php artisan store:expire-orders
+
 # Worker antrean ringan di latar belakang. Notifikasi in-app tersimpan langsung
 # ke database; worker disiapkan agar tugas antrean tidak menumpuk bila fitur
 # berbasis tugas ditambahkan kelak (lihat docs/DEPLOYMENT.md §2.5).

@@ -31,16 +31,28 @@ export function SiteFooter() {
             Beranda
           </Link>
           <Link
-            href="/#alur"
+            href="/toko"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
-            Alur Pengajuan
+            Toko Buku
           </Link>
           <Link
-            href="/#persyaratan"
+            href="/ajukan-isbn#alur"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Alur Pengajuan ISBN
+          </Link>
+          <Link
+            href="/ajukan-isbn#persyaratan"
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             Persyaratan Dokumen
+          </Link>
+          <Link
+            href="/lacak"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Lacak Pesanan
           </Link>
           <Link
             href="/login"

@@ -42,6 +42,14 @@ class User extends Authenticatable
         return $this->hasMany(BookSubmission::class);
     }
 
+    /**
+     * Pesanan toko milik akun ini (tamu tidak punya akun).
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(StoreOrder::class);
+    }
+
     public function notifications(): MorphMany
     {
         return $this->morphMany(DatabaseNotification::class, 'notifiable')->orderByDesc('created_at');

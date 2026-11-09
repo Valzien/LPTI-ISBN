@@ -4,8 +4,9 @@ Dokumen ini menjawab: **"toko buku Unpam Press harus ada apa aja?"**
 Isinya ruang lingkup, skema data, alur, endpoint, dan rencana bertahap —
 cukup detail untuk langsung dieksekusi, tapi belum mengubah kode apa pun.
 
-> **Status:** rencana (belum diimplementasi). Modul ISBN (Tahap 1–9) sudah
-> berjalan; modul toko menjadi Tahap 10 dan seterusnya.
+> **Status:** diimplementasikan (Tahap 10–14) di branch lokal `feat/unpam-press-store`.
+> Backend + frontend toko sudah berjalan dan teruji; belum di-push/deploy ke produksi.
+> Modul ISBN Tahap 1–9 tetap seperti semula.
 
 ---
 
@@ -522,3 +523,56 @@ Setiap tahap: test + `pint` + `eslint` + `next build`, lalu update `docs/DATABAS
 - `docs/DEPLOYMENT.md` — env baru: `STORE_PAYMENT_DRIVER`, `STORE_BANK_*`,
   `STORE_COVER_DISK`, `STORE_CONTACT_*`, plus catatan object storage
 - `README.md` — status modul toko
+
+---
+
+## 20. Status implementasi (9 November 2026)
+
+### Backend — selesai
+- 11 migrasi toko: `sellers`, `store_categories`, `store_products`,
+  `store_shipping_zones`, `store_carts`, `store_cart_items`, `store_orders`,
+  `store_order_items`, `store_payments`, `store_shipments`,
+  `store_order_status_histories`.
+- Enum `OrderStatus`, `PaymentStatus`, `PaymentMethod`; 11 model + relasi;
+  factory semua model; seeder `StoreSeeder` + `StoreDemoProductSeeder`.
+- Service: `CartService`, `CheckoutService`, `OrderStatusService`,
+  `PaymentService`, `OrderNumberGenerator` (reservasi stok dengan
+  `lockForUpdate`, pengembalian stok tepat sekali via `stock_restored_at`).
+- Controller publik (katalog, keranjang, checkout, pesanan, lacak, bukti
+  transfer) dan admin (produk + cover, pesanan, zona ongkir, dasbor, laporan
+  + CSV). Semua aksi admin masuk audit log.
+- Rate limiter `store-cart`, `store-checkout`, `store-proof`, `store-track`;
+  command `store:expire-orders` + jadwal tiap 10 menit; notifikasi in-app
+  `StoreOrderStatusChanged`.
+- 27 feature test toko; total **187 test lulus** (`php artisan test --compact`).
+
+### Frontend — selesai
+- Landing `/` dua pilar; konten ISBN dipindah ke `/ajukan-isbn`.
+- Halaman publik: `/toko`, `/toko/[slug]`, `/keranjang`, `/checkout`,
+  `/pesanan/[nomor]` (token tamu), `/lacak`, dan `/akun/pesanan`.
+- Halaman admin: `/admin/toko` (dasbor), `produk` (list/baru/ubah + cover),
+  `pesanan` (list/detail + aksi verifikasi/kirim/batal), `ongkir`, `laporan`
+  (+ unduh CSV lewat Route Handler BFF).
+- Keranjang tamu memakai cookie httpOnly `store_cart_token`; bukti transfer
+  diunduh lewat proxy `/api/store/payments/[id]/proof` (token tetap di server).
+- Navigasi publik & sidebar admin diperbarui; `npm run lint` dan
+  `npm run build` sukses (40 rute).
+
+### Menjalankan lokal
+```powershell
+cd backend
+php artisan migrate --env=local
+php artisan db:seed --env=local
+php artisan storage:link --env=local
+php artisan serve --env=local          # http://localhost:8000
+
+cd ..\frontend
+npm run dev                            # http://localhost:3000
+```
+Akun demo admin: `admin.utama@example.com` / `password` (dari `UserSeeder`).
+
+### Belum termasuk v1
+- Payment gateway otomatis (driver `manual`; kolom `provider` disiapkan).
+- UI multi-penjual (skema `sellers` + `seller_id` sudah siap).
+- Object storage cover untuk produksi (lokal memakai disk `public`).
+- Notifikasi email/WhatsApp otomatis (saat ini notifikasi in-app).

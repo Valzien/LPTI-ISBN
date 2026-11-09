@@ -1,4 +1,4 @@
-import { BookMarked } from "lucide-react";
+import { BookMarked, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
 import { PublicMobileNav } from "@/components/public-mobile-nav";
@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 
 const NAV_LINKS = [
   { href: "/", label: "Beranda" },
-  { href: "/#alur", label: "Alur Pengajuan" },
-  { href: "/#persyaratan", label: "Persyaratan" },
+  { href: "/toko", label: "Toko Buku" },
+  { href: "/ajukan-isbn", label: "Ajukan ISBN" },
+  { href: "/lacak", label: "Lacak Pesanan" },
 ];
 
 /** Header halaman publik (beranda, login, daftar) — desktop + mobile. */
@@ -42,6 +43,14 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Keranjang belanja"
+            render={<Link href="/keranjang" />}
+          >
+            <ShoppingCart />
+          </Button>
           <Button
             variant="outline"
             size="sm"

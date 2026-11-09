@@ -1,15 +1,18 @@
 import {
   ArrowRight,
+  BookOpen,
+  CheckCircle2,
   ClipboardList,
   FileUp,
-  PenLine,
-  ShieldCheck,
+  PackageCheck,
+  ShoppingBag,
   Stamp,
-  UserPlus,
+  Truck,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/status-badge";
+import { ProductCard } from "@/components/store/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,271 +22,303 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { SubmissionStatus } from "@/lib/types";
-import { STATUS_ORDER } from "@/lib/status";
+import { fetchStoreProducts } from "@/lib/store";
+import type { StoreProduct } from "@/lib/types";
 
-const LANGKAH = [
+export const metadata = {
+  title: "LPTI-ISBN × Unpam Press",
+  description:
+    "Ajukan ISBN buku dan belanja buku terbitan Unpam Press langsung dari satu tempat.",
+};
+
+const LANGKAH_ISBN = [
   {
-    nomor: "1",
-    judul: "Daftar akun pemohon",
-    isi: "Buat akun dengan data diri yang valid, lalu tunggu verifikasi admin.",
-    icon: UserPlus,
-  },
-  {
-    nomor: "2",
-    judul: "Siapkan pengajuan",
-    isi: "Isi data buku dan unggah dokumen sesuai persyaratan yang berlaku.",
+    judul: "Daftar & isi data",
+    isi: "Buat akun pemohon, lengkapi data buku, dan unggah dokumen persyaratan.",
     icon: FileUp,
   },
   {
-    nomor: "3",
-    judul: "Verifikasi oleh admin",
-    isi: "Admin meninjau kelengkapan. Bila perlu perbaikan, Anda menerima catatan revisi.",
+    judul: "Verifikasi admin",
+    isi: "Tim memeriksa kelengkapan. Bila perlu revisi, lo dapat catatannya.",
     icon: ClipboardList,
   },
   {
-    nomor: "4",
-    judul: "Pencatatan ISBN",
-    isi: "Setelah disetujui, nomor ISBN yang telah sah ditetapkan dicatat oleh admin.",
+    judul: "ISBN dicatat",
+    isi: "Nomor ISBN sah dicatat admin beserta riwayat status pengajuan.",
     icon: Stamp,
   },
 ];
 
-/**
- * DATA CONTOH (preview Tahap 3) — daftar riil dikelola admin lewat API
- * dan dapat berubah sewaktu-waktu (master prompt §Persyaratan Dokumen).
- */
-const PERSYARATAN_CONTOH = [
-  {
-    nama: "KTP Penulis / Surat Keterangan Penerbit",
-    ket: "Identitas pemohon dalam satu berkas PDF atau foto.",
-  },
-  {
-    nama: "Surat Pernyataan Keaslian Naskah",
-    ket: "Ditandatangani penulis atau penerbit yang bertanggung jawab.",
-  },
-  {
-    nama: "Sinopsis Buku",
-    ket: "Ringkasan isi buku, kurang lebih satu halaman.",
-  },
-  {
-    nama: "Contoh Isi / Sampul Buku",
-    ket: "Beberapa halaman awal naskah dan desain sampul.",
-  },
+const PILLAR_TOKO = [
+  "Katalog buku resmi Unpam Press",
+  "Checkout tamu tanpa wajib daftar",
+  "Transfer manual diverifikasi admin",
+  "Ongkir flat per zona + resi manual",
 ];
 
-const PENJELASAN_STATUS: Record<SubmissionStatus, string> = {
-  draft: "Pengajuan sedang disiapkan dan belum dikirim.",
-  submitted: "Sudah dikirim, menunggu pemeriksaan verifikator.",
-  under_review: "Sedang diperiksa oleh tim verifikasi.",
-  needs_revision: "Perlu perbaikan — catatan revisi dikirim ke pemohon.",
-  resubmitted: "Revisi telah dikirim ulang dan menunggu pemeriksaan.",
-  approved_for_processing:
-    "Disetujui untuk diproses lebih lanjut (belum berarti ISBN diterbitkan).",
-  isbn_assigned: "Nomor ISBN yang sah telah dicatat oleh admin.",
-  rejected: "Pengajuan ditolak beserta alasannya.",
-};
+/** Mengambil produk unggulan; fallback ke produk terbaru bila kosong. */
+async function produkBeranda(): Promise<StoreProduct[]> {
+  try {
+    const unggulan = await fetchStoreProducts({
+      featured: true,
+      per_page: 4,
+    });
 
-function JudulSeksi({
-  eyebrow,
-  judul,
-  deskripsi,
-}: {
-  eyebrow: string;
-  judul: string;
-  deskripsi: string;
-}) {
-  return (
-    <div className="mb-8 max-w-2xl space-y-2">
-      <p className="text-xs font-medium tracking-wide text-primary uppercase">
-        {eyebrow}
-      </p>
-      <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
-        {judul}
-      </h2>
-      <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-        {deskripsi}
-      </p>
-    </div>
-  );
+    if (unggulan.data.length > 0) {
+      return unggulan.data;
+    }
+
+    const terbaru = await fetchStoreProducts({ per_page: 4 });
+
+    return terbaru.data;
+  } catch {
+    // Backend belum berjalan — beranda tetap tampil tanpa katalog.
+    return [];
+  }
 }
 
-export default function BerandaPage() {
+export default async function BerandaPage() {
+  const produk = await produkBeranda();
+
   return (
     <>
-      {/* Hero */}
       <section className="border-b bg-muted/20">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:py-24">
-          <div className="max-w-3xl space-y-6">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <div className="space-y-6">
             <Badge variant="outline" className="gap-1.5">
-              <ShieldCheck className="size-3.5" />
-              Platform independen — bukan portal resmi Perpusnas
+              <BookOpen className="size-3.5" />
+              LPTI-ISBN × Unpam Press
             </Badge>
             <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Kelola pengajuan ISBN buku Anda secara tertib dan terlacak
+              Terbitkan ISBN, lalu jual bukunya di satu tempat.
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-lg">
-              LPTI-ISBN membantu penulis dan penerbit menyiapkan pengajuan
-              ISBN, mengunggah dokumen persyaratan, dan memantau proses
-              verifikasi — lengkap dengan riwayat setiap perubahan status.
+              Urus pendaftaran ISBN secara tertib dan belanja buku terbitan
+              Unpam Press langsung dari katalog resmi. Satu akun untuk dua
+              kebutuhan.
             </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button size="lg" render={<Link href="/register" />}>
-                Daftar Sekarang
-                <ArrowRight />
+            <div className="flex flex-wrap gap-3">
+              <Button size="lg" render={<Link href="/toko" />}>
+                <ShoppingBag />
+                Belanja Buku
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                render={<Link href="/login" />}
+                render={<Link href="/ajukan-isbn" />}
               >
-                Masuk
-              </Button>
-              <Button
-                variant="ghost"
-                size="lg"
-                render={<Link href="/#alur" />}
-              >
-                Lihat alur pengajuan
+                Ajukan ISBN
+                <ArrowRight />
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Nomor ISBN tidak pernah dibuat otomatis oleh sistem — hanya
-              dicatat oleh admin setelah ditetapkan secara sah.
+              Toko memakai pembayaran transfer manual yang diverifikasi admin.
+              Nomor ISBN hanya dicatat setelah ditetapkan secara sah.
             </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <Card className="gap-3">
+              <CardHeader>
+                <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Stamp className="size-5" />
+                </span>
+                <CardTitle className="text-base">Pendaftaran ISBN</CardTitle>
+                <CardDescription>
+                  Ajukan, unggah dokumen, dan pantau verifikasi.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-2"
+                  render={<Link href="/ajukan-isbn" />}
+                >
+                  Lihat alur pengajuan
+                  <ArrowRight />
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="gap-3">
+              <CardHeader>
+                <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <ShoppingBag className="size-5" />
+                </span>
+                <CardTitle className="text-base">Toko Buku</CardTitle>
+                <CardDescription>
+                  Beli buku Unpam Press, tamu juga bisa checkout.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="-ml-2"
+                  render={<Link href="/toko" />}
+                >
+                  Buka katalog
+                  <ArrowRight />
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
 
-      {/* Alur */}
-      <section id="alur" className="scroll-mt-20">
+      <section id="toko">
         <div className="mx-auto w-full max-w-6xl px-4 py-16">
-          <JudulSeksi
-            eyebrow="Alur Pengajuan"
-            judul="Empat langkah dari naskah hingga pencatatan ISBN"
-            deskripsi="Setiap tahap tercatat otomatis dalam histori status, sehingga Anda selalu tahu posisi pengajuan."
-          />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {LANGKAH.map((langkah) => (
-              <Card key={langkah.nomor}>
-                <CardHeader>
-                  <span className="mb-1 flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <langkah.icon className="size-5" />
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2">
+              <p className="text-xs font-medium tracking-wide text-primary uppercase">
+                Katalog Unpam Press
+              </p>
+              <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+                Buku pilihan dari penerbit kampus
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Harga, stok, dan cover diperbarui langsung oleh admin toko.
+              </p>
+            </div>
+            <Button variant="outline" render={<Link href="/toko" />}>
+              Lihat semua buku
+              <ArrowRight />
+            </Button>
+          </div>
+
+          {produk.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+              {produk.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="py-8 text-center text-sm text-muted-foreground">
+                Katalog belum tersedia. Jalankan backend lokal dan seeder toko
+                untuk melihat contoh produk.
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </section>
+
+      <section className="border-y bg-muted/20">
+        <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-16 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <Badge variant="secondary" className="w-fit">
+                 Pilar 1 — ISBN
+              </Badge>
+              <CardTitle className="pt-2 text-xl">Pendaftaran ISBN</CardTitle>
+              <CardDescription>
+                Proses yang terlacak dari pengajuan sampai nomor dicatat.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {LANGKAH_ISBN.map((langkah, index) => (
+                <div key={langkah.judul} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    {index + 1}
                   </span>
-                  <CardTitle className="text-base">
-                    <span className="mr-1.5 text-muted-foreground">
-                      {langkah.nomor}.
-                    </span>
-                    {langkah.judul}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm text-muted-foreground">
-                  {langkah.isi}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Persyaratan */}
-      <section
-        id="persyaratan"
-        className="scroll-mt-20 border-y bg-muted/20"
-      >
-        <div className="mx-auto w-full max-w-6xl px-4 py-16">
-          <JudulSeksi
-            eyebrow="Persyaratan Dokumen"
-            judul="Dokumen yang umumnya disiapkan"
-            deskripsi="Daftar persyaratan bersifat dinamis dan sepenuhnya dikelola oleh admin platform."
-          />
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">Data contoh (preview)</Badge>
-            <p className="text-xs text-muted-foreground">
-              Nama dan ketentuan di bawah ini adalah data sementara untuk
-              pratinjau tampilan dan akan diganti dengan data dari admin.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {PERSYARATAN_CONTOH.map((syarat) => (
-              <Card key={syarat.nama}>
-                <CardHeader>
-                  <CardTitle className="text-base">{syarat.nama}</CardTitle>
-                  <CardDescription>{syarat.ket}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Badge variant="outline">Wajib</Badge>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Status */}
-      <section id="status">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16">
-          <JudulSeksi
-            eyebrow="Pelacakan Status"
-            judul="Delapan status resmi untuk setiap pengajuan"
-            deskripsi="Perubahan status hanya terjadi melalui transisi yang sah dan tercatat dalam histori beserta pelakunya."
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            {STATUS_ORDER.map((status) => (
-              <div
-                key={status}
-                className="flex items-start gap-3 rounded-xl border bg-card p-4"
-              >
-                <StatusBadge status={status} className="mt-0.5 shrink-0" />
-                <p className="text-sm leading-snug text-muted-foreground">
-                  {PENJELASAN_STATUS[status]}
-                </p>
+                  <div>
+                    <p className="text-sm font-medium">{langkah.judul}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {langkah.isi}
+                    </p>
+                  </div>
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button render={<Link href="/register" />}>Daftar</Button>
+                <Button
+                  variant="outline"
+                  render={<Link href="/ajukan-isbn" />}
+                >
+                  Detail alur & persyaratan
+                </Button>
               </div>
-            ))}
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Label dan urutan ini selaras dengan definisi status di backend.
-          </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <Badge variant="secondary" className="w-fit">
+                Pilar 2 — Toko
+              </Badge>
+              <CardTitle className="pt-2 text-xl">Toko Buku</CardTitle>
+              <CardDescription>
+                Belanja tanpa ribet, status pesanan bisa dilacak.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {PILLAR_TOKO.map((item) => (
+                <div key={item} className="flex items-start gap-2 text-sm">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </div>
+              ))}
+              <div className="grid gap-2 pt-2 sm:grid-cols-3">
+                <div className="rounded-lg border bg-card p-3">
+                  <Wallet className="mb-1.5 size-4 text-primary" />
+                  <p className="text-xs font-medium">Transfer manual</p>
+                  <p className="text-xs text-muted-foreground">
+                    Verifikasi admin
+                  </p>
+                </div>
+                <div className="rounded-lg border bg-card p-3">
+                  <Truck className="mb-1.5 size-4 text-primary" />
+                  <p className="text-xs font-medium">Ongkir flat</p>
+                  <p className="text-xs text-muted-foreground">Per zona</p>
+                </div>
+                <div className="rounded-lg border bg-card p-3">
+                  <PackageCheck className="mb-1.5 size-4 text-primary" />
+                  <p className="text-xs font-medium">Resi manual</p>
+                  <p className="text-xs text-muted-foreground">
+                    Dilacak pembeli
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button render={<Link href="/toko" />}>Belanja Sekarang</Button>
+                <Button
+                  variant="outline"
+                  render={<Link href="/lacak" />}
+                >
+                  Lacak Pesanan
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
-      {/* Ajakan */}
-      <section className="border-t bg-muted/20">
+      <section>
         <div className="mx-auto w-full max-w-6xl px-4 py-16">
           <Card className="items-center gap-4 bg-primary text-primary-foreground sm:flex-row sm:justify-between sm:gap-8 sm:px-8">
             <CardHeader className="sm:gap-1">
               <CardTitle className="text-xl text-primary-foreground">
-                Siap mengajukan buku Anda?
+                Dua kebutuhan, satu tempat.
               </CardTitle>
               <CardDescription className="text-primary-foreground/80">
-                Buat akun pemohon, siapkan dokumen, dan lacak prosesnya hingga
-                pencatatan ISBN.
+                Mulai dari mengajukan ISBN atau cari buku untuk dibaca hari ini.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex shrink-0 flex-wrap gap-3">
-              <Button
-                variant="secondary"
-                render={<Link href="/register" />}
-              >
-                Daftar
+              <Button variant="secondary" render={<Link href="/toko" />}>
+                <ShoppingBag />
+                Toko Buku
               </Button>
               <Button
                 variant="outline"
                 className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
-                render={<Link href="/login" />}
+                render={<Link href="/ajukan-isbn" />}
               >
-                Masuk
+                Ajukan ISBN
               </Button>
             </CardContent>
           </Card>
-          <div className="mt-6 flex items-start gap-2 text-xs text-muted-foreground">
-            <PenLine className="mt-0.5 size-3.5 shrink-0" />
-            <p>
-              LPTI-ISBN bukan situs resmi pemerintah dan tidak menerbitkan
-              nomor ISBN. Nomor hanya dicatat setelah ditetapkan oleh pihak
-              yang berwenang sesuai ketentuan yang berlaku.
-            </p>
-          </div>
         </div>
       </section>
     </>

@@ -28,6 +28,7 @@ export const config = {
     "/dashboard/:path*",
     "/pengajuan/:path*",
     "/profil/:path*",
+    "/akun/:path*",
     "/admin/:path*",
   ],
 };

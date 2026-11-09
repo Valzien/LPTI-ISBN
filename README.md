@@ -71,6 +71,20 @@ Laravel 13 sebagai REST API dan Next.js 16 sebagai antarmuka web.
 **Admin utama (`super_admin`)**
 - Seluruh kemampuan admin, ditambah kelola akun pengguna (buat/ubah/hapus).
 
+**Toko Buku Unpam Press (Tahap 10–14)**
+- Landing dua pilar: pendaftaran ISBN + toko buku; katalog publik dengan
+  pencarian, kategori, urutan harga, dan paginasi.
+- Keranjang tamu (cookie httpOnly) maupun akun; checkout tamu tanpa daftar.
+- Pembayaran **transfer manual** + unggah bukti; verifikasi/tolak oleh admin.
+- Ongkir **flat per zona** (opsi gratis ongkir), resi diinput manual.
+- Status pesanan: menunggu bayar → menunggu verifikasi → dibayar → diproses →
+  dikirim → selesai (batal/kedaluwarsa dengan pengembalian stok otomatis).
+- Lacak pesanan tamu via nomor pesanan + email/HP (token akses acak).
+- Admin toko: dasbor, CRUD produk + cover, pesanan, zona ongkir, laporan
+  penjualan + ekspor CSV.
+- Skema siap multi-penjual (`sellers`, `seller_id`) dan siap payment gateway
+  (`provider`, `provider_reference`) tanpa mengaktifkannya di v1.
+
 ---
 
 ## Komponen dan stack
@@ -186,10 +200,19 @@ Jalankan migrasi, seeder, dan server:
 ```powershell
 php artisan migrate
 php artisan db:seed
+php artisan storage:link          # cover toko di disk public (lokal)
 php artisan serve                 # http://localhost:8000
 ```
 
 Cek kesehatan backend: <http://localhost:8000/up> harus mengembalikan `200`.
+
+> **Isolasi lokal (disarankan).** Agar tidak menyentuh database produksi,
+> buat `backend/.env.local` (gitignored) berisi SQLite
+> (`DB_CONNECTION=sqlite`, `DB_DATABASE=database/dev.sqlite`) lalu jalankan
+> semua perintah dengan `--env=local`, mis. `php artisan migrate --env=local`
+> dan `php artisan serve --env=local`. Seed toko: `php artisan db:seed
+> --class=StoreSeeder --env=local` (produk demo hanya dibuat saat
+> `APP_ENV=local`).
 
 ### 2. Frontend (Next.js)
 
@@ -430,6 +453,15 @@ Batasan laju: login 5 permintaan/menit per email+IP, registrasi 3/menit per IP.
 - [x] **Tahap 7** — Notifikasi, pencarian, dan laporan
 - [x] **Tahap 8** — Pengujian dan hardening
 - [x] **Tahap 9** — Dokumentasi dan deployment
+- [x] **Tahap 10** — Fondasi toko + landing dua pilar
+- [x] **Tahap 11** — Katalog, kategori, dan detail produk
+- [x] **Tahap 12** — Keranjang & checkout (tamu + akun)
+- [x] **Tahap 13** — Pembayaran manual, verifikasi, pengiriman
+- [x] **Tahap 14** — Laporan, polish UI, dokumentasi toko
+
+> Modul toko (Tahap 10–14) diimplementasikan **lokal** pada branch
+> `feat/unpam-press-store` dan **belum di-deploy**. Produksi masih menjalankan
+> modul ISBN Tahap 1–9 sampai branch ini di-merge dan env toko diisi.
 
 ### Status produksi (per 20 Oktober 2026)
 

@@ -27,6 +27,8 @@ class NotificationResource extends JsonResource
             'message' => $data['message'] ?? null,
             'submission_id' => $data['submission_id'] ?? null,
             'submission_number' => $data['submission_number'] ?? null,
+            'order_id' => $data['order_id'] ?? null,
+            'order_number' => $data['order_number'] ?? null,
             'status' => $data['status'] ?? null,
             'status_label' => $data['status_label'] ?? null,
             'is_read' => $this->read_at !== null,
