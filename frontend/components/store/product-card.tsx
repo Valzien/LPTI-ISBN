@@ -1,9 +1,6 @@
-/* eslint-disable @next/next/no-img-element */
-import { BookOpen, ImageOff } from "lucide-react";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
-import { apiAssetUrl } from "@/lib/api";
+import { EditionCover } from "@/components/store/edition-cover";
 import { formatRupiah } from "@/lib/format";
 import type { StoreProduct } from "@/lib/types";
 
@@ -13,67 +10,53 @@ interface ProductCardProps {
   showPrice?: boolean;
 }
 
-/**
- * Kartu produk katalog toko. Memakai <img> biasa agar host cover (backend
- * lokal / object storage produksi) tidak perlu didaftarkan di next.config.
- */
+/** Kartu edisi katalog: sampul, nomor edisi, harga, dan status stok. */
 export function ProductCard({ product, showPrice = true }: ProductCardProps) {
-  const cover = apiAssetUrl(product.cover_url);
   const habis = product.stock < 1;
 
   return (
     <Link
       href={`/toko/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10 transition-shadow hover:shadow-md"
+      className="group press-misregister flex flex-col border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
     >
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-muted">
-        {cover ? (
-          <img
-            src={cover}
-            alt={`Cover ${product.title}`}
-            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
-            <ImageOff className="size-8" />
-            <span className="text-xs">Belum ada cover</span>
-          </div>
-        )}
-
-        <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
-          {product.is_featured ? <Badge>Unggulan</Badge> : null}
-          {habis ? <Badge variant="destructive">Stok habis</Badge> : null}
+      <div className="relative aspect-[3/4] w-full overflow-hidden border-b border-border bg-muted">
+        <div className="size-full transition-transform duration-300 group-hover:scale-[1.02]">
+          <EditionCover product={product} />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <p className="text-xs text-muted-foreground">
-          {product.category?.name ?? "Umum"}
-        </p>
-        <h3 className="line-clamp-2 text-sm leading-snug font-medium">
+      <div className="flex flex-1 flex-col gap-2 p-3.5">
+        <div className="flex items-center justify-between gap-2 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+          <span className="line-clamp-1">
+            {product.category?.name ?? "Umum"}
+          </span>
+          <span className="shrink-0">
+            Edisi {String(product.id).padStart(3, "0")}
+          </span>
+        </div>
+
+        <h3 className="line-clamp-2 font-heading text-base leading-tight font-semibold">
           {product.title}
         </h3>
         <p className="line-clamp-1 text-xs text-muted-foreground">
           {product.author}
         </p>
 
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex items-end justify-between gap-2 border-t border-border pt-2.5">
           {showPrice ? (
-            <span className="text-sm font-semibold">
+            <span className="font-mono text-sm font-semibold tabular-nums">
               {formatRupiah(product.price)}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <BookOpen className="size-3" />
-              {product.stock} stok
-            </span>
+            <span className="text-xs text-muted-foreground">Tanpa harga</span>
           )}
-          {showPrice ? (
-            <span className="text-xs text-muted-foreground">
-              Stok {product.stock}
-            </span>
-          ) : null}
+          <span
+            className={`font-mono text-[0.6875rem] tracking-[0.08em] uppercase ${
+              habis ? "text-press-red" : "text-muted-foreground"
+            }`}
+          >
+            {habis ? "Habis" : `Stok ${product.stock}`}
+          </span>
         </div>
       </div>
     </Link>

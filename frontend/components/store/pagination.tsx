@@ -56,6 +56,7 @@ export function Pagination({
       <Button
         variant="outline"
         size="sm"
+        className="h-10 px-3 text-xs"
         disabled={currentPage <= 1}
         render={
           currentPage > 1 ? (
@@ -72,6 +73,8 @@ export function Pagination({
           key={page}
           variant={page === currentPage ? "default" : "outline"}
           size="sm"
+          className="h-10 min-w-10 px-3 text-xs"
+          aria-current={page === currentPage ? "page" : undefined}
           render={<Link href={buildHref(basePath, page, query)} />}
         >
           {page}
@@ -81,6 +84,7 @@ export function Pagination({
       <Button
         variant="outline"
         size="sm"
+        className="h-10 px-3 text-xs"
         disabled={currentPage >= lastPage}
         render={
           currentPage < lastPage ? (

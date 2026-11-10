@@ -1,57 +1,41 @@
-import { Search } from "lucide-react";
 import Link from "next/link";
 
 import { TrackOrderForm } from "@/components/store/track-order-form";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 export const metadata = { title: "Lacak Pesanan" };
 
 export default function LacakPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10">
-      <div className="mb-8 space-y-2">
-        <p className="text-xs font-medium tracking-wide text-primary uppercase">
+    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-12">
+      <div className="border-b border-border pb-5">
+        <h1 className="font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] sm:text-4xl">
           Lacak Pesanan
-        </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Cek Status Pesanan
         </h1>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
           Tamu bisa melacak pesanan pakai nomor pesanan + email/nomor HP yang
           dipakai saat checkout. Hasil pelacakan membuka halaman pesanan
           lengkap.
         </p>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Search className="size-4" />
-            Data Pesanan
-          </CardTitle>
-          <CardDescription>
-            Nomor pesanan ada di halaman setelah checkout (format
-            UP-YYYYMMDD-XXXX).
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <section className="mt-6 border border-border bg-sheet p-5 sm:p-6">
+        <h2 className="font-heading text-xl font-semibold">Data Pesanan</h2>
+        <p className="mt-1 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+          Nomor pesanan tampil di halaman setelah checkout, dengan format
+          UP-YYYYMMDD-XXXX.
+        </p>
+        <div className="mt-5">
           <TrackOrderForm />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       <p className="mt-6 text-sm text-muted-foreground">
         Punya akun?{" "}
         <Link
           href="/akun/pesanan"
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="font-semibold text-press-blue underline-offset-4 hover:underline"
         >
-          Lihat semua pesanan lo
+          Lihat semua pesananmu
         </Link>{" "}
         tanpa perlu token.
       </p>

@@ -62,7 +62,7 @@ export const STATUS_META: Record<SubmissionStatus, StatusMeta> = {
   approved_for_processing: {
     label: "Disetujui untuk Diproses",
     variant: "default",
-    className: "bg-emerald-600! text-white!",
+    className: "bg-emerald-700! text-white!",
     editable: false,
     terminal: false,
   },

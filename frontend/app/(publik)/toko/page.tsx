@@ -5,18 +5,8 @@ import { Pagination } from "@/components/store/pagination";
 import { ProductCard } from "@/components/store/product-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  fetchStoreCategories,
-  fetchStoreProducts,
-} from "@/lib/store";
+import { fetchStoreCategories, fetchStoreProducts } from "@/lib/store";
 import type { ApiMeta, StoreCategory, StoreProduct } from "@/lib/types";
 
 export const metadata = {
@@ -37,6 +27,9 @@ const SORT_OPTIONS = [
   { value: "price_desc", label: "Harga termahal" },
   { value: "title", label: "Judul A–Z" },
 ];
+
+const SELECT_CLASS =
+  "h-11 w-full rounded-sm border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
 
 export default async function TokoPage({
   searchParams,
@@ -79,87 +72,108 @@ export default async function TokoPage({
     categories = kategori;
   } catch {
     galat =
-      "Katalog belum bisa dimuat. Pastikan backend berjalan, lalu coba lagi.";
+      "Katalog belum bisa dimuat. Coba muat ulang halaman atau kembali sebentar lagi.";
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10">
-      <div className="mb-8 space-y-2">
-        <p className="text-xs font-medium tracking-wide text-primary uppercase">
-          Toko Buku
-        </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          Katalog Unpam Press
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Beli langsung dari penerbit. Checkout tanpa akun pun bisa — simpan
-          link pesanan untuk melacak status.
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <h1 className="font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] sm:text-4xl">
+            Katalog Unpam Press
+          </h1>
+          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+            Beli langsung dari penerbit. Checkout tanpa akun pun bisa — simpan
+            tautan pesanan untuk melacak status dan mengunggah bukti transfer.
+          </p>
+        </div>
+        <p className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
+          Lembar 01 · {meta.total} edisi
         </p>
       </div>
 
       {galat ? (
-        <Alert variant="destructive" className="mb-6">
+        <Alert variant="destructive" className="mt-6">
           <AlertDescription>{galat}</AlertDescription>
         </Alert>
       ) : null}
 
-      <Card className="mb-6">
-        <CardContent className="pt-4">
-          <form
-            action="/toko"
-            method="get"
-            className="grid gap-3 sm:grid-cols-[1fr_12rem_12rem_auto]"
-          >
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                name="q"
-                defaultValue={q}
-                placeholder="Cari judul, penulis, atau ISBN"
-                className="pl-8"
-              />
-            </div>
-            <select
-              name="category"
-              defaultValue={category}
-              aria-label="Filter kategori"
-              className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <option value="">Semua kategori</option>
-              {categories.map((item) => (
-                <option key={item.id} value={item.slug}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-            <select
-              name="sort"
-              defaultValue={sort}
-              aria-label="Urutkan produk"
-              className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <Button type="submit">Terapkan</Button>
-          </form>
-        </CardContent>
-      </Card>
+      <form
+        action="/toko"
+        method="get"
+        className="mt-6 grid gap-3 border-b border-border pb-6 sm:grid-cols-[1fr_12rem_12rem_auto]"
+      >
+        <div className="relative">
+          <label htmlFor="q" className="sr-only">
+            Cari buku
+          </label>
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="q"
+            name="q"
+            defaultValue={q}
+            placeholder="Cari judul, penulis, atau ISBN"
+            className="h-11 pl-9"
+          />
+        </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-        <p>
+        <div>
+          <label htmlFor="category" className="sr-only">
+            Filter kategori
+          </label>
+          <select
+            id="category"
+            name="category"
+            defaultValue={category}
+            className={SELECT_CLASS}
+          >
+            <option value="">Semua kategori</option>
+            {categories.map((item) => (
+              <option key={item.id} value={item.slug}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="sort" className="sr-only">
+            Urutkan buku
+          </label>
+          <select
+            id="sort"
+            name="sort"
+            defaultValue={sort}
+            className={SELECT_CLASS}
+          >
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <Button
+          type="submit"
+          size="cta"
+          className="h-11 px-5 text-xs sm:h-11"
+        >
+          Terapkan
+        </Button>
+      </form>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <h2 className="font-sans font-normal">
           {meta.total > 0
             ? `${meta.total} buku ditemukan`
             : "Belum ada buku yang cocok"}
           {q ? ` untuk “${q}”` : ""}
-        </p>
+        </h2>
         {q || category || sort !== "newest" ? (
           <Link
             href="/toko"
-            className="text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-9 items-center text-sm font-semibold text-press-blue underline-offset-4 hover:underline"
           >
             Reset filter
           </Link>
@@ -167,26 +181,30 @@ export default async function TokoPage({
       </div>
 
       {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Katalog masih kosong</CardTitle>
-            <CardDescription>
-              Admin toko belum menambahkan produk yang tampil. Coba kata kunci
-              lain atau kembali nanti.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" render={<Link href="/toko" />}>
-              Lihat semua buku
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="mt-6 border border-dashed border-border bg-sheet p-6 sm:p-8">
+          <p className="font-heading text-xl font-semibold">
+            {galat ? "Katalog sedang tidak tersedia." : "Belum ada buku yang cocok."}
+          </p>
+          <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-muted-foreground">
+            {galat
+              ? "Coba muat ulang halaman. Kalau masih kosong, kembali lagi nanti."
+              : "Coba kata kunci lain, pilih kategori yang berbeda, atau lihat semua buku."}
+          </p>
+          <Button
+            variant="outline"
+            size="cta"
+            className="mt-5"
+            render={<Link href="/toko" />}
+          >
+            Lihat semua buku
+          </Button>
+        </div>
       )}
 
       <div className="mt-8">

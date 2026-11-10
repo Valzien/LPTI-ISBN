@@ -41,8 +41,8 @@ export function AddToCartForm({ productId, stock }: AddToCartFormProps) {
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="store_product_id" value={productId} />
 
-      <div className="flex items-end gap-2">
-        <div className="w-24 space-y-1.5">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-24 space-y-2">
           <Label htmlFor="quantity">Jumlah</Label>
           <Input
             id="quantity"
@@ -51,10 +51,16 @@ export function AddToCartForm({ productId, stock }: AddToCartFormProps) {
             min={1}
             max={stock}
             defaultValue={1}
+            className="h-11"
             required
           />
         </div>
-        <Button type="submit" disabled={pending} className="flex-1 sm:flex-none">
+        <Button
+          type="submit"
+          size="cta"
+          disabled={pending}
+          className="min-w-52 flex-1 sm:flex-none"
+        >
           <ShoppingCart />
           {pending ? "Menambahkan..." : "Tambah ke Keranjang"}
         </Button>

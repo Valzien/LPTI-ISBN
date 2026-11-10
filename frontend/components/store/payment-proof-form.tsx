@@ -38,6 +38,7 @@ export function PaymentProofForm({
           name="proof"
           type="file"
           accept="application/pdf,image/jpeg,image/png"
+          className="h-11 py-2"
           required
         />
         <p className="text-xs text-muted-foreground">
@@ -51,7 +52,7 @@ export function PaymentProofForm({
         </Alert>
       ) : null}
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="cta" disabled={pending}>
         <Upload />
         {pending ? "Mengunggah..." : "Kirim Bukti Pembayaran"}
       </Button>

@@ -65,6 +65,7 @@ export function OrderActions({
           <Button
             type="submit"
             variant="outline"
+            size="cta"
             disabled={cancelPending}
             className="text-destructive"
           >
@@ -78,7 +79,7 @@ export function OrderActions({
         <form action={completeAction}>
           <input type="hidden" name="order_number" value={orderNumber} />
           <input type="hidden" name="token" value={token} />
-          <Button type="submit" disabled={completePending}>
+          <Button type="submit" size="cta" disabled={completePending}>
             <CheckCircle2 />
             {completePending ? "Memproses..." : "Pesanan Sudah Diterima"}
           </Button>

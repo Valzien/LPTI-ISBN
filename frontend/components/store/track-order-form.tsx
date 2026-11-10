@@ -39,7 +39,7 @@ export function TrackOrderForm() {
           required
         />
         <p className="text-xs text-muted-foreground">
-          Pakai kontak yang lo isi saat checkout.
+          Pakai kontak yang kamu isi saat checkout.
         </p>
       </div>
 
@@ -49,7 +49,7 @@ export function TrackOrderForm() {
         </Alert>
       ) : null}
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" size="cta" disabled={pending}>
         <Search />
         {pending ? "Mencari..." : "Lacak Pesanan"}
       </Button>

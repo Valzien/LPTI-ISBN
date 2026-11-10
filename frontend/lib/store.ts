@@ -60,7 +60,11 @@ export async function fetchStoreProducts(
       continue;
     }
 
-    params.set(key, String(value));
+    // Laravel memvalidasi query boolean sebagai 1/0, bukan "true"/"false".
+    params.set(
+      key,
+      typeof value === "boolean" ? (value ? "1" : "0") : String(value),
+    );
   }
 
   const suffix = params.toString();

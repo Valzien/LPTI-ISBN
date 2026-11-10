@@ -1,18 +1,10 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
-import { useState } from "react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,7 +34,8 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
     checkoutAction,
     initialState,
   );
-  const [zoneId, setZoneId] = useState(() => String(zones[0]?.id ?? ""));
+  // Jangan pilih zona pertama secara diam-diam: alamat bisa berada di zona lain.
+  const [zoneId, setZoneId] = useState("");
 
   const zone = zones.find((item) => String(item.id) === zoneId);
   const gratis =
@@ -53,27 +46,28 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
   const total = cart.subtotal + shipping;
 
   return (
-    <form action={formAction} className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <div className="space-y-6">
+    <form action={formAction} className="grid gap-8 lg:grid-cols-[1fr_21rem]">
+      <div className="space-y-8">
         {!state.ok && state.message ? (
           <Alert variant="destructive">
             <AlertDescription>{state.message}</AlertDescription>
           </Alert>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Data Pemesan</CardTitle>
-            <CardDescription>
-              Kami akan menghubungi lewat email/WhatsApp ini kalau ada kendala.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+        <section className="border-b border-border pb-6">
+          <h2 className="font-heading text-xl font-semibold">Data Pemesan</h2>
+          <p className="mt-1 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+            Kami akan menghubungi lewat email atau WhatsApp ini kalau ada
+            kendala dengan pesanan.
+          </p>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="contact_name">Nama Lengkap</Label>
               <Input
                 id="contact_name"
                 name="contact_name"
+                autoComplete="name"
                 defaultValue={defaults.name}
                 required
               />
@@ -85,6 +79,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
                 id="contact_phone"
                 name="contact_phone"
                 type="tel"
+                autoComplete="tel"
                 defaultValue={defaults.phone}
                 placeholder="08xxxxxxxxxx"
                 required
@@ -97,27 +92,31 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
                 id="contact_email"
                 name="contact_email"
                 type="email"
+                autoComplete="email"
                 defaultValue={defaults.email}
                 required
               />
               <FieldError errors={state.fieldErrors?.contact_email} />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Alamat Pengiriman</CardTitle>
-            <CardDescription>
-              Ongkir dihitung flat per zona oleh admin toko.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+        <section className="border-b border-border pb-6">
+          <h2 className="font-heading text-xl font-semibold">
+            Alamat Pengiriman
+          </h2>
+          <p className="mt-1 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+            Boleh berbeda dari data pemesan kalau bukunya dikirim ke orang lain.
+            Ongkir dihitung flat per zona oleh admin toko.
+          </p>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="shipping_name">Nama Penerima</Label>
               <Input
                 id="shipping_name"
                 name="shipping_name"
+                autoComplete="name"
                 defaultValue={defaults.name}
                 required
               />
@@ -129,6 +128,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
                 id="shipping_phone"
                 name="shipping_phone"
                 type="tel"
+                autoComplete="tel"
                 defaultValue={defaults.phone}
                 required
               />
@@ -139,6 +139,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
               <Textarea
                 id="shipping_address"
                 name="shipping_address"
+                autoComplete="street-address"
                 rows={3}
                 defaultValue={defaults.address}
                 placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan"
@@ -151,6 +152,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
               <Input
                 id="shipping_city"
                 name="shipping_city"
+                autoComplete="address-level2"
                 required
               />
               <FieldError errors={state.fieldErrors?.shipping_city} />
@@ -160,6 +162,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
               <Input
                 id="shipping_province"
                 name="shipping_province"
+                autoComplete="address-level1"
                 required
               />
               <FieldError errors={state.fieldErrors?.shipping_province} />
@@ -169,6 +172,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
               <Input
                 id="shipping_postal_code"
                 name="shipping_postal_code"
+                autoComplete="postal-code"
                 inputMode="numeric"
                 maxLength={10}
               />
@@ -181,7 +185,8 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
                 name="shipping_zone_id"
                 value={zoneId}
                 onChange={(event) => setZoneId(event.target.value)}
-                className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                aria-describedby="zone-note"
+                className="h-10 w-full rounded-sm border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 required
               >
                 <option value="" disabled>
@@ -208,61 +213,88 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
               />
               <FieldError errors={state.fieldErrors?.notes} />
             </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card className="h-fit lg:sticky lg:top-20">
-        <CardHeader>
-          <CardTitle className="text-base">Ringkasan Pesanan</CardTitle>
-          <CardDescription>{cart.count} buku dalam keranjang</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <ul className="space-y-2">
-            {cart.items.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-start justify-between gap-3 text-sm"
-              >
-                <span className="line-clamp-2">
-                  {item.product.title}
-                  <span className="text-muted-foreground">
-                    {" "}
-                    × {item.quantity}
-                  </span>
-                </span>
-                <span className="shrink-0">
-                  {formatRupiah(item.subtotal)}
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="space-y-1 border-t pt-3 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span>{formatRupiah(cart.subtotal)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Ongkir</span>
-              <span>{zone ? formatRupiah(shipping) : "Pilih zona"}</span>
-            </div>
-            <div className="flex justify-between border-t pt-2 text-base font-semibold">
-              <span>Total</span>
-              <span>{formatRupiah(total)}</span>
-            </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={pending}>
-            <ShoppingBag />
-            {pending ? "Memproses..." : "Buat Pesanan"}
-          </Button>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Setelah pesanan dibuat, lo akan dapat nomor pesanan + instruksi
-            transfer manual. Simpan link pesanan untuk cek status.
+          <p
+            id="zone-note"
+            className="mt-3 text-xs leading-relaxed text-muted-foreground"
+          >
+            Ongkir dihitung ulang di server setelah kamu memilih zona.
           </p>
-        </CardContent>
-      </Card>
+        </section>
+
+        <p className="max-w-[68ch] text-xs leading-relaxed text-muted-foreground">
+          Setelah pesanan dibuat, kamu akan mendapat nomor pesanan dan
+          instruksi transfer manual. Simpan tautan pesanan untuk mengunggah
+          bukti dan mengecek status.
+        </p>
+      </div>
+
+      <aside className="h-fit border border-border bg-sheet p-5 lg:sticky lg:top-28">
+        <h2 className="font-heading text-xl font-semibold">Ringkasan Pesanan</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {cart.count} buku dalam keranjang
+        </p>
+
+        <ul className="mt-4 space-y-2 border-t border-border pt-4">
+          {cart.items.map((item) => (
+            <li
+              key={item.id}
+              className="flex items-start justify-between gap-3 text-sm"
+            >
+              <span className="line-clamp-2">
+                {item.product.title}
+                <span className="text-muted-foreground">
+                  {" "}
+                  × {item.quantity}
+                </span>
+              </span>
+              <span className="shrink-0 font-mono text-xs tabular-nums">
+                {formatRupiah(item.subtotal)}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Subtotal</span>
+            <span className="font-mono text-xs tabular-nums">
+              {formatRupiah(cart.subtotal)}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Ongkir</span>
+            <span className="font-mono text-xs tabular-nums">
+              {zone ? formatRupiah(shipping) : "Pilih zona"}
+            </span>
+          </div>
+          <div
+            className="flex justify-between border-t border-border pt-2 text-base font-semibold"
+            aria-live="polite"
+          >
+            <span>Total</span>
+            <span className="font-mono tabular-nums">
+              {zone ? formatRupiah(total) : "—"}
+            </span>
+          </div>
+        </div>
+
+        <Button
+          type="submit"
+          size="cta"
+          className="mt-5 w-full"
+          disabled={pending}
+        >
+          <ShoppingBag />
+          {pending ? "Memproses..." : "Buat Pesanan"}
+        </Button>
+
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Pembayaran lewat transfer manual. Admin akan memverifikasi bukti
+          transfer sebelum pesanan diproses.
+        </p>
+      </aside>
     </form>
   );
 }
@@ -275,7 +307,7 @@ function FieldError({ errors }: { errors?: string[] }) {
   return (
     <>
       {errors.map((error) => (
-        <p key={error} className="text-xs text-destructive">
+        <p key={error} className="text-xs text-destructive" role="alert">
           {error}
         </p>
       ))}
