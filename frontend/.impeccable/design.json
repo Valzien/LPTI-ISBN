@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-09T00:00:00Z",
+  "title": "Design System: LPTI-ISBN × Unpam Press Store",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Near-Black Ink",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.12 0 0)",
+          "oklch(0.22 0 0)",
+          "oklch(0.34 0 0)",
+          "oklch(0.46 0 0)",
+          "oklch(0.58 0 0)",
+          "oklch(0.70 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.94 0 0)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.28 0 0)",
+          "oklch(0.41 0 0)",
+          "oklch(0.54 0 0)",
+          "oklch(0.67 0 0)",
+          "oklch(0.80 0 0)",
+          "oklch(0.91 0 0)",
+          "oklch(0.99 0 0)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Fog Gray",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.28 0 0)",
+          "oklch(0.41 0 0)",
+          "oklch(0.54 0 0)",
+          "oklch(0.67 0 0)",
+          "oklch(0.80 0 0)",
+          "oklch(0.91 0 0)",
+          "oklch(0.99 0 0)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Steel Gray",
+        "canonical": "oklch(0.556 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.28 0 0)",
+          "oklch(0.41 0 0)",
+          "oklch(0.54 0 0)",
+          "oklch(0.67 0 0)",
+          "oklch(0.80 0 0)",
+          "oklch(0.91 0 0)",
+          "oklch(0.99 0 0)"
+        ]
+      },
+      "destructive": {
+        "role": "accent",
+        "displayName": "Alert Red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.18 0.10 27.325)",
+          "oklch(0.28 0.16 27.325)",
+          "oklch(0.38 0.21 27.325)",
+          "oklch(0.48 0.24 27.325)",
+          "oklch(0.58 0.25 27.325)",
+          "oklch(0.70 0.20 27.325)",
+          "oklch(0.82 0.13 27.325)",
+          "oklch(0.94 0.05 27.325)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card and section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata and section eyebrows."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hover-lift",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Product and stat cards on hover only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Default transition for color and transform changes."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary commerce action; near-black fill, compact 32px height.",
+      "html": "<button class=\"ds-btn-primary\">Beli Buku</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;height:2rem;padding:0 .625rem;border:1px solid transparent;border-radius:.625rem;background:var(--primary,#252525);color:var(--primary-foreground,#fafafa);font:500 .875rem/1.25 inherit;cursor:pointer;transition:background-color .15s,transform .15s}.ds-btn-primary:hover{background:color-mix(in oklch,var(--primary,#252525),white 20%)}.ds-btn-primary:focus-visible{outline:3px solid color-mix(in oklch,var(--ring,#b3b3b3),transparent 50%)}.ds-btn-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action; hairline border on paper.",
+      "html": "<button class=\"ds-btn-outline\">Lacak Pesanan</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;height:2rem;padding:0 .625rem;border:1px solid var(--border,#ebebeb);border-radius:.625rem;background:var(--background,#fff);color:var(--foreground,#252525);font:500 .875rem/1.25 inherit;cursor:pointer;transition:background-color .15s,transform .15s}.ds-btn-outline:hover{background:var(--muted,#f7f7f7)}.ds-btn-outline:focus-visible{outline:3px solid color-mix(in oklch,var(--ring,#b3b3b3),transparent 50%)}.ds-btn-outline:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Compact field for forms; hairline border, transparent fill.",
+      "html": "<input class=\"ds-input\" placeholder=\"Cari judul, penulis, atau ISBN\" />",
+      "css": ".ds-input{height:2rem;width:100%;min-width:0;border:1px solid var(--input,#ebebeb);border-radius:.625rem;background:transparent;color:var(--foreground,#252525);padding:.25rem .625rem;font:400 .875rem/1.5 inherit;outline:none;transition:border-color .15s,box-shadow .15s}.ds-input::placeholder{color:var(--muted-foreground,#8d8d8d)}.ds-input:focus-visible{border-color:var(--ring,#b3b3b3);box-shadow:0 0 0 3px color-mix(in oklch,var(--ring,#b3b3b3),transparent 50%)}"
+    },
+    {
+      "name": "Content Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Default container; flat paper surface with a 1px ring.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\">Ringkasan</p><p class=\"ds-card-copy\">Ongkir dihitung setelah pilih zona saat checkout.</p></div>",
+      "css": ".ds-card{display:flex;flex-direction:column;gap:1rem;border-radius:.875rem;background:var(--card,#fff);color:var(--card-foreground,#252525);padding:1rem;box-shadow:0 0 0 1px color-mix(in oklch,var(--foreground,#252525),transparent 90%)}.ds-card-title{margin:0;font:500 1rem/1.4 inherit}.ds-card-copy{margin:0;color:var(--muted-foreground,#8d8d8d);font:400 .875rem/1.5 inherit}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Pill for order status and product flags.",
+      "html": "<span class=\"ds-badge\">Menunggu Verifikasi</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;justify-content:center;height:1.25rem;padding:0 .5rem;border:1px solid transparent;border-radius:9999px;background:var(--primary,#252525);color:var(--primary-foreground,#fafafa);font:500 .75rem/1 inherit;white-space:nowrap}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Neutral Starter",
+    "overview": "The current interface is a clean, monochrome shadcn/ui baseline: white surfaces, a near-black primary, hairline gray borders, Geist Sans, 10px radii, and flat cards. It is legible and consistent, but it carries no publisher identity — the same shell could belong to any SaaS dashboard or generic store template. The visual system is competent infrastructure, not a point of view. The composition is card-heavy. Pages are built from stacked Card containers inside a 72rem column, with small metadata labels, compact 32px controls, and text-sm body copy. Product covers are the only real imagery; everything else is typography and hairlines. This creates a tidy but low-contrast, low-temperature experience that does not feel like a campus publisher, a bookstore, or an ISBN service with a human behind it.",
+    "keyCharacteristics": [
+      "Near-monochrome gray palette; color appears only for destructive states.",
+      "Geist Sans everywhere; no display face and no editorial voice.",
+      "Card-first composition with 1px rings and minimal shadows.",
+      "Compact controls (h-8) and dense text-sm copy.",
+      "max-w-6xl container with 4rem section rhythm.",
+      "Responsive 2 / 3 / 4-column product grids.",
+      "Dark-mode tokens exist but are not exposed to users."
+    ],
+    "rules": [
+      {
+        "name": "The No-Brand Rule",
+        "body": "No color expresses Unpam Press. Primary is black and every accent is gray. This is the core gap the redesign must close.",
+        "section": "colors"
+      },
+      {
+        "name": "The One-Font Rule",
+        "body": "Everything is Geist. There is no display/body pairing and no typographic contrast beyond size and weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ring-Not-Shadow Rule",
+        "body": "Structure is drawn with hairlines. Shadows are reserved for hover affordance, never for resting hierarchy.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the 72rem container and 4rem section rhythm for continuity while the new world is built.",
+      "Do keep 1px hairline structure and readable text-sm body copy.",
+      "Do preserve accessible focus rings and semantic status colors.",
+      "Do keep guest checkout and order status legible above the fold.",
+      "Do use the existing formatRupiah, formatTanggal, and status-label helpers rather than inventing new formatting."
+    ],
+    "donts": [
+      "Don't treat the monochrome palette as a brand; it is the incumbent default, not the new identity.",
+      "Don't stack cards inside cards without a clear hierarchy; the current screens overuse this.",
+      "Don't use h-8 controls for primary commerce actions; they are too small for touch.",
+      "Don't rely on gray-on-gray contrast for status or metadata.",
+      "Don't keep the Geist-only pairing for the new world; it carries no publisher character.",
+      "Don't copy the current landing-page composition into the redesign; it is the anti-reference."
+    ]
+  }
+}
