@@ -36,21 +36,28 @@ export const PEMOHON_NAV_ITEMS: NavItem[] = [
   { href: "/profil", label: "Profil Saya", icon: User },
 ];
 
-/** Item navigasi area admin (Tahap 6–7 + toko Tahap 10–14). */
-export const ADMIN_NAV_ITEMS: NavItem[] = [
-  { href: "/admin", label: "Dashboard Admin", icon: LayoutDashboard, exact: true },
-  { href: "/admin/pengajuan", label: "Semua Pengajuan", icon: ClipboardCheck },
+/**
+ * Item navigasi Meja ISBN — hanya alur pendaftaran dan verifikasi ISBN.
+ * Meja toko punya daftar sendiri di ADMIN_STORE_NAV_ITEMS.
+ */
+export const ADMIN_ISBN_NAV_ITEMS: NavItem[] = [
+  { href: "/admin", label: "Ringkasan", icon: LayoutDashboard, exact: true },
+  { href: "/admin/pengajuan", label: "Pengajuan ISBN", icon: ClipboardCheck },
   { href: "/admin/pemohon", label: "Daftar Pemohon", icon: UserRound },
   { href: "/admin/laporan", label: "Laporan ISBN", icon: FileBarChart },
-  { href: "/admin/notifikasi", label: "Notifikasi", icon: Bell },
-  { href: "/admin/pengguna", label: "Pengguna", icon: Users },
   { href: "/admin/persyaratan", label: "Persyaratan Dokumen", icon: FileCheck },
+  { href: "/admin/pengguna", label: "Pengguna", icon: Users },
   { href: "/admin/audit", label: "Log Audit", icon: ScrollText },
-  { href: "/admin/toko", label: "Dashboard Toko", icon: Store, exact: true },
-  { href: "/admin/toko/produk", label: "Produk Toko", icon: Package },
-  { href: "/admin/toko/pesanan", label: "Pesanan Toko", icon: ShoppingBag },
-  { href: "/admin/toko/ongkir", label: "Ongkir Toko", icon: Truck },
-  { href: "/admin/toko/laporan", label: "Laporan Toko", icon: FileBarChart },
+  { href: "/admin/notifikasi", label: "Notifikasi", icon: Bell },
+];
+
+/** Item navigasi Studio Toko — terpisah dari meja ISBN. */
+export const ADMIN_STORE_NAV_ITEMS: NavItem[] = [
+  { href: "/admin/toko", label: "Ringkasan Toko", icon: Store, exact: true },
+  { href: "/admin/toko/produk", label: "Produk", icon: Package },
+  { href: "/admin/toko/pesanan", label: "Pesanan", icon: ShoppingBag },
+  { href: "/admin/toko/ongkir", label: "Zona Ongkir", icon: Truck },
+  { href: "/admin/toko/laporan", label: "Laporan Penjualan", icon: FileBarChart },
 ];
 
 interface DashboardNavLinksProps {
@@ -59,12 +66,12 @@ interface DashboardNavLinksProps {
   onNavigate?: () => void;
 }
 
-/** Daftar tautan sidebar — dipakai sidebar desktop dan menu seluler. */
+/** Daftar tautan sidebar pemohon — dipakai sidebar desktop dan menu seluler. */
 export function DashboardNavLinks({
   variant,
   onNavigate,
 }: DashboardNavLinksProps) {
-  const items = variant === "admin" ? ADMIN_NAV_ITEMS : PEMOHON_NAV_ITEMS;
+  const items = variant === "admin" ? ADMIN_ISBN_NAV_ITEMS : PEMOHON_NAV_ITEMS;
 
   return (
     <ul className="flex flex-col gap-1">

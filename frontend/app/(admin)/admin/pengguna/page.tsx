@@ -1,17 +1,16 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import {
+  ADMIN_SELECT_CLASS,
+  AdminEmptyState,
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { DeleteUserButton } from "@/components/admin/delete-user-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -57,31 +56,26 @@ export default async function PenggunaAdminPage({
 
   if (user.role !== "super_admin") {
     return (
-      <div className="mx-auto w-full max-w-3xl space-y-6">
-        <header className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Pengguna
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manajemen akun pengguna platform LPTI-ISBN.
-          </p>
-        </header>
+      <div className="space-y-6">
+        <AdminPageHeader
+          title="Pengguna"
+          description="Manajemen akun pengguna platform LPTI-ISBN."
+        />
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Khusus Admin Utama</CardTitle>
-            <CardDescription>
-              Hanya akun dengan role Admin Utama (super_admin) yang dapat
-              membuat, mengubah, atau menghapus akun pengguna. Anda tetap dapat
-              melihat daftar pemohon melalui menu Daftar Pemohon.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <Panel
+          title="Khusus Admin Utama"
+          description="Hanya akun dengan role Admin Utama (super_admin) yang dapat membuat, mengubah, atau menghapus akun pengguna. Anda tetap dapat melihat daftar pemohon melalui menu Daftar Pemohon."
+          action={
             <Button render={<Link href="/admin/pemohon" />} variant="outline">
-              Buka Daftar Pemohon
+              Buka daftar pemohon
             </Button>
-          </CardContent>
-        </Card>
+          }
+        >
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Hubungi Admin Utama bila ada akun yang perlu ditambahkan atau
+            diubah.
+          </p>
+        </Panel>
       </div>
     );
   }
@@ -125,22 +119,18 @@ export default async function PenggunaAdminPage({
   const dihapus = ambil("deleted") === "1";
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Pengguna
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Kelola akun pemohon, admin, dan admin utama. Kredensial tidak
-            pernah ditampilkan.
-          </p>
-        </div>
-        <Button render={<Link href="/admin/pengguna/baru" />}>
-          <Plus />
-          Tambah Pengguna
-        </Button>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Pengguna"
+        description="Kelola akun pemohon, admin, dan admin utama. Kredensial tidak pernah ditampilkan."
+        meta={`${meta.total} akun · halaman ${meta.current_page} dari ${meta.last_page}`}
+        actions={
+          <Button render={<Link href="/admin/pengguna/baru" />}>
+            <Plus />
+            Tambah pengguna
+          </Button>
+        }
+      />
 
       {dibuat || diperbarui || dihapus ? (
         <Alert>
@@ -154,59 +144,59 @@ export default async function PenggunaAdminPage({
         </Alert>
       ) : null}
 
-      <form
-        method="get"
-        action="/admin/pengguna"
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_auto_auto] lg:items-end"
-      >
-        <div className="space-y-1">
-          <Label htmlFor="q">Cari Pengguna</Label>
-          <Input
-            id="q"
-            name="q"
-            defaultValue={q}
-            placeholder="Nama atau email"
-          />
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="role">Role</Label>
-          <select
-            id="role"
-            name="role"
-            defaultValue={role}
-            className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-          >
-            <option value="">Semua role</option>
-            {ROLE_FILTER.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <Button type="submit" size="sm">
-          Terapkan
-        </Button>
-        <Button
-          render={<Link href="/admin/pengguna" />}
-          variant="outline"
-          size="sm"
+      <Panel title="Filter pengguna" bodyClassName="p-3 sm:p-4">
+        <form
+          method="get"
+          action="/admin/pengguna"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_auto_auto] lg:items-end"
         >
-          Reset
-        </Button>
-      </form>
+          <div className="space-y-1">
+            <Label htmlFor="q">Cari pengguna</Label>
+            <Input
+              id="q"
+              name="q"
+              defaultValue={q}
+              placeholder="Nama atau email"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="role">Role</Label>
+            <select
+              id="role"
+              name="role"
+              defaultValue={role}
+              className={ADMIN_SELECT_CLASS}
+            >
+              <option value="">Semua role</option>
+              {ROLE_FILTER.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <Button type="submit" size="sm">
+            Terapkan
+          </Button>
+          <Button
+            render={<Link href="/admin/pengguna" />}
+            variant="outline"
+            size="sm"
+          >
+            Reset
+          </Button>
+        </form>
+      </Panel>
 
       {data.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <p className="font-medium">Tidak ada pengguna ditemukan.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Coba ubah kata kunci atau filter role.
-          </p>
-        </div>
+        <AdminEmptyState
+          title="Tidak ada pengguna ditemukan."
+          description="Coba ubah kata kunci atau filter role."
+        />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="border border-border bg-sheet">
           <Table>
             <TableHeader>
               <TableRow>
@@ -271,7 +261,7 @@ export default async function PenggunaAdminPage({
       {meta.last_page > 1 ? (
         <nav
           aria-label="Paginasi"
-          className="flex flex-wrap items-center justify-between gap-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm"
         >
           <p className="text-muted-foreground">
             Halaman {meta.current_page} dari {meta.last_page} — {meta.total}{" "}

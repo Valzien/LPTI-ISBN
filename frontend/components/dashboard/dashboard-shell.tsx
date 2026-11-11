@@ -6,8 +6,8 @@ import { DashboardNavLinks } from "@/components/dashboard/nav-links";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/lib/actions";
-import { apiFetchWithMeta } from "@/lib/api";
-import type { AppNotification, User } from "@/lib/types";
+import { jumlahNotifikasiBelumDibaca } from "@/lib/notifications";
+import type { User } from "@/lib/types";
 
 interface DashboardShellProps {
   variant: "pemohon" | "admin";
@@ -22,19 +22,6 @@ function inisialNama(nama: string): string {
     .slice(0, 2)
     .join("")
     .toUpperCase();
-}
-
-/** Jumlah notifikasi belum dibaca (0 bila backend tidak terjangkau). */
-async function jumlahNotifikasiBelumDibaca(): Promise<number> {
-  try {
-    const { meta } = await apiFetchWithMeta<AppNotification[]>(
-      "/api/v1/notifications?unread=1",
-    );
-
-    return meta.total;
-  } catch {
-    return 0;
-  }
 }
 
 /**

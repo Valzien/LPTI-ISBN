@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { ProductForm } from "@/components/store/product-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -21,23 +22,21 @@ export default async function TambahProdukPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-2"
-          render={<Link href="/admin/toko/produk" />}
-        >
-          <ChevronLeft />
-          Kembali
-        </Button>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Tambah Produk
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Produk yang aktif langsung tampil di katalog toko.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="Tambah Produk"
+        description="Produk yang aktif langsung tampil di katalog toko."
+        meta="Studio Toko · Produk"
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            render={<Link href="/admin/toko/produk" />}
+          >
+            <ChevronLeft />
+            Kembali
+          </Button>
+        }
+      />
 
       {galat ? (
         <Alert>

@@ -1,5 +1,10 @@
 import Link from "next/link";
 
+import {
+  AdminEmptyState,
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,16 +88,12 @@ export default async function AuditLogPage({
   const adaFilter = Boolean(action || actorUserId || dateFrom || dateTo);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Log Audit
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Riwayat aktivitas sensitif: masuk/keluar, perubahan status, aksi
-          admin, unggah/unduh dokumen, dan ekspor laporan.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Log Audit"
+        description="Riwayat aktivitas sensitif: masuk/keluar, perubahan status, aksi admin, unggah/unduh dokumen, dan ekspor laporan."
+        meta={`${meta.total} entri · halaman ${meta.current_page} dari ${meta.last_page}`}
+      />
 
       {rentangSalah ? (
         <Alert variant="destructive">
@@ -103,11 +104,12 @@ export default async function AuditLogPage({
         </Alert>
       ) : null}
 
-      <form
-        method="get"
-        action="/admin/audit"
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1fr_auto_auto] lg:items-end"
-      >
+      <Panel title="Filter log" bodyClassName="p-3 sm:p-4">
+        <form
+          method="get"
+          action="/admin/audit"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1fr_auto_auto] lg:items-end"
+        >
         <div className="space-y-1">
           <Label htmlFor="action">Aksi</Label>
           <Input
@@ -162,28 +164,29 @@ export default async function AuditLogPage({
         <Button render={<Link href="/admin/audit" />} variant="outline" size="sm">
           Reset
         </Button>
-      </form>
+        </form>
+      </Panel>
 
       {data.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <p className="font-medium">Tidak ada aktivitas ditemukan.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {adaFilter
+        <AdminEmptyState
+          title="Tidak ada aktivitas ditemukan."
+          description={
+            adaFilter
               ? "Coba ubah filter aksi, aktor, atau rentang tanggal."
-              : "Log audit akan terisi saat pengguna beraktivitas."}
-          </p>
-        </div>
+              : "Log audit akan terisi saat pengguna beraktivitas."
+          }
+        />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <Table>
+        <div className="border border-border bg-sheet p-3 sm:p-0">
+          <Table className="table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead className="whitespace-nowrap">Waktu</TableHead>
-                <TableHead>Aktor</TableHead>
-                <TableHead>Aksi</TableHead>
-                <TableHead>Entitas</TableHead>
+                <TableHead className="w-40 whitespace-nowrap">Waktu</TableHead>
+                <TableHead className="w-28">Aktor</TableHead>
+                <TableHead className="w-48">Aksi</TableHead>
+                <TableHead className="w-28">Entitas</TableHead>
                 <TableHead>Metadata</TableHead>
-                <TableHead className="whitespace-nowrap">IP</TableHead>
+                <TableHead className="w-20 whitespace-nowrap">IP</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -206,7 +209,7 @@ export default async function AuditLogPage({
                   </TableCell>
                   <TableCell>
                     <span className="font-medium">{labelAksi(entry.action)}</span>
-                    <span className="block font-mono text-[11px] text-muted-foreground">
+                    <span className="block font-mono text-xs break-all text-muted-foreground">
                       {entry.action}
                     </span>
                   </TableCell>
@@ -220,14 +223,14 @@ export default async function AuditLogPage({
                   </TableCell>
                   <TableCell className="max-w-xs">
                     {entry.metadata ? (
-                      <code className="block max-h-24 overflow-y-auto text-[11px] break-all text-muted-foreground">
+                      <code className="block max-h-24 overflow-y-auto text-xs break-all text-muted-foreground">
                         {JSON.stringify(entry.metadata)}
                       </code>
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">
+                  <TableCell className="font-mono text-xs break-all text-muted-foreground">
                     {entry.ip_address ?? "—"}
                   </TableCell>
                 </TableRow>
@@ -240,7 +243,7 @@ export default async function AuditLogPage({
       {meta.last_page > 1 ? (
         <nav
           aria-label="Paginasi"
-          className="flex flex-wrap items-center justify-between gap-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm"
         >
           <p className="text-muted-foreground">
             Halaman {meta.current_page} dari {meta.last_page} — {meta.total}{" "}

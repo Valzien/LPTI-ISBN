@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { RequirementForm } from "@/components/admin/requirement-form";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
@@ -38,26 +39,23 @@ export default async function PersyaratanEditPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Ubah Persyaratan
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          {requirement.name} — perubahan berlaku untuk formulir unggah
-          berikutnya.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Ubah Persyaratan"
+        description={`${requirement.name} — perubahan berlaku untuk formulir unggah berikutnya.`}
+        meta="Meja ISBN · Persyaratan Dokumen"
+        actions={
+          <Button
+            render={<Link href="/admin/persyaratan" />}
+            variant="outline"
+            size="sm"
+          >
+            Kembali ke daftar
+          </Button>
+        }
+      />
 
       <RequirementForm requirement={requirement} />
-
-      <Button
-        render={<Link href="/admin/persyaratan" />}
-        variant="ghost"
-        size="sm"
-      >
-        Kembali ke daftar persyaratan
-      </Button>
     </div>
   );
 }

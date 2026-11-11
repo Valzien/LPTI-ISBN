@@ -1,15 +1,15 @@
 import { Download, FileText } from "lucide-react";
 import Link from "next/link";
 
+import {
+  ADMIN_SELECT_CLASS,
+  AdminPageHeader,
+  Panel,
+  StatGrid,
+  StatTile,
+} from "@/components/admin/admin-ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -26,7 +26,7 @@ import { formatTanggal, formatWaktu } from "@/lib/format";
 import { STATUS_META, STATUS_ORDER } from "@/lib/status";
 import type { ReportSummary, SubmissionStatus } from "@/lib/types";
 
-export const metadata = { title: "Laporan" };
+export const metadata = { title: "Laporan ISBN" };
 
 /**
  * Laporan pengajuan (Tahap 7, master prompt §5.9) — ringkasan dari
@@ -74,22 +74,18 @@ export default async function LaporanAdminPage({
   const adaFilter = Boolean(status || dateFrom || dateTo);
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Laporan Pengajuan
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Ringkasan pengajuan berdasarkan status dan rentang tanggal, serta
-            ekspor CSV untuk kebutuhan pelaporan.
-          </p>
-        </div>
-        <Button render={<a href={tautanCsv} />}>
-          <Download />
-          Unduh CSV
-        </Button>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Laporan ISBN"
+        description="Ringkasan pengajuan berdasarkan status dan rentang tanggal, serta ekspor CSV untuk kebutuhan pelaporan."
+        meta={`Dihitung ${formatWaktu(ringkasan.generated_at)}`}
+        actions={
+          <Button render={<a href={tautanCsv} />}>
+            <Download />
+            Unduh CSV
+          </Button>
+        }
+      />
 
       {rentangSalah ? (
         <Alert variant="destructive">
@@ -100,133 +96,129 @@ export default async function LaporanAdminPage({
         </Alert>
       ) : null}
 
-      <form
-        method="get"
-        action="/admin/laporan"
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto] lg:items-end"
-      >
-        <div className="space-y-1">
-          <Label htmlFor="status">Status</Label>
-          <select
-            id="status"
-            name="status"
-            defaultValue={status ?? ""}
-            className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+      <Panel title="Filter laporan" bodyClassName="p-3 sm:p-4">
+        <form
+          method="get"
+          action="/admin/laporan"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto] lg:items-end"
+        >
+          <div className="space-y-1">
+            <Label htmlFor="status">Status</Label>
+            <select
+              id="status"
+              name="status"
+              defaultValue={status ?? ""}
+              className={ADMIN_SELECT_CLASS}
+            >
+              <option value="">Semua status</option>
+              {STATUS_ORDER.map((value) => (
+                <option key={value} value={value}>
+                  {STATUS_META[value].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="date_from">Tanggal dari</Label>
+            <Input
+              id="date_from"
+              name="date_from"
+              type="date"
+              defaultValue={dateFrom}
+            />
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="date_to">Tanggal sampai</Label>
+            <Input
+              id="date_to"
+              name="date_to"
+              type="date"
+              defaultValue={dateTo}
+            />
+          </div>
+
+          <Button type="submit" size="sm">
+            Terapkan
+          </Button>
+          <Button
+            render={<Link href="/admin/laporan" />}
+            variant="outline"
+            size="sm"
           >
-            <option value="">Semua status</option>
-            {STATUS_ORDER.map((value) => (
-              <option key={value} value={value}>
-                {STATUS_META[value].label}
-              </option>
-            ))}
-          </select>
-        </div>
+            Reset
+          </Button>
+        </form>
+      </Panel>
 
-        <div className="space-y-1">
-          <Label htmlFor="date_from">Tanggal Dari</Label>
-          <Input
-            id="date_from"
-            name="date_from"
-            type="date"
-            defaultValue={dateFrom}
-          />
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="date_to">Tanggal Sampai</Label>
-          <Input
-            id="date_to"
-            name="date_to"
-            type="date"
-            defaultValue={dateTo}
-          />
-        </div>
-
-        <Button type="submit" size="sm">
-          Terapkan
-        </Button>
-        <Button render={<Link href="/admin/laporan" />} variant="outline" size="sm">
-          Reset
-        </Button>
-      </form>
-
-      <section aria-label="Ringkasan laporan" className="grid gap-4 sm:grid-cols-3">
-        <Card size="sm">
-          <CardHeader>
-            <CardDescription>Total Pengajuan</CardDescription>
-            <CardTitle className="text-3xl">{ringkasan.total}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card size="sm">
-          <CardHeader>
-            <CardDescription>Status Terpilih</CardDescription>
-            <CardTitle className="text-base">
+      <StatGrid className="lg:grid-cols-3">
+        <StatTile
+          label="Total pengajuan"
+          value={ringkasan.total}
+          accent="blue"
+        />
+        <StatTile
+          label="Status terpilih"
+          value={
+            <span className="text-base leading-tight">
               {status ? STATUS_META[status].label : "Semua status"}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-        <Card size="sm">
-          <CardHeader>
-            <CardDescription>Rentang Tanggal</CardDescription>
-            <CardTitle className="text-base">
+            </span>
+          }
+        />
+        <StatTile
+          label="Rentang tanggal"
+          value={
+            <span className="text-base leading-tight">
               {adaFilter && (dateFrom || dateTo)
                 ? `${dateFrom ? formatTanggal(dateFrom) : "awal"} — ${
                     dateTo ? formatTanggal(dateTo) : "sekarang"
                   }`
                 : "Semua waktu"}
-            </CardTitle>
-          </CardHeader>
-        </Card>
-      </section>
+            </span>
+          }
+        />
+      </StatGrid>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Sebaran per Status</CardTitle>
-          <CardDescription>
-            Dihitung langsung dari database pada{" "}
-            {formatWaktu(ringkasan.generated_at)}.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Jumlah</TableHead>
+      <Panel
+        title="Sebaran per status"
+        description={`Dihitung langsung dari database pada ${formatWaktu(
+          ringkasan.generated_at,
+        )}.`}
+        bodyClassName="p-0"
+      >
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right">Jumlah</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {ringkasan.by_status.map((item) => (
+              <TableRow key={item.status}>
+                <TableCell>{item.label}</TableCell>
+                <TableCell className="text-right font-mono text-sm font-semibold tabular-nums">
+                  {item.total}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {ringkasan.by_status.map((item) => (
-                <TableRow key={item.status}>
-                  <TableCell>{item.label}</TableCell>
-                  <TableCell className="text-right font-semibold">
-                    {item.total}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+            ))}
+          </TableBody>
+        </Table>
+      </Panel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Isi Ekspor CSV</CardTitle>
-          <CardDescription>
+      <Panel title="Isi ekspor CSV">
+        <div className="flex flex-wrap items-start gap-2 text-sm leading-relaxed text-muted-foreground">
+          <FileText aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span className="max-w-[75ch]">
             Kolom: nomor pengajuan, judul, subjudul, penulis utama, penerbit,
             nama pemohon, status, ISBN (bila sudah dicatat), tanggal dibuat, dan
             diperbarui. Ekspor tidak memuat email, catatan internal, maupun URL
-            dokumen privat.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <FileText className="size-4" />
-          <span>
-            Ekspor mengikuti filter di atas. Setiap ekspor tercatat pada log
-            audit (aksi &quot;Ekspor laporan CSV&quot;).
+            dokumen privat. Ekspor mengikuti filter di atas dan setiap ekspor
+            tercatat pada log audit (aksi &quot;Ekspor laporan CSV&quot;).
           </span>
-        </CardContent>
-      </Card>
+        </div>
+      </Panel>
     </div>
   );
 }

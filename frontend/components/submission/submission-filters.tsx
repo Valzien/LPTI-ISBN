@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ADMIN_SELECT_CLASS } from "@/components/admin/admin-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,7 +35,7 @@ export function SubmissionFilters({
       className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto_auto] lg:items-end"
     >
       <div className="space-y-1">
-        <Label htmlFor="q">Kata Kunci</Label>
+        <Label htmlFor="q">Kata kunci</Label>
         <Input
           id="q"
           name="q"
@@ -49,7 +50,7 @@ export function SubmissionFilters({
           id="status"
           name="status"
           defaultValue={status ?? ""}
-          className="h-8 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+          className={ADMIN_SELECT_CLASS}
         >
           <option value="">Semua status</option>
           {STATUS_ORDER.map((value) => (
@@ -61,7 +62,7 @@ export function SubmissionFilters({
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor="date_from">Tanggal Dari</Label>
+        <Label htmlFor="date_from">Tanggal dari</Label>
         <Input
           id="date_from"
           name="date_from"
@@ -71,7 +72,7 @@ export function SubmissionFilters({
       </div>
 
       <div className="space-y-1">
-        <Label htmlFor="date_to">Tanggal Sampai</Label>
+        <Label htmlFor="date_to">Tanggal sampai</Label>
         <Input
           id="date_to"
           name="date_to"

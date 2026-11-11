@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { NotificationList } from "@/components/notification/notification-list";
 import { Button } from "@/components/ui/button";
 import { apiFetchWithMeta } from "@/lib/api";
@@ -57,17 +58,17 @@ export default async function NotifikasiAdminPage({
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Notifikasi
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Pemberitahuan pengajuan baru yang menunggu pemeriksaan verifikator.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Notifikasi"
+        description="Pemberitahuan pengajuan baru yang menunggu pemeriksaan verifikator."
+        meta={`${meta.total} notifikasi · halaman ${meta.current_page} dari ${meta.last_page}`}
+      />
 
-      <nav aria-label="Filter notifikasi" className="flex gap-2 text-sm">
+      <nav
+        aria-label="Filter notifikasi"
+        className="flex gap-2 border-b border-border pb-4 text-sm"
+      >
         <Button
           render={<Link href="/admin/notifikasi" />}
           variant={hanyaBelumDibaca ? "outline" : "default"}
@@ -89,7 +90,7 @@ export default async function NotifikasiAdminPage({
       {meta.last_page > 1 ? (
         <nav
           aria-label="Paginasi"
-          className="flex flex-wrap items-center justify-between gap-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm"
         >
           <p className="text-muted-foreground">
             Halaman {meta.current_page} dari {meta.last_page} — {meta.total}{" "}

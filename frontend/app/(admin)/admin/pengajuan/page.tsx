@@ -1,5 +1,10 @@
 import Link from "next/link";
 
+import {
+  AdminEmptyState,
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { SubmissionFilters } from "@/components/submission/submission-filters";
@@ -9,7 +14,7 @@ import { requireAdmin } from "@/lib/auth";
 import { STATUS_ORDER } from "@/lib/status";
 import type { BookSubmission, SubmissionStatus } from "@/lib/types";
 
-export const metadata = { title: "Semua Pengajuan" };
+export const metadata = { title: "Pengajuan ISBN" };
 
 /**
  * Daftar seluruh pengajuan untuk admin (Tahap 6) — GET /api/v1/admin/submissions
@@ -73,51 +78,49 @@ export default async function SemuaPengajuanAdminPage({
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Semua Pengajuan
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Seluruh pengajuan dari semua pemohon. Pencarian mencakup judul,
-          nomor pengajuan, penulis, dan nama pemohon.
-        </p>
-      </header>
-
-      <SubmissionFilters
-        q={q}
-        status={status}
-        dateFrom={dateFrom}
-        dateTo={dateTo}
-        action="/admin/pengajuan"
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Pengajuan ISBN"
+        description="Seluruh pengajuan dari semua pemohon. Pencarian mencakup judul, nomor pengajuan, penulis, dan nama pemohon."
+        meta={`${meta.total} pengajuan · halaman ${meta.current_page} dari ${meta.last_page}`}
       />
+
+      <Panel title="Filter" bodyClassName="p-3 sm:p-4">
+        <SubmissionFilters
+          q={q}
+          status={status}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          action="/admin/pengajuan"
+        />
+      </Panel>
 
       <section aria-label="Daftar pengajuan" className="space-y-3">
         {data.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-8 text-center">
-            <p className="font-medium">Tidak ada pengajuan ditemukan.</p>
-            <p className="mt-1 text-muted-foreground text-sm">
-              {q || status || dateFrom || dateTo
+          <AdminEmptyState
+            title="Tidak ada pengajuan ditemukan."
+            description={
+              q || status || dateFrom || dateTo
                 ? "Coba ubah kata kunci atau filter Anda."
-                : "Belum ada pengajuan yang masuk."}
-            </p>
-          </div>
+                : "Belum ada pengajuan yang masuk."
+            }
+          />
         ) : (
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y divide-border border border-border bg-sheet">
             {data.map((item) => (
               <li key={item.id}>
                 <Link
                   href={`/admin/pengajuan/${item.id}`}
-                  className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-muted/50"
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
                 >
                   <div className="min-w-0 space-y-1">
-                    <p className="font-mono text-muted-foreground text-xs">
+                    <p className="font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground">
                       {item.submission_number}
                     </p>
                     <p className="truncate font-medium">{item.title}</p>
-                    <p className="text-muted-foreground text-sm">
-                      {item.user?.name ?? "Pemohon"} — {item.main_author} —{" "}
-                      {item.publisher_name ?? "tanpa penerbit"} — diperbarui{" "}
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {item.user?.name ?? "Pemohon"} · {item.main_author} ·{" "}
+                      {item.publisher_name ?? "tanpa penerbit"} · diperbarui{" "}
                       {formatTanggalPendek(item.updated_at)}
                     </p>
                   </div>
@@ -132,10 +135,10 @@ export default async function SemuaPengajuanAdminPage({
       {meta.last_page > 1 ? (
         <nav
           aria-label="Paginasi"
-          className="flex flex-wrap items-center justify-between gap-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm"
         >
           <p className="text-muted-foreground">
-            Halaman {meta.current_page} dari {meta.last_page} — {meta.total}{" "}
+            Halaman {meta.current_page} dari {meta.last_page} · {meta.total}{" "}
             pengajuan
           </p>
           <div className="flex gap-2">

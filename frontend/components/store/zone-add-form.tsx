@@ -28,7 +28,7 @@ export function ZoneAddForm() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2">
-          <Label htmlFor="name">Nama Zona</Label>
+          <Label htmlFor="name">Nama zona</Label>
           <Input
             id="name"
             name="name"
@@ -38,7 +38,14 @@ export function ZoneAddForm() {
         </div>
         <div className="space-y-2">
           <Label htmlFor="cost">Tarif (Rp)</Label>
-          <Input id="cost" name="cost" type="number" min={0} defaultValue={0} required />
+          <Input
+            id="cost"
+            name="cost"
+            type="number"
+            min={0}
+            defaultValue={0}
+            required
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="free_min_total">Gratis ongkir ≥ (Rp)</Label>
@@ -68,14 +75,14 @@ export function ZoneAddForm() {
           name="is_active"
           value="1"
           defaultChecked
-          className="size-4"
+          className="size-4 border border-input accent-primary"
         />
         Aktif (tampil di checkout)
       </label>
 
       <Button type="submit" disabled={pending}>
         <Plus />
-        {pending ? "Menyimpan..." : "Tambah Zona"}
+        {pending ? "Menyimpan..." : "Tambah zona"}
       </Button>
     </form>
   );

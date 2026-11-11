@@ -2,6 +2,12 @@
 
 import { useActionState } from "react";
 
+import { Panel } from "@/components/admin/admin-ui";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   approveAction,
   recordIsbnAction,
@@ -10,18 +16,6 @@ import {
   startReviewAction,
   type AdminFormState,
 } from "@/lib/actions";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import type { SubmissionStatus } from "@/lib/types";
 
 const kosong: AdminFormState = { ok: false, message: "" };
@@ -30,7 +24,9 @@ const kosong: AdminFormState = { ok: false, message: "" };
 function pesanField(state: AdminFormState, field: string): string | null {
   const values = state.fieldErrors?.[field];
 
-  return Array.isArray(values) && values.length > 0 ? (values[0] as string) : null;
+  return Array.isArray(values) && values.length > 0
+    ? (values[0] as string)
+    : null;
 }
 
 /** Tampilkan pesan kegagalan aksi (backend / validasi client). */
@@ -49,8 +45,9 @@ function PesanGagal({ state }: { state: AdminFormState }) {
 /** Kotak info untuk status yang tidak memiliki aksi admin. */
 function InfoStatus({ judul, teks }: { judul: string; teks: string }) {
   return (
-    <div className="rounded-lg border border-dashed px-4 py-3 text-muted-foreground text-sm">
-      <strong className="font-medium text-foreground">{judul}</strong> — {teks}
+    <div className="border-l-2 border-press-blue bg-sheet px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+      <strong className="font-semibold text-foreground">{judul}</strong> —{" "}
+      {teks}
     </div>
   );
 }
@@ -88,214 +85,188 @@ export function VerificationPanel({
 
   if (status === "submitted" || status === "resubmitted") {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Mulai Verifikasi</CardTitle>
-          <CardDescription>
-            Periksa data buku dan dokumen pengajuan ini, lalu tentukan
-            langkah: minta revisi, setujui, atau tolak.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PesanGagal state={stMulai} />
-          <form action={actMulai}>
-            <input type="hidden" name="id" value={submissionId} />
-            <Button type="submit" disabled={pendMulai}>
-              {pendMulai ? "Mengirim..." : "Mulai Verifikasi"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+      <Panel
+        title="Mulai verifikasi"
+        description="Periksa data buku dan dokumen pengajuan ini, lalu tentukan langkah: minta revisi, setujui, atau tolak."
+      >
+        <PesanGagal state={stMulai} />
+        <form action={actMulai}>
+          <input type="hidden" name="id" value={submissionId} />
+          <Button type="submit" disabled={pendMulai}>
+            {pendMulai ? "Mengirim..." : "Mulai verifikasi"}
+          </Button>
+        </form>
+      </Panel>
     );
   }
 
   if (status === "under_review") {
     return (
       <div className="space-y-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Minta Revisi</CardTitle>
-            <CardDescription>
-              Kembalikan pengajuan ke pemohon. Catatan wajib diisi — inilah
-              satu-satunya panduan pemohon memperbaiki pengajuan.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PesanGagal state={stRevisi} />
-            <form action={actRevisi} className="space-y-3">
-              <input type="hidden" name="id" value={submissionId} />
-              <div className="space-y-1">
-                <Label htmlFor="note">Catatan Revisi</Label>
-                <Textarea
-                  id="note"
-                  name="note"
-                  rows={3}
-                  placeholder="Contoh: Sinopsis perlu dilengkapi dan halaman sampul wajib diganti."
-                  aria-invalid={pesanField(stRevisi, "note") ? true : undefined}
-                />
-                {pesanField(stRevisi, "note") ? (
-                  <p className="text-destructive text-xs">
-                    {pesanField(stRevisi, "note")}
-                  </p>
-                ) : null}
-              </div>
-              <Button type="submit" variant="outline" disabled={pendRevisi}>
-                {pendRevisi ? "Mengirim..." : "Kirim Permintaan Revisi"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+        <Panel
+          title="Minta revisi"
+          description="Kembalikan pengajuan ke pemohon. Catatan wajib diisi — inilah satu-satunya panduan pemohon memperbaiki pengajuan."
+        >
+          <PesanGagal state={stRevisi} />
+          <form action={actRevisi} className="space-y-3">
+            <input type="hidden" name="id" value={submissionId} />
+            <div className="space-y-1.5">
+              <Label htmlFor="note">Catatan revisi</Label>
+              <Textarea
+                id="note"
+                name="note"
+                rows={3}
+                placeholder="Contoh: Sinopsis perlu dilengkapi dan halaman sampul wajib diganti."
+                aria-invalid={pesanField(stRevisi, "note") ? true : undefined}
+              />
+              {pesanField(stRevisi, "note") ? (
+                <p className="text-destructive text-xs">
+                  {pesanField(stRevisi, "note")}
+                </p>
+              ) : null}
+            </div>
+            <Button type="submit" variant="outline" disabled={pendRevisi}>
+              {pendRevisi ? "Mengirim..." : "Kirim permintaan revisi"}
+            </Button>
+          </form>
+        </Panel>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Persetujuan</CardTitle>
-            <CardDescription>
+        <Panel
+          title="Persetujuan"
+          description={
+            <>
               Menyetujui berarti pengajuan diteruskan untuk diproses —{" "}
-              <strong className="font-medium text-foreground">
+              <strong className="font-semibold text-foreground">
                 ini bukan berarti nomor ISBN resmi sudah terbit
               </strong>
               . Nomor ISBN hanya dicatat setelah sah ditetapkan pihak
               berwenang.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PesanGagal state={stSetuju} />
-            <form action={actSetuju}>
-              <input type="hidden" name="id" value={submissionId} />
-              <Button type="submit" disabled={pendSetuju}>
-                {pendSetuju ? "Mengirim..." : "Setujui untuk Diproses"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            </>
+          }
+        >
+          <PesanGagal state={stSetuju} />
+          <form action={actSetuju}>
+            <input type="hidden" name="id" value={submissionId} />
+            <Button type="submit" disabled={pendSetuju}>
+              {pendSetuju ? "Mengirim..." : "Setujui untuk diproses"}
+            </Button>
+          </form>
+        </Panel>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Tolak Pengajuan</CardTitle>
-            <CardDescription>
-              Menolak mengakhiri pengajuan. Alasan wajib diisi — tersimpan di
-              histori status dan dilihat pemohon.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PesanGagal state={stTolak} />
-            <form action={actTolak} className="space-y-3">
-              <input type="hidden" name="id" value={submissionId} />
-              <div className="space-y-1">
-                <Label htmlFor="reason">Alasan Penolakan</Label>
-                <Textarea
-                  id="reason"
-                  name="reason"
-                  rows={3}
-                  placeholder="Contoh: Naskah tidak memenuhi kriteria keaslian yang dipersyaratkan."
-                  aria-invalid={
-                    pesanField(stTolak, "reason") ? true : undefined
-                  }
-                />
-                {pesanField(stTolak, "reason") ? (
-                  <p className="text-destructive text-xs">
-                    {pesanField(stTolak, "reason")}
-                  </p>
-                ) : null}
-              </div>
-              <Button
-                type="submit"
-                variant="destructive"
-                disabled={pendTolak}
-              >
-                {pendTolak ? "Mengirim..." : "Tolak Pengajuan"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+        <Panel
+          title="Tolak pengajuan"
+          description="Menolak mengakhiri pengajuan. Alasan wajib diisi — tersimpan di histori status dan dilihat pemohon."
+        >
+          <PesanGagal state={stTolak} />
+          <form action={actTolak} className="space-y-3">
+            <input type="hidden" name="id" value={submissionId} />
+            <div className="space-y-1.5">
+              <Label htmlFor="reason">Alasan penolakan</Label>
+              <Textarea
+                id="reason"
+                name="reason"
+                rows={3}
+                placeholder="Contoh: Naskah tidak memenuhi kriteria keaslian yang dipersyaratkan."
+                aria-invalid={pesanField(stTolak, "reason") ? true : undefined}
+              />
+              {pesanField(stTolak, "reason") ? (
+                <p className="text-destructive text-xs">
+                  {pesanField(stTolak, "reason")}
+                </p>
+              ) : null}
+            </div>
+            <Button type="submit" variant="destructive" disabled={pendTolak}>
+              {pendTolak ? "Mengirim..." : "Tolak pengajuan"}
+            </Button>
+          </form>
+        </Panel>
       </div>
     );
   }
 
   if (status === "approved_for_processing") {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Catat Nomor ISBN</CardTitle>
-          <CardDescription>
+      <Panel
+        title="Catat nomor ISBN"
+        description={
+          <>
             Pengajuan sudah disetujui untuk diproses. Catat di sini{" "}
-            <strong className="font-medium text-foreground">
+            <strong className="font-semibold text-foreground">
               hanya nomor ISBN yang sudah sah ditetapkan
             </strong>{" "}
-            oleh pihak berwenang — sistem tidak pernah menghasilkan nomor
-            ISBN.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PesanGagal state={stIsbn} />
-          <form action={actIsbn} className="space-y-3">
-            <input type="hidden" name="id" value={submissionId} />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="isbn_number">Nomor ISBN</Label>
-                <Input
-                  id="isbn_number"
-                  name="isbn_number"
-                  placeholder="978-602-1234-56-7"
-                  aria-invalid={
-                    pesanField(stIsbn, "isbn_number") ? true : undefined
-                  }
-                />
-                {pesanField(stIsbn, "isbn_number") ? (
-                  <p className="text-destructive text-xs">
-                    {pesanField(stIsbn, "isbn_number")}
-                  </p>
-                ) : null}
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="isbn_assigned_at">Tanggal Penetapan</Label>
-                <Input
-                  id="isbn_assigned_at"
-                  name="isbn_assigned_at"
-                  type="date"
-                  aria-invalid={
-                    pesanField(stIsbn, "isbn_assigned_at") ? true : undefined
-                  }
-                />
-                {pesanField(stIsbn, "isbn_assigned_at") ? (
-                  <p className="text-destructive text-xs">
-                    {pesanField(stIsbn, "isbn_assigned_at")}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="isbn_source_note">
-                Sumber / Keterangan Penerbitan
-              </Label>
-              <Textarea
-                id="isbn_source_note"
-                name="isbn_source_note"
-                rows={2}
-                placeholder="Contoh: Surat penetapan penerbit bernomor 001/2026."
+            oleh pihak berwenang — sistem tidak pernah menghasilkan nomor ISBN.
+          </>
+        }
+      >
+        <PesanGagal state={stIsbn} />
+        <form action={actIsbn} className="space-y-3">
+          <input type="hidden" name="id" value={submissionId} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="isbn_number">Nomor ISBN</Label>
+              <Input
+                id="isbn_number"
+                name="isbn_number"
+                placeholder="978-602-1234-56-7"
+                className="font-mono"
                 aria-invalid={
-                  pesanField(stIsbn, "isbn_source_note") ? true : undefined
+                  pesanField(stIsbn, "isbn_number") ? true : undefined
                 }
               />
-              {pesanField(stIsbn, "isbn_source_note") ? (
+              {pesanField(stIsbn, "isbn_number") ? (
                 <p className="text-destructive text-xs">
-                  {pesanField(stIsbn, "isbn_source_note")}
+                  {pesanField(stIsbn, "isbn_number")}
                 </p>
               ) : null}
             </div>
-            <Button type="submit" disabled={pendIsbn}>
-              {pendIsbn ? "Menyimpan..." : "Catat Nomor ISBN"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+            <div className="space-y-1.5">
+              <Label htmlFor="isbn_assigned_at">Tanggal penetapan</Label>
+              <Input
+                id="isbn_assigned_at"
+                name="isbn_assigned_at"
+                type="date"
+                aria-invalid={
+                  pesanField(stIsbn, "isbn_assigned_at") ? true : undefined
+                }
+              />
+              {pesanField(stIsbn, "isbn_assigned_at") ? (
+                <p className="text-destructive text-xs">
+                  {pesanField(stIsbn, "isbn_assigned_at")}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="isbn_source_note">
+              Sumber / keterangan penerbitan
+            </Label>
+            <Textarea
+              id="isbn_source_note"
+              name="isbn_source_note"
+              rows={2}
+              placeholder="Contoh: Surat penetapan penerbit bernomor 001/2026."
+              aria-invalid={
+                pesanField(stIsbn, "isbn_source_note") ? true : undefined
+              }
+            />
+            {pesanField(stIsbn, "isbn_source_note") ? (
+              <p className="text-destructive text-xs">
+                {pesanField(stIsbn, "isbn_source_note")}
+              </p>
+            ) : null}
+          </div>
+          <Button type="submit" disabled={pendIsbn}>
+            {pendIsbn ? "Menyimpan..." : "Catat nomor ISBN"}
+          </Button>
+        </form>
+      </Panel>
     );
   }
 
   if (status === "draft") {
     return (
       <InfoStatus
-        judul="Masih Draft"
+        judul="Masih draft"
         teks="menunggu pemohon melengkapi data dan dokumen lalu mengajukan ke verifikasi."
       />
     );
@@ -304,7 +275,7 @@ export function VerificationPanel({
   if (status === "needs_revision") {
     return (
       <InfoStatus
-        judul="Menunggu Revisi Pemohon"
+        judul="Menunggu revisi pemohon"
         teks="catatan revisi sudah dikirim; verifikasi dilanjutkan setelah pemohon mengajukan ulang."
       />
     );
@@ -313,7 +284,7 @@ export function VerificationPanel({
   if (status === "isbn_assigned") {
     return (
       <InfoStatus
-        judul="Alur Selesai"
+        judul="Alur selesai"
         teks="nomor ISBN sudah tercatat pada pengajuan ini."
       />
     );
@@ -321,7 +292,7 @@ export function VerificationPanel({
 
   return (
     <InfoStatus
-      judul="Pengajuan Ditolak"
+      judul="Pengajuan ditolak"
       teks="alasan penolakan tersimpan di histori status; tidak ada aksi verifikasi lanjutan."
     />
   );

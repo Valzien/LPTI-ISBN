@@ -1,17 +1,10 @@
 import { Save, Trash2, Truck } from "lucide-react";
-import Link from "next/link";
 
+import { AdminPageHeader, Panel } from "@/components/admin/admin-ui";
 import { ZoneAddForm } from "@/components/store/zone-add-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
@@ -49,15 +42,11 @@ export default async function AdminOngkirPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Ongkir Toko
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Tarif flat per zona. Zona yang sudah dipakai pesanan tidak bisa
-          dihapus — nonaktifkan saja.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="Ongkir Toko"
+        description="Tarif flat per zona. Zona yang sudah dipakai pesanan tidak bisa dihapus — nonaktifkan saja."
+        meta={`${zones.length} zona terdaftar`}
+      />
 
       {pesan ? (
         <Alert>
@@ -70,52 +59,51 @@ export default async function AdminOngkirPage({
         </Alert>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Truck className="size-4" />
-            Tambah Zona
-          </CardTitle>
-          <CardDescription>
-            Isi tarif 0 untuk gratis ongkir. Batas gratis opsional.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ZoneAddForm />
-        </CardContent>
-      </Card>
+      <Panel
+        title={
+          <span className="flex items-center gap-2">
+            <Truck aria-hidden className="size-4" />
+            Tambah zona
+          </span>
+        }
+        description="Isi tarif 0 untuk gratis ongkir. Batas gratis opsional."
+      >
+        <ZoneAddForm />
+      </Panel>
 
       <div className="space-y-3">
-        <h2 className="font-heading text-lg font-medium">Zona Terdaftar</h2>
+        <h2 className="font-heading text-lg font-semibold tracking-[-0.01em]">
+          Zona terdaftar
+        </h2>
 
         {zones.length === 0 ? (
-          <Card>
-            <CardContent className="py-6 text-sm text-muted-foreground">
+          <Panel>
+            <p className="text-sm text-muted-foreground">
               Belum ada zona ongkir.
-            </CardContent>
-          </Card>
+            </p>
+          </Panel>
         ) : (
           zones.map((zone) => (
-            <Card key={zone.id}>
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <CardTitle className="text-base">{zone.name}</CardTitle>
-                    <CardDescription>
-                      Tarif {formatRupiah(zone.cost)}
-                      {zone.free_min_total !== null
-                        ? ` · gratis ≥ ${formatRupiah(zone.free_min_total)}`
-                        : ""}
-                    </CardDescription>
-                  </div>
-                  {zone.is_active ? (
-                    <Badge variant="secondary">Aktif</Badge>
-                  ) : (
-                    <Badge variant="outline">Nonaktif</Badge>
-                  )}
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
+            <Panel
+              key={zone.id}
+              title={zone.name}
+              description={
+                <>
+                  Tarif {formatRupiah(zone.cost)}
+                  {zone.free_min_total !== null
+                    ? ` · gratis ≥ ${formatRupiah(zone.free_min_total)}`
+                    : ""}
+                </>
+              }
+              action={
+                zone.is_active ? (
+                  <Badge variant="secondary">Aktif</Badge>
+                ) : (
+                  <Badge variant="outline">Nonaktif</Badge>
+                )
+              }
+            >
+              <div className="space-y-3">
                 <form action={ubahZonaAction} className="grid gap-3 sm:grid-cols-5">
                   <input type="hidden" name="id" value={zone.id} />
                   <div className="space-y-1.5 sm:col-span-2">
@@ -164,7 +152,7 @@ export default async function AdminOngkirPage({
                       name="is_active"
                       value="1"
                       defaultChecked={zone.is_active}
-                      className="size-4"
+                      className="size-4 border border-input accent-primary"
                     />
                     Aktif
                   </label>
@@ -176,7 +164,7 @@ export default async function AdminOngkirPage({
                   </div>
                 </form>
 
-                <form action={hapusZonaAction} className="border-t pt-3">
+                <form action={hapusZonaAction} className="border-t border-border pt-3">
                   <input type="hidden" name="id" value={zone.id} />
                   <Button
                     type="submit"
@@ -185,22 +173,14 @@ export default async function AdminOngkirPage({
                     className="text-destructive"
                   >
                     <Trash2 />
-                    Hapus Zona
+                    Hapus zona
                   </Button>
                 </form>
-              </CardContent>
-            </Card>
+              </div>
+            </Panel>
           ))
         )}
       </div>
-
-      <p className="text-xs text-muted-foreground">
-        Zona juga bisa diatur lewat{" "}
-        <Link href="/admin/toko/laporan" className="underline">
-          laporan penjualan
-        </Link>{" "}
-        setelah ada pesanan.
-      </p>
     </div>
   );
 }

@@ -1,16 +1,15 @@
 import Link from "next/link";
 
+import {
+  ADMIN_SELECT_CLASS,
+  AdminEmptyState,
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { OrderStatusBadge } from "@/components/store/order-status-badge";
 import { Pagination } from "@/components/store/pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -87,14 +86,11 @@ export default async function AdminPesananTokoPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Pesanan Toko
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Verifikasi pembayaran, proses, kirim, dan selesaikan pesanan.
-        </p>
-      </div>
+      <AdminPageHeader
+        title="Pesanan Toko"
+        description="Verifikasi pembayaran, proses, kirim, dan selesaikan pesanan."
+        meta={`${meta.total} pesanan · halaman ${meta.current_page} dari ${meta.last_page}`}
+      />
 
       {pesan ? (
         <Alert>
@@ -112,135 +108,134 @@ export default async function AdminPesananTokoPage({
         </Alert>
       ) : null}
 
-      <Card>
-        <CardContent className="pt-4">
-          <form
-            action="/admin/toko/pesanan"
-            method="get"
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6"
+      <Panel title="Filter pesanan" bodyClassName="p-3 sm:p-4">
+        <form
+          action="/admin/toko/pesanan"
+          method="get"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6"
+        >
+          <Input
+            name="q"
+            defaultValue={q}
+            placeholder="Nomor, nama, email, HP"
+            className="lg:col-span-2"
+          />
+          <select
+            name="status"
+            defaultValue={status}
+            aria-label="Filter status"
+            className={ADMIN_SELECT_CLASS}
           >
-            <Input
-              name="q"
-              defaultValue={q}
-              placeholder="Nomor, nama, email, HP"
-              className="lg:col-span-2"
-            />
-            <select
-              name="status"
-              defaultValue={status}
-              aria-label="Filter status"
-              className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <Input
+            name="from"
+            type="date"
+            defaultValue={from}
+            aria-label="Dari tanggal"
+          />
+          <Input
+            name="to"
+            type="date"
+            defaultValue={to}
+            aria-label="Sampai tanggal"
+          />
+          <div className="flex gap-2">
+            <Button type="submit">Terapkan</Button>
+            <Button
+              variant="outline"
+              render={<Link href="/admin/toko/pesanan" />}
             >
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <Input
-              name="from"
-              type="date"
-              defaultValue={from}
-              aria-label="Dari tanggal"
-            />
-            <Input
-              name="to"
-              type="date"
-              defaultValue={to}
-              aria-label="Sampai tanggal"
-            />
-            <div className="flex gap-2">
-              <Button type="submit">Terapkan</Button>
-              <Button
-                variant="outline"
-                render={<Link href="/admin/toko/pesanan" />}
-              >
-                Reset
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+              Reset
+            </Button>
+          </div>
+        </form>
+      </Panel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Daftar Pesanan</CardTitle>
-          <CardDescription>{meta.total} pesanan.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {orders.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Belum ada pesanan yang cocok.
-            </p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nomor</TableHead>
-                  <TableHead>Pembeli</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {orders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell>
-                      <Link
-                        href={`/admin/toko/pesanan/${order.id}`}
-                        className="font-medium hover:underline"
-                      >
-                        {order.order_number}
-                      </Link>
-                      <p className="text-xs text-muted-foreground">
-                        {formatWaktu(order.created_at)}
-                      </p>
-                    </TableCell>
-                    <TableCell>
-                      <p>{order.contact.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {order.contact.email}
-                      </p>
-                    </TableCell>
-                    <TableCell>
-                      <OrderStatusBadge status={order.status} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {formatRupiah(order.total)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        render={
-                          <Link href={`/admin/toko/pesanan/${order.id}`} />
-                        }
-                      >
-                        Buka
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-
-          <div className="mt-6">
-            <Pagination
-              basePath="/admin/toko/pesanan"
-              currentPage={meta.current_page}
-              lastPage={meta.last_page}
-              query={{
-                q: q || undefined,
-                status: status || undefined,
-                from: from || undefined,
-                to: to || undefined,
-              }}
+      <Panel
+        title="Daftar pesanan"
+        description={`${meta.total} pesanan.`}
+        bodyClassName="p-0"
+      >
+        {orders.length === 0 ? (
+          <div className="p-4">
+            <AdminEmptyState
+              title="Belum ada pesanan yang cocok."
+              description="Ubah kata kunci atau filter status dan tanggal."
             />
           </div>
-        </CardContent>
-      </Card>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nomor</TableHead>
+                <TableHead>Pembeli</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {orders.map((order) => (
+                <TableRow key={order.id}>
+                  <TableCell>
+                    <Link
+                      href={`/admin/toko/pesanan/${order.id}`}
+                      className="font-mono text-xs font-medium hover:underline"
+                    >
+                      {order.order_number}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">
+                      {formatWaktu(order.created_at)}
+                    </p>
+                  </TableCell>
+                  <TableCell>
+                    <p>{order.contact.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {order.contact.email}
+                    </p>
+                  </TableCell>
+                  <TableCell>
+                    <OrderStatusBadge status={order.status} />
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-xs tabular-nums">
+                    {formatRupiah(order.total)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      render={
+                        <Link href={`/admin/toko/pesanan/${order.id}`} />
+                      }
+                    >
+                      Buka
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+
+        <div className="border-t border-border px-4 py-3">
+          <Pagination
+            basePath="/admin/toko/pesanan"
+            currentPage={meta.current_page}
+            lastPage={meta.last_page}
+            query={{
+              q: q || undefined,
+              status: status || undefined,
+              from: from || undefined,
+              to: to || undefined,
+            }}
+          />
+        </div>
+      </Panel>
     </div>
   );
 }

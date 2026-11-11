@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import {
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { DocumentReviewCard } from "@/components/admin/document-review-card";
 import { VerificationPanel } from "@/components/admin/verification-panel";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { HistoryTimeline } from "@/components/submission/history-timeline";
 import { apiFetch, ApiError } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
@@ -28,8 +26,10 @@ function Baris({ label, value }: { label: string; value: string | null }) {
 
   return (
     <div>
-      <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className="text-sm">{value}</dd>
+      <dt className="font-mono text-[0.6875rem] leading-relaxed tracking-[0.08em] text-muted-foreground uppercase">
+        {label}
+      </dt>
+      <dd className="mt-0.5 text-sm leading-relaxed">{value}</dd>
     </div>
   );
 }
@@ -88,38 +88,30 @@ export default async function DetailVerifikasiAdminPage({
   const pemohon = submission.user ?? null;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6">
-      <header className="space-y-3">
-        <p className="font-mono text-muted-foreground text-xs">
-          {submission.submission_number}
-        </p>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            {submission.title}
-            {submission.subtitle ? (
-              <span className="text-muted-foreground">
-                {" "}
-                — {submission.subtitle}
-              </span>
-            ) : null}
-          </h1>
-          <StatusBadge status={submission.status} />
-        </div>
-        <p className="text-muted-foreground text-sm">
-          Pengajuan oleh{" "}
-          <strong className="font-medium text-foreground">
-            {pemohon?.name ?? "—"}
-          </strong>
-          {pemohon ? ` — ${pemohon.email}` : ""} — dibuat{" "}
-          {formatTanggal(submission.created_at)} — diperbarui{" "}
-          {formatTanggal(submission.updated_at)}
-        </p>
-        <p className="text-muted-foreground text-sm">
-          <Link href="/admin/pengajuan" className="underline underline-offset-4">
-            ← Kembali ke daftar pengajuan
-          </Link>
-        </p>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title={`${submission.title}${
+          submission.subtitle ? ` — ${submission.subtitle}` : ""
+        }`}
+        description={`Pengajuan oleh ${pemohon?.name ?? "—"}${
+          pemohon ? ` (${pemohon.email})` : ""
+        }. Dibuat ${formatTanggal(submission.created_at)}, diperbarui ${formatTanggal(
+          submission.updated_at,
+        )}.`}
+        meta={`${submission.submission_number} · Meja ISBN`}
+        actions={
+          <>
+            <StatusBadge status={submission.status} />
+            <Button
+              variant="outline"
+              size="sm"
+              render={<Link href="/admin/pengajuan" />}
+            >
+              Kembali ke daftar
+            </Button>
+          </>
+        }
+      />
 
       {flag ? (
         <Alert>
@@ -127,136 +119,116 @@ export default async function DetailVerifikasiAdminPage({
         </Alert>
       ) : null}
 
-      <VerificationPanel submissionId={submission.id} status={submission.status} />
+      <VerificationPanel
+        submissionId={submission.id}
+        status={submission.status}
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Data Buku</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Baris label="Penulis Utama" value={submission.main_author} />
-            <Baris
-              label="Penulis Tambahan"
-              value={submission.additional_authors}
-            />
-            <Baris label="Penerbit" value={submission.publisher_name} />
-            <Baris label="Bahasa" value={submission.language} />
-            <Baris label="Format Terbitan" value={submission.publication_format} />
-            <Baris
-              label="Tahun Terbit Terencana"
-              value={
-                submission.planned_publication_year
-                  ? String(submission.planned_publication_year)
-                  : null
-              }
-            />
-            <Baris label="Edisi" value={submission.edition} />
-            <Baris label="Editor" value={submission.editor} />
-            <Baris label="Penerjemah" value={submission.translator} />
-            <Baris
-              label="Jumlah Halaman"
-              value={submission.page_count ? String(submission.page_count) : null}
-            />
-            <Baris label="Ukuran Buku" value={submission.book_size} />
-            <Baris label="ISBN Dicatat" value={submission.isbn_number} />
-            <Baris
-              label="Tanggal Penetapan ISBN"
-              value={
-                submission.isbn_assigned_at
-                  ? formatTanggal(submission.isbn_assigned_at)
-                  : null
-              }
-            />
-            <Baris
-              label="Sumber ISBN"
-              value={submission.isbn_source_note}
-            />
-          </dl>
+      <Panel title="Data buku">
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Baris label="Penulis Utama" value={submission.main_author} />
+          <Baris
+            label="Penulis Tambahan"
+            value={submission.additional_authors}
+          />
+          <Baris label="Penerbit" value={submission.publisher_name} />
+          <Baris label="Bahasa" value={submission.language} />
+          <Baris label="Format Terbitan" value={submission.publication_format} />
+          <Baris
+            label="Tahun Terbit Terencana"
+            value={
+              submission.planned_publication_year
+                ? String(submission.planned_publication_year)
+                : null
+            }
+          />
+          <Baris label="Edisi" value={submission.edition} />
+          <Baris label="Editor" value={submission.editor} />
+          <Baris label="Penerjemah" value={submission.translator} />
+          <Baris
+            label="Jumlah Halaman"
+            value={submission.page_count ? String(submission.page_count) : null}
+          />
+          <Baris label="Ukuran Buku" value={submission.book_size} />
+          <Baris label="ISBN Dicatat" value={submission.isbn_number} />
+          <Baris
+            label="Tanggal Penetapan ISBN"
+            value={
+              submission.isbn_assigned_at
+                ? formatTanggal(submission.isbn_assigned_at)
+                : null
+            }
+          />
+          <Baris label="Sumber ISBN" value={submission.isbn_source_note} />
+        </dl>
 
-          {submission.synopsis ? (
-            <div className="mt-4">
-              <p className="text-muted-foreground text-xs">Sinopsis</p>
-              <p className="mt-1 text-sm whitespace-pre-line">
-                {submission.synopsis}
-              </p>
-            </div>
-          ) : null}
-
-          {submission.notes ? (
-            <div className="mt-4">
-              <p className="text-muted-foreground text-xs">
-                Catatan (untuk verifikator)
-              </p>
-              <p className="mt-1 text-sm whitespace-pre-line">
-                {submission.notes}
-              </p>
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Profil Pemohon</CardTitle>
-          <CardDescription>
-            Data akun pemohon pengajuan ini.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Baris label="Nama" value={pemohon?.name ?? null} />
-            <Baris label="Email" value={pemohon?.email ?? null} />
-            <Baris label="Telepon" value={pemohon?.phone ?? null} />
-            <Baris
-              label="Jenis Pemohon"
-              value={pemohon?.applicant_type_label ?? null}
-            />
-            <Baris label="Nama Penerbit" value={pemohon?.publisher_name ?? null} />
-            <Baris label="Alamat" value={pemohon?.address ?? null} />
-          </dl>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Dokumen Persyaratan</CardTitle>
-          <CardDescription>
-            Unduhan dokumen bersifat privat dan tercatat dalam log audit.
-            Hasil pemeriksaan per dokumen terlihat oleh pemohon.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {documents.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              Belum ada dokumen yang diunggah untuk pengajuan ini.
+        {submission.synopsis ? (
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
+              Sinopsis
             </p>
-          ) : (
-            <div className="space-y-4">
-              {documents.map((doc) => (
-                <DocumentReviewCard
-                  key={doc.id}
-                  document={doc}
-                  submissionId={submission.id}
-                />
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
+              {submission.synopsis}
+            </p>
+          </div>
+        ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Histori Status</CardTitle>
-          <CardDescription>
-            Riwayat seluruh perubahan status pengajuan ini — termasuk catatan
-            revisi dan alasan penolakan.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <HistoryTimeline histories={histories} />
-        </CardContent>
-      </Card>
+        {submission.notes ? (
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
+              Catatan (untuk verifikator)
+            </p>
+            <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
+              {submission.notes}
+            </p>
+          </div>
+        ) : null}
+      </Panel>
+
+      <Panel
+        title="Profil pemohon"
+        description="Data akun pemohon pengajuan ini."
+      >
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Baris label="Nama" value={pemohon?.name ?? null} />
+          <Baris label="Email" value={pemohon?.email ?? null} />
+          <Baris label="Telepon" value={pemohon?.phone ?? null} />
+          <Baris
+            label="Jenis Pemohon"
+            value={pemohon?.applicant_type_label ?? null}
+          />
+          <Baris label="Nama Penerbit" value={pemohon?.publisher_name ?? null} />
+          <Baris label="Alamat" value={pemohon?.address ?? null} />
+        </dl>
+      </Panel>
+
+      <Panel
+        title="Dokumen persyaratan"
+        description="Unduhan dokumen bersifat privat dan tercatat dalam log audit. Hasil pemeriksaan per dokumen terlihat oleh pemohon."
+      >
+        {documents.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Belum ada dokumen yang diunggah untuk pengajuan ini.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {documents.map((doc) => (
+              <DocumentReviewCard
+                key={doc.id}
+                document={doc}
+                submissionId={submission.id}
+              />
+            ))}
+          </div>
+        )}
+      </Panel>
+
+      <Panel
+        title="Histori status"
+        description="Riwayat seluruh perubahan status pengajuan ini — termasuk catatan revisi dan alasan penolakan."
+      >
+        <HistoryTimeline histories={histories} />
+      </Panel>
     </div>
   );
 }

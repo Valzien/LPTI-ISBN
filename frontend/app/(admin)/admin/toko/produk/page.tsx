@@ -1,17 +1,16 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import {
+  ADMIN_SELECT_CLASS,
+  AdminEmptyState,
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { Pagination } from "@/components/store/pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -79,20 +78,17 @@ export default async function AdminProdukTokoPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Produk Toko
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Kelola katalog, harga, stok, dan cover buku.
-          </p>
-        </div>
-        <Button render={<Link href="/admin/toko/produk/baru" />}>
-          <Plus />
-          Tambah Produk
-        </Button>
-      </div>
+      <AdminPageHeader
+        title="Produk Toko"
+        description="Kelola katalog, harga, stok, dan cover buku Unpam Press."
+        meta={`${meta.total} produk · halaman ${meta.current_page} dari ${meta.last_page}`}
+        actions={
+          <Button render={<Link href="/admin/toko/produk/baru" />}>
+            <Plus />
+            Tambah produk
+          </Button>
+        }
+      />
 
       {pesan ? (
         <Alert>
@@ -110,53 +106,53 @@ export default async function AdminProdukTokoPage({
         </Alert>
       ) : null}
 
-      <Card>
-        <CardContent className="pt-4">
-          <form
-            action="/admin/toko/produk"
-            method="get"
-            className="grid gap-3 sm:grid-cols-[1fr_12rem_auto_auto]"
+      <Panel title="Filter produk" bodyClassName="p-3 sm:p-4">
+        <form
+          action="/admin/toko/produk"
+          method="get"
+          className="grid gap-3 sm:grid-cols-[1fr_12rem_auto_auto]"
+        >
+          <Input
+            name="q"
+            defaultValue={q}
+            placeholder="Cari judul, penulis, atau ISBN"
+          />
+          <select
+            name="status"
+            defaultValue={status}
+            aria-label="Filter status"
+            className={ADMIN_SELECT_CLASS}
           >
-            <Input
-              name="q"
-              defaultValue={q}
-              placeholder="Cari judul, penulis, atau ISBN"
-            />
-            <select
-              name="status"
-              defaultValue={status}
-              aria-label="Filter status"
-              className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              {STATUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <Button type="submit">Terapkan</Button>
-            <Button
-              variant="outline"
-              render={<Link href="/admin/toko/produk" />}
-            >
-              Reset
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <Button type="submit">Terapkan</Button>
+          <Button
+            variant="outline"
+            render={<Link href="/admin/toko/produk" />}
+          >
+            Reset
+          </Button>
+        </form>
+      </Panel>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Daftar Produk</CardTitle>
-          <CardDescription>{meta.total} produk terdaftar.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {products.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Belum ada produk yang cocok.
-            </p>
-          ) : (
-            <Table>
+      <Panel
+        title="Daftar produk"
+        description={`${meta.total} produk terdaftar.`}
+        bodyClassName="p-0"
+      >
+        {products.length === 0 ? (
+          <div className="p-4">
+            <AdminEmptyState
+              title="Belum ada produk yang cocok."
+              description="Ubah kata kunci atau filter status, atau tambahkan produk baru."
+            />
+          </div>
+        ) : (
+          <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Produk</TableHead>
@@ -180,10 +176,10 @@ export default async function AdminProdukTokoPage({
                     <TableCell>
                       {product.category?.name ?? "—"}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right font-mono text-xs tabular-nums">
                       {formatRupiah(product.price)}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right font-mono text-xs tabular-nums">
                       {product.stock}
                     </TableCell>
                     <TableCell>
@@ -213,21 +209,20 @@ export default async function AdminProdukTokoPage({
                 ))}
               </TableBody>
             </Table>
-          )}
+        )}
 
-          <div className="mt-6">
-            <Pagination
-              basePath="/admin/toko/produk"
-              currentPage={meta.current_page}
-              lastPage={meta.last_page}
-              query={{
-                q: q || undefined,
-                status: status || undefined,
-              }}
-            />
-          </div>
-        </CardContent>
-      </Card>
+        <div className="border-t border-border px-4 py-3">
+          <Pagination
+            basePath="/admin/toko/produk"
+            currentPage={meta.current_page}
+            lastPage={meta.last_page}
+            query={{
+              q: q || undefined,
+              status: status || undefined,
+            }}
+          />
+        </div>
+      </Panel>
     </div>
   );
 }

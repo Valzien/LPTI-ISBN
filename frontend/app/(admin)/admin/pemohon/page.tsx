@@ -1,5 +1,10 @@
 import Link from "next/link";
 
+import {
+  AdminEmptyState,
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,58 +64,61 @@ export default async function DaftarPemohonPage({
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Daftar Pemohon
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Seluruh akun pemohon beserta jumlah pengajuan ISBN-nya.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Daftar Pemohon"
+        description="Seluruh akun pemohon beserta jumlah pengajuan ISBN-nya."
+        meta={`${meta.total} pemohon · halaman ${meta.current_page} dari ${meta.last_page}`}
+      />
 
-      <form
-        method="get"
-        action="/admin/pemohon"
-        className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end"
-      >
-        <div className="space-y-1">
-          <Label htmlFor="q">Cari Pemohon</Label>
-          <Input
-            id="q"
-            name="q"
-            defaultValue={q}
-            placeholder="Nama atau email pemohon"
-          />
-        </div>
-        <Button type="submit" size="sm">
-          Cari
-        </Button>
-        <Button render={<Link href="/admin/pemohon" />} variant="outline" size="sm">
-          Reset
-        </Button>
-      </form>
+      <Panel title="Cari pemohon" bodyClassName="p-3 sm:p-4">
+        <form
+          method="get"
+          action="/admin/pemohon"
+          className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end"
+        >
+          <div className="space-y-1">
+            <Label htmlFor="q">Nama atau email</Label>
+            <Input
+              id="q"
+              name="q"
+              defaultValue={q}
+              placeholder="Nama atau email pemohon"
+            />
+          </div>
+          <Button type="submit" size="sm">
+            Cari
+          </Button>
+          <Button
+            render={<Link href="/admin/pemohon" />}
+            variant="outline"
+            size="sm"
+          >
+            Reset
+          </Button>
+        </form>
+      </Panel>
 
       <section aria-label="Daftar pemohon" className="space-y-3">
         {data.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-8 text-center">
-            <p className="font-medium">Tidak ada pemohon ditemukan.</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {q
+          <AdminEmptyState
+            title="Tidak ada pemohon ditemukan."
+            description={
+              q
                 ? "Coba ubah kata kunci pencarian Anda."
-                : "Belum ada akun pemohon terdaftar."}
-            </p>
-          </div>
+                : "Belum ada akun pemohon terdaftar."
+            }
+          />
         ) : (
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y divide-border border border-border bg-sheet">
             {data.map((pemohon) => (
               <li
                 key={pemohon.id}
-                className="flex flex-wrap items-center justify-between gap-3 p-4"
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="min-w-0 space-y-1">
                   <p className="font-medium">{pemohon.name}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
                     {pemohon.email}
                     {pemohon.applicant_type_label
                       ? ` — ${pemohon.applicant_type_label}`
@@ -136,7 +144,7 @@ export default async function DaftarPemohonPage({
                   variant="outline"
                   size="sm"
                 >
-                  Lihat Pengajuan
+                  Lihat pengajuan
                 </Button>
               </li>
             ))}
@@ -147,7 +155,7 @@ export default async function DaftarPemohonPage({
       {meta.last_page > 1 ? (
         <nav
           aria-label="Paginasi"
-          className="flex flex-wrap items-center justify-between gap-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm"
         >
           <p className="text-muted-foreground">
             Halaman {meta.current_page} dari {meta.last_page} — {meta.total}{" "}

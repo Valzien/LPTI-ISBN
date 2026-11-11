@@ -4,15 +4,9 @@
 import { Save } from "lucide-react";
 import { useActionState } from "react";
 
+import { ADMIN_SELECT_CLASS, Panel } from "@/components/admin/admin-ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,16 +46,13 @@ export function ProductForm({
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_18rem]">
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Informasi Buku</CardTitle>
-              <CardDescription>
-                Data ini tampil di katalog toko dan snapshot pesanan.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
+          <Panel
+            title="Informasi buku"
+            description="Data ini tampil di katalog toko dan snapshot pesanan."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="title">Judul</Label>
                 <Input
@@ -107,6 +98,7 @@ export function ProductForm({
                   name="isbn"
                   defaultValue={product?.isbn ?? ""}
                   placeholder="978-602-xxxx-xx-x"
+                  className="font-mono"
                 />
                 <FieldError errors={state.fieldErrors?.isbn} />
               </div>
@@ -116,7 +108,7 @@ export function ProductForm({
                   id="category_id"
                   name="category_id"
                   defaultValue={product?.category?.id ?? ""}
-                  className="h-9 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className={ADMIN_SELECT_CLASS}
                 >
                   <option value="">Tanpa kategori</option>
                   {categories.map((category) => (
@@ -137,14 +129,11 @@ export function ProductForm({
                 />
                 <FieldError errors={state.fieldErrors?.synopsis} />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Harga & Stok</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-3">
+          <Panel title="Harga & stok">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="price">Harga (Rp)</Label>
                 <Input
@@ -181,51 +170,45 @@ export function ProductForm({
                 />
                 <FieldError errors={state.fieldErrors?.weight_grams} />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
         </div>
 
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Cover</CardTitle>
-              <CardDescription>
-                JPG/PNG/WebP, maksimal 4 MB. Rasio ideal 3:4.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
+          <Panel
+            title="Cover"
+            description="JPG/PNG/WebP, maksimal 4 MB. Rasio ideal 3:4."
+          >
+            <div className="space-y-3">
               {coverUrl ? (
                 <img
                   src={coverUrl}
                   alt="Cover saat ini"
-                  className="aspect-[3/4] w-full rounded-lg object-cover ring-1 ring-foreground/10"
+                  className="aspect-[3/4] w-full border border-border object-cover"
                 />
               ) : (
-                <div className="flex aspect-[3/4] items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground">
+                <div className="press-grid flex aspect-[3/4] items-center justify-center border border-border bg-paper font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
                   Belum ada cover
                 </div>
               )}
               <Input id="cover" name="cover" type="file" accept="image/*" />
               <FieldError errors={state.fieldErrors?.cover} />
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Publikasi</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+          <Panel title="Publikasi">
+            <div className="space-y-3">
               <label className="flex items-start gap-2 text-sm">
                 <input
                   type="checkbox"
                   name="is_active"
                   value="1"
                   defaultChecked={product?.is_active ?? true}
-                  className="mt-0.5"
+                  className="mt-0.5 size-4 border border-input accent-primary"
                 />
                 <span>
                   Aktif & tampil di toko
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
                     Produk aktif otomatis mendapat tanggal terbit.
                   </span>
                 </span>
@@ -236,16 +219,16 @@ export function ProductForm({
                   name="is_featured"
                   value="1"
                   defaultChecked={product?.is_featured ?? false}
-                  className="mt-0.5"
+                  className="mt-0.5 size-4 border border-input accent-primary"
                 />
                 <span>Jadikan produk unggulan di beranda</span>
               </label>
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
 
           <Button type="submit" className="w-full" disabled={pending}>
             <Save />
-            {pending ? "Menyimpan..." : "Simpan Produk"}
+            {pending ? "Menyimpan..." : "Simpan produk"}
           </Button>
         </div>
       </div>

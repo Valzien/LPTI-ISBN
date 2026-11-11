@@ -1,6 +1,7 @@
-import { Bell, CheckCheck } from "lucide-react";
+import { CheckCheck } from "lucide-react";
 import Link from "next/link";
 
+import { AdminEmptyState } from "@/components/admin/admin-ui";
 import { Button } from "@/components/ui/button";
 import {
   markAllNotificationsReadAction,
@@ -37,34 +38,31 @@ export function NotificationList({ items, basePath }: NotificationListProps) {
       ) : null}
 
       {items.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <Bell className="mx-auto size-6 text-muted-foreground" />
-          <p className="mt-2 font-medium">Belum ada notifikasi.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Perubahan status pengajuan akan tampil di sini.
-          </p>
-        </div>
+        <AdminEmptyState
+          title="Belum ada notifikasi."
+          description="Perubahan status pengajuan akan tampil di sini."
+        />
       ) : (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y divide-border border border-border bg-sheet">
           {items.map((item) => (
             <li
               key={item.id}
-              className={item.is_read ? "p-4" : "bg-muted/40 p-4"}
+              className={item.is_read ? "p-4" : "bg-press-blue/[0.04] p-4"}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {item.title ?? "Notifikasi"}
                     {!item.is_read ? (
-                      <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                      <span className="border border-press-blue bg-press-blue px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none font-semibold tracking-[0.08em] text-white uppercase">
                         Baru
                       </span>
                     ) : null}
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="max-w-[75ch] text-sm leading-relaxed text-muted-foreground">
                     {item.message}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="font-mono text-xs tracking-[0.04em] text-muted-foreground">
                     {item.submission_number
                       ? `${item.submission_number} — `
                       : ""}
@@ -80,7 +78,7 @@ export function NotificationList({ items, basePath }: NotificationListProps) {
                       variant="outline"
                       size="sm"
                     >
-                      Lihat Pengajuan
+                      Lihat pengajuan
                     </Button>
                   ) : null}
                   {!item.is_read ? (

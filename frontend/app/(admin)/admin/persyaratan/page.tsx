@@ -1,17 +1,15 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import {
+  AdminEmptyState,
+  AdminPageHeader,
+  Panel,
+} from "@/components/admin/admin-ui";
 import { DeleteRequirementButton } from "@/components/admin/delete-requirement-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -55,22 +53,18 @@ export default async function PersyaratanDokumenPage({
   const dihapus = ambil("deleted") === "1";
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Persyaratan Dokumen
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Daftar persyaratan yang tampil pada formulir unggah pemohon,
-            beserta tipe berkas dan batas ukurannya.
-          </p>
-        </div>
-        <Button render={<Link href="/admin/persyaratan/baru" />}>
-          <Plus />
-          Tambah Persyaratan
-        </Button>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Persyaratan Dokumen"
+        description="Daftar persyaratan yang tampil pada formulir unggah pemohon, beserta tipe berkas dan batas ukurannya."
+        meta={`${data.length} persyaratan terdaftar`}
+        actions={
+          <Button render={<Link href="/admin/persyaratan/baru" />}>
+            <Plus />
+            Tambah persyaratan
+          </Button>
+        }
+      />
 
       {dibuat || diperbarui || dihapus ? (
         <Alert>
@@ -85,21 +79,18 @@ export default async function PersyaratanDokumenPage({
       ) : null}
 
       {data.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <p className="font-medium">Belum ada persyaratan dokumen.</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tambahkan persyaratan agar pemohon dapat mengunggah dokumen.
-          </p>
-          <Button
-            render={<Link href="/admin/persyaratan/baru" />}
-            className="mt-4"
-          >
-            <Plus />
-            Tambah Persyaratan
-          </Button>
-        </div>
+        <AdminEmptyState
+          title="Belum ada persyaratan dokumen."
+          description="Tambahkan persyaratan agar pemohon dapat mengunggah dokumen."
+          action={
+            <Button render={<Link href="/admin/persyaratan/baru" />}>
+              <Plus />
+              Tambah persyaratan
+            </Button>
+          }
+        />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="border border-border bg-sheet p-3 sm:p-0">
           <Table>
             <TableHeader>
               <TableRow>
@@ -168,17 +159,13 @@ export default async function PersyaratanDokumenPage({
         </div>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Catatan Pengelolaan</CardTitle>
-          <CardDescription>
-            Persyaratan yang sudah dipakai dokumen pengajuan tidak dapat dihapus
-            (backend membalas 409). Nonaktifkan agar tidak tampil pada formulir
-            baru tanpa merusak riwayat unggahan.
-          </CardDescription>
-        </CardHeader>
-        <CardContent />
-      </Card>
+      <Panel title="Catatan pengelolaan">
+        <p className="max-w-[75ch] text-sm leading-relaxed text-muted-foreground">
+          Persyaratan yang sudah dipakai dokumen pengajuan tidak dapat dihapus
+          (backend membalas 409). Nonaktifkan agar tidak tampil pada formulir
+          baru tanpa merusak riwayat unggahan.
+        </p>
+      </Panel>
     </div>
   );
 }

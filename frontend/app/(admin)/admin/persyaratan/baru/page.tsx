@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { RequirementForm } from "@/components/admin/requirement-form";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth";
@@ -14,25 +15,23 @@ export default async function PersyaratanBaruPage() {
   await requireAdmin();
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          Tambah Persyaratan
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Persyaratan aktif akan tampil pada formulir unggah dokumen pemohon.
-        </p>
-      </header>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title="Tambah Persyaratan"
+        description="Persyaratan aktif akan tampil pada formulir unggah dokumen pemohon."
+        meta="Meja ISBN · Persyaratan Dokumen"
+        actions={
+          <Button
+            render={<Link href="/admin/persyaratan" />}
+            variant="outline"
+            size="sm"
+          >
+            Kembali ke daftar
+          </Button>
+        }
+      />
 
       <RequirementForm />
-
-      <Button
-        render={<Link href="/admin/persyaratan" />}
-        variant="ghost"
-        size="sm"
-      >
-        Kembali ke daftar persyaratan
-      </Button>
     </div>
   );
 }
