@@ -89,7 +89,7 @@ export default async function DashboardPemohonPage() {
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold">
             Selamat datang, {user.name}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -98,7 +98,7 @@ export default async function DashboardPemohonPage() {
         </div>
         <Button render={<Link href="/pengajuan/baru" />}>
           <Plus />
-          Buat Pengajuan Baru
+          Buat pengajuan baru
         </Button>
       </header>
 
@@ -115,7 +115,7 @@ export default async function DashboardPemohonPage() {
               size="sm"
             >
               <Bell />
-              Lihat Notifikasi
+              Lihat notifikasi
             </Button>
           </AlertDescription>
         </Alert>
@@ -142,7 +142,7 @@ export default async function DashboardPemohonPage() {
         {STATUS_ORDER.map((status) => (
           <span
             key={status}
-            className="rounded-full border border-input px-3 py-1 text-muted-foreground"
+            className="rounded-full border border-border bg-card px-3 py-1 text-muted-foreground"
           >
             {STATUS_META[status].label}:{" "}
             <strong className="font-semibold text-foreground">
@@ -169,7 +169,7 @@ export default async function DashboardPemohonPage() {
               </p>
               <Button render={<Link href="/pengajuan/baru" />} className="mt-4">
                 <Plus />
-                Buat Pengajuan Baru
+                Buat pengajuan baru
               </Button>
             </div>
           ) : (

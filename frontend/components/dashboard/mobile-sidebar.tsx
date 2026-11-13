@@ -1,10 +1,11 @@
 "use client";
 
-import { BookMarked, LogIn, Menu } from "lucide-react";
+import { LogIn, Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { DashboardNavLinks } from "@/components/dashboard/nav-links";
+import { PressMark } from "@/components/press-mark";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +36,7 @@ function inisialNama(nama: string): string {
 export function MobileSidebar({ variant, user }: MobileSidebarProps) {
   const [open, setOpen] = useState(false);
   const tutup = () => setOpen(false);
-  const areaLabel = variant === "admin" ? "Area Admin" : "Area Pemohon";
+  const areaLabel = variant === "admin" ? "Admin" : "Area pemohon";
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -53,10 +54,8 @@ export function MobileSidebar({ variant, user }: MobileSidebarProps) {
       </SheetTrigger>
       <SheetContent side="left" className="w-72 gap-0 p-0 sm:max-w-none">
         <SheetHeader className="border-b">
-          <SheetTitle className="flex items-center gap-2 text-sm font-semibold">
-            <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <BookMarked className="size-3.5" />
-            </span>
+          <SheetTitle className="flex items-center gap-2.5 text-sm font-semibold">
+            <PressMark className="size-7" />
             LPTI-ISBN
           </SheetTitle>
           <SheetDescription className="sr-only">

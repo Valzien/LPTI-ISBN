@@ -31,9 +31,9 @@ export function CopyOrderLink({
     <Button
       type="button"
       variant="outline"
-      size="cta"
+      size="sm"
       onClick={salin}
-      className="h-11 px-4 text-xs"
+      className="h-9 px-3"
       aria-live="polite"
     >
       {tersalin ? <Check /> : <Copy />}

@@ -110,20 +110,20 @@ export default async function AdminTokoPage() {
         }
       />
 
-      <div className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
           <Link
             key={stat.label}
             href={stat.href}
-            className="group bg-sheet px-4 py-4 transition-colors hover:bg-muted/40"
+            className="group rounded-lg border border-border bg-card px-4 py-4 shadow-[0_1px_2px_color-mix(in_oklab,var(--ink)_4%,transparent)] transition-colors hover:bg-muted/40"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="font-mono text-[0.6875rem] leading-tight tracking-[0.1em] text-muted-foreground uppercase">
+              <p className="text-xs leading-tight font-medium text-muted-foreground">
                 {stat.label}
               </p>
               <stat.icon className="size-4 shrink-0 text-muted-foreground" />
             </div>
-            <p className="mt-3 font-heading text-2xl leading-none font-semibold tracking-[-0.02em] tabular-nums">
+            <p className="mt-3 text-2xl leading-none font-semibold tabular-nums">
               {stat.value}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
@@ -217,7 +217,7 @@ export default async function AdminTokoPage() {
                   >
                     {product.title}
                   </Link>
-                  <span className="shrink-0 border border-press-red px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-press-red tabular-nums">
+                  <span className="shrink-0 rounded-md bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive tabular-nums">
                     {product.stock}
                   </span>
                 </li>

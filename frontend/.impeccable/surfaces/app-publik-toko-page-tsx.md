@@ -1,33 +1,33 @@
 ---
-version: 1
+version: 2
 slug: "app-publik-toko-page-tsx"
 primary_target: "app/(publik)/toko/page.tsx"
-related_targets: ["app/(publik)/page.tsx","app/(publik)/toko/[slug]/page.tsx","app/(publik)/keranjang/page.tsx","app/(publik)/checkout/page.tsx","app/(publik)/pesanan/[nomor]/page.tsx","components/store","components/site-header.tsx","components/site-footer.tsx"]
+related_targets: ["app/(publik)/page.tsx","app/(publik)/toko/[slug]/page.tsx","app/(publik)/keranjang/page.tsx","app/(publik)/checkout/page.tsx","app/(publik)/pesanan/[nomor]/page.tsx","components/store","components/site-header.tsx","components/site-footer.tsx","components/admin","app/(pemohon)"]
 ---
 
-Scope: public store flow — `/`, `/toko`, `/toko/[slug]`, `/keranjang`, `/checkout`, `/pesanan/[nomor]`. Admin store surfaces are a later pass.
-Mode: Persuade for discovery; Operate for cart, checkout, and order tracking.
+Scope: all public, applicant, and admin surfaces. Public store flow — `/`, `/toko`, `/toko/[slug]`, `/keranjang`, `/checkout`, `/pesanan/[nomor]`, `/lacak`, `/ajukan-isbn` — plus `/dashboard`, `/pengajuan`, `/notifikasi`, `/profil`, and `/admin/*`.
+Mode: Persuade for discovery; Operate for cart, checkout, order tracking, ISBN application, and admin work.
 Audience: Unpam students and lecturers buying course/reading books, guest buyers, and authors/lecturers submitting ISBNs. Tone: casual sopan (kamu/Anda), credible campus publisher.
-Job: understand the two pillars at a glance, browse and buy a book, submit an ISBN, check out as a guest, pay by manual transfer, and track the order.
+Job: understand the two services at a glance, browse and buy a book, submit an ISBN, check out as a guest, pay by manual transfer, track the order, and manage applications or the shop as admin.
 Proof/content: 6 demo products, 4 flat shipping zones, manual transfer + admin verification, 8 order statuses. No official brand assets, no cover art for demo products.
-Constraints: presentation-only; do not change API contracts, backend, or business logic. Guest checkout must stay. Covers may be absent; handle them as designed editions, not broken images. Primary actions must be ≥44px on mobile.
+Constraints: presentation-only; do not change API contracts, backend, or business logic. Guest checkout must stay. Covers may be absent; handle them as designed covers, not broken images. Primary actions must be ≥40px on mobile.
 
-Chosen direction: Lembar Cetak / The Press Sheet — a publisher's proof sheet with a restricted ink system, registration marks, edition strips, and a two-sided first viewport. Raised by kiosk-print discipline (whole-cell grid, stock as an empty rule box, registration-shift state) and a layered-sheet hierarchy.
+Chosen direction: netral institusional — white surfaces, cool-gray hairlines, near-black ink, one Unpam blue accent, 6px radius, Archivo for text and headings, Geist Mono only for codes and numbers. The interface should read as the official web app of a university press, not a proof sheet or marketplace template.
 
-Memorable moment: the hero reads as one sheet folded into two pillars; edition cards settle into register and expose a colophon/spec strip instead of a generic product card.
+Memorable moment: the catalog itself is the hero — real book titles and prices carry the page while one restrained blue action points to checkout or ISBN submission.
 
-Unresolved: admin visual pass; real cover uploads replace typographic edition fields when available.
+Unresolved: real cover uploads replace typographic covers when available; final catalog copy and publisher contact details are still demo data.
 
 ## Direction contract
 
-THESIS: LPTI-ISBN and Unpam Press are two sides of one printed sheet — submission on one side, the bookshop on the other. Refuse the clean cover-grid storefront and the cozy cream library.
+THESIS: LPTI-ISBN is one calm campus service with two clear paths — ISBN application and the Unpam Press bookshop. Refuse the press-sheet aesthetic, the generic marketplace grid, and the cozy cream library.
 
-OWN-WORLD: cool paper ground, near-black ink, process blue and signal red as the only inks; square corners, hairline rules, registration marks, edition numbers, tabular numerals. Bricolage Grotesque display over Archivo text; lucide icons; no stock cards or rounded pills.
+OWN-WORLD: white sheet on a faint cool-gray ground; near-black ink; gray hairlines only where they separate information; Unpam blue for every action, link, active state, and focus ring. Archivo text and headings, Geist Mono for data, 6px controls and 8–10px cards.
 
-STORY: the visitor sees a publisher at work, understands the two jobs, opens the catalogue, and can buy or submit within one screen. The book is an edition with a colophon, not an anonymous SKU.
+STORY: the visitor sees real books and two plain paths in the first screen, understands the ISBN flow, opens the catalog, and can buy or apply without decoding decoration.
 
-FIRST VIEWPORT: a press-sheet header with the LPTI-ISBN × Unpam Press lockup and edition mark; a large two-column sheet split by a fold/trim line. Left: the ISBN desk, its four-step route and a visible “Ajukan ISBN” action. Right: the live catalogue as a stack of edition sheets with title, author, price, stock and a visible “Belanja Buku” action. The sheet's registration marks and a short colophon strip anchor the bottom.
+FIRST VIEWPORT: a single white header with the lockup, plain nav, cart, and account actions. The landing opens on a quiet hero with one heading, one paragraph, and two primary actions, followed immediately by the live catalog and a plain three-step ISBN panel.
 
-FORM: candidate 3 of 7 grounded directions; seed:e2ed4a7b81ee212e.
+FORM: neutral institutional baseline recorded in `DESIGN.md`; status colours are semantic tints, not brand inks.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+FINISH: reviewed with the Impeccable detector at 1280×800 and 390×844 across public, applicant, and admin routes; DESIGN.md and PRODUCT.md describe the shipped system.

@@ -61,11 +61,11 @@ export default async function UbahPengajuanPage({
           className="-ml-2"
         >
           <ArrowLeft />
-          Kembali ke Detail Pengajuan
+          Kembali ke detail pengajuan
         </Button>
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Ubah Pengajuan
+          <h1 className="text-2xl font-semibold">
+            Ubah pengajuan
           </h1>
           <p className="font-mono text-muted-foreground text-sm">
             {submission.submission_number}

@@ -1,8 +1,9 @@
-import { Bell, BookMarked, LogOut } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import Link from "next/link";
 
 import { MobileSidebar } from "@/components/dashboard/mobile-sidebar";
 import { DashboardNavLinks } from "@/components/dashboard/nav-links";
+import { PressMark } from "@/components/press-mark";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/lib/actions";
@@ -24,6 +25,25 @@ function inisialNama(nama: string): string {
     .toUpperCase();
 }
 
+function Lockup() {
+  return (
+    <Link
+      href="/"
+      className="flex items-center gap-2.5 text-sm font-semibold"
+    >
+      <PressMark className="size-7 shrink-0" />
+      <span className="flex flex-col leading-tight">
+        <span className="text-sm font-semibold tracking-[-0.01em]">
+          LPTI-ISBN
+        </span>
+        <span className="text-[0.6875rem] font-normal text-muted-foreground">
+          Unpam Press
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 /**
  * Kerangka dashboard: sidebar desktop (lg+), topbar dengan menu seluler,
  * lonceng notifikasi, dan area konten. Data user berasal dari sesi cookie
@@ -34,25 +54,17 @@ export async function DashboardShell({
   user,
   children,
 }: DashboardShellProps) {
-  const areaLabel = variant === "admin" ? "Area Admin" : "Area Pemohon";
+  const areaLabel = variant === "admin" ? "Admin" : "Area pemohon";
   const notifHref = variant === "admin" ? "/admin/notifikasi" : "/notifikasi";
   const belumDibaca = user ? await jumlahNotifikasiBelumDibaca() : 0;
 
   return (
-    <div className="min-h-screen w-full bg-muted/20">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-background lg:flex">
-        <div className="flex h-14 items-center gap-2 border-b px-4">
-          <Link
-            href="/"
-            className="flex items-center gap-2 text-sm font-semibold tracking-tight"
-          >
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <BookMarked className="size-4" />
-            </span>
-            LPTI-ISBN
-          </Link>
+    <div className="min-h-screen w-full bg-paper">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-sheet lg:flex">
+        <div className="flex h-14 items-center border-b border-border px-4">
+          <Lockup />
         </div>
-        <p className="px-4 pt-4 pb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <p className="px-4 pt-4 pb-2 text-xs font-medium text-muted-foreground">
           {areaLabel}
         </p>
         <nav
@@ -61,7 +73,7 @@ export async function DashboardShell({
         >
           <DashboardNavLinks variant={variant} />
         </nav>
-        <div className="border-t p-4">
+        <div className="border-t border-border p-4">
           {user ? (
             <>
               <div className="flex items-center gap-2.5">
@@ -94,7 +106,7 @@ export async function DashboardShell({
               Belum masuk.{" "}
               <Link
                 href="/login"
-                className="text-primary underline-offset-4 hover:underline"
+                className="font-medium text-press-blue underline-offset-4 hover:underline"
               >
                 Masuk
               </Link>{" "}
@@ -105,18 +117,12 @@ export async function DashboardShell({
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-sheet/95 px-4 backdrop-blur">
           <div className="flex items-center gap-2">
             <MobileSidebar variant={variant} user={user} />
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-sm font-semibold tracking-tight lg:hidden"
-            >
-              <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <BookMarked className="size-4" />
-              </span>
-              LPTI-ISBN
-            </Link>
+            <div className="lg:hidden">
+              <Lockup />
+            </div>
             <p className="hidden text-sm text-muted-foreground lg:block">
               {areaLabel}
             </p>
@@ -131,11 +137,11 @@ export async function DashboardShell({
                       ? `Notifikasi — ${belumDibaca} belum dibaca`
                       : "Notifikasi"
                   }
-                  className="relative inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <Bell className="size-5" />
                   {belumDibaca > 0 ? (
-                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-white">
+                    <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-press-blue px-1 text-[0.625rem] leading-4 font-semibold text-white">
                       {belumDibaca > 9 ? "9+" : belumDibaca}
                     </span>
                   ) : null}
@@ -157,7 +163,7 @@ export async function DashboardShell({
             ) : (
               <Link
                 href="/login"
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                className="text-sm font-medium text-press-blue underline-offset-4 hover:underline"
               >
                 Masuk
               </Link>
@@ -169,6 +175,7 @@ export async function DashboardShell({
                   variant="ghost"
                   size="icon"
                   aria-label="Keluar dari akun"
+                  className="size-9"
                 >
                   <LogOut />
                 </Button>
@@ -177,7 +184,9 @@ export async function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 md:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

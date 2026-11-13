@@ -32,7 +32,7 @@ export function PaymentProofForm({
       <input type="hidden" name="token" value={token} />
 
       <div className="space-y-2">
-        <Label htmlFor="proof">File Bukti Transfer</Label>
+        <Label htmlFor="proof">File bukti transfer</Label>
         <Input
           id="proof"
           name="proof"
@@ -54,7 +54,7 @@ export function PaymentProofForm({
 
       <Button type="submit" size="cta" disabled={pending}>
         <Upload />
-        {pending ? "Mengunggah..." : "Kirim Bukti Pembayaran"}
+        {pending ? "Mengunggah..." : "Kirim bukti pembayaran"}
       </Button>
     </form>
   );

@@ -37,8 +37,8 @@ export const PEMOHON_NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * Item navigasi Meja ISBN — hanya alur pendaftaran dan verifikasi ISBN.
- * Meja toko punya daftar sendiri di ADMIN_STORE_NAV_ITEMS.
+ * Item navigasi Layanan ISBN — hanya alur pendaftaran dan verifikasi ISBN.
+ * Toko punya daftar sendiri di ADMIN_STORE_NAV_ITEMS.
  */
 export const ADMIN_ISBN_NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Ringkasan", icon: LayoutDashboard, exact: true },
@@ -51,7 +51,7 @@ export const ADMIN_ISBN_NAV_ITEMS: NavItem[] = [
   { href: "/admin/notifikasi", label: "Notifikasi", icon: Bell },
 ];
 
-/** Item navigasi Studio Toko — terpisah dari meja ISBN. */
+/** Item navigasi Toko Unpam Press — terpisah dari Layanan ISBN. */
 export const ADMIN_STORE_NAV_ITEMS: NavItem[] = [
   { href: "/admin/toko", label: "Ringkasan Toko", icon: Store, exact: true },
   { href: "/admin/toko/produk", label: "Produk", icon: Package },

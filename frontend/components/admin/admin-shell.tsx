@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookMarked, LogOut, Menu } from "lucide-react";
+import { Bell, BookOpen, LogOut, Menu, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import {
   ADMIN_STORE_NAV_ITEMS,
   type NavItem,
 } from "@/components/dashboard/nav-links";
+import { PressMark } from "@/components/press-mark";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,41 +33,29 @@ interface AdminShellProps {
 
 interface Workspace {
   id: "isbn" | "store";
-  code: string;
   name: string;
   description: string;
   href: string;
-  navLabel: string;
   items: NavItem[];
-  solid: string;
-  text: string;
-  rule: string;
+  icon: typeof BookOpen;
 }
 
 const WORKSPACES: Workspace[] = [
   {
     id: "isbn",
-    code: "01",
-    name: "Meja ISBN",
-    description: "Pendaftaran, verifikasi, dan penerbitan ISBN.",
+    name: "Layanan ISBN",
+    description: "Pendaftaran dan verifikasi ISBN.",
     href: "/admin",
-    navLabel: "Alur ISBN",
     items: ADMIN_ISBN_NAV_ITEMS,
-    solid: "bg-press-blue",
-    text: "text-press-blue",
-    rule: "border-press-blue",
+    icon: BookOpen,
   },
   {
     id: "store",
-    code: "02",
-    name: "Studio Toko",
-    description: "Produk, pesanan, ongkir, dan penjualan Unpam Press.",
+    name: "Toko Unpam Press",
+    description: "Produk, pesanan, dan penjualan.",
     href: "/admin/toko",
-    navLabel: "Alur Toko",
     items: ADMIN_STORE_NAV_ITEMS,
-    solid: "bg-press-red",
-    text: "text-press-red",
-    rule: "border-press-red",
+    icon: Store,
   },
 ];
 
@@ -112,16 +101,14 @@ function Lockup() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
+      className="flex items-center gap-2.5 rounded-md text-sm font-semibold"
     >
-      <span className="flex size-7 items-center justify-center border border-ink bg-ink text-paper">
-        <BookMarked className="size-3.5" />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="font-heading text-xs font-semibold tracking-[0.02em]">
+      <PressMark className="size-7 shrink-0" />
+      <span className="flex flex-col leading-tight">
+        <span className="text-sm font-semibold tracking-[-0.01em]">
           LPTI-ISBN
         </span>
-        <span className="mt-1 font-mono text-[0.6875rem] tracking-[0.14em] text-muted-foreground uppercase">
+        <span className="text-[0.6875rem] font-normal text-muted-foreground">
           Unpam Press
         </span>
       </span>
@@ -139,63 +126,43 @@ function WorkspaceNav({
   onNavigate?: () => void;
 }) {
   return (
-    <>
-      <div className={cn("px-4 py-5 text-white", workspace.solid)}>
-        <p className="font-mono text-[0.6875rem] tracking-[0.16em] text-white/90 uppercase">
-          Workspace {workspace.code}
-        </p>
-        <p className="mt-2 font-heading text-xl leading-none font-semibold tracking-[-0.02em]">
-          {workspace.name}
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-white/90">
-          {workspace.description}
-        </p>
-      </div>
+    <nav
+      aria-label={workspace.name}
+      className="flex-1 overflow-y-auto px-3 py-4"
+    >
+      <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
+        {workspace.name}
+      </p>
+      <ul className="space-y-0.5">
+        {workspace.items.map(({ href, label, icon: Icon, exact }) => {
+          const active = itemAktif(pathname, {
+            href,
+            label,
+            icon: Icon,
+            exact,
+          });
 
-      <nav
-        aria-label={workspace.name}
-        className="flex-1 overflow-y-auto px-3 py-4"
-      >
-        <p className="px-2 pb-2 font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
-          {workspace.navLabel}
-        </p>
-        <ul className="space-y-px">
-          {workspace.items.map(({ href, label, icon: Icon, exact }) => {
-            const active = itemAktif(pathname, {
-              href,
-              label,
-              icon: Icon,
-              exact,
-            });
-
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-9 items-center gap-2.5 border-l-2 px-2.5 py-2 text-sm transition-colors",
-                    active
-                      ? cn("border-current bg-sheet font-semibold", workspace.text)
-                      : "border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" />
-                  <span className="min-w-0 truncate">{label}</span>
-                  {active ? (
-                    <span
-                      aria-hidden
-                      className={cn("ml-auto size-1.5 shrink-0", workspace.solid)}
-                    />
-                  ) : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </>
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-9 items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
+                  active
+                    ? "bg-accent font-medium text-accent-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <Icon className="size-4 shrink-0" />
+                <span className="min-w-0 truncate">{label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -210,39 +177,34 @@ function WorkspaceSwitch({
 
   return (
     <div className="border-t border-border p-3">
-      <p className="px-2 pb-2 font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
-        Ganti meja
+      <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
+        Pindah area
       </p>
-      <div className="grid gap-px border border-border bg-border">
+      <ul className="space-y-0.5">
         {WORKSPACES.map((workspace) => {
           const active = workspace.id === current.id;
+          const Icon = workspace.icon;
 
           return (
-            <Link
-              key={workspace.id}
-              href={workspace.href}
-              onClick={onNavigate}
-              className={cn(
-                "flex items-center justify-between gap-2 bg-sheet px-2.5 py-2 text-sm transition-colors",
-                active
-                  ? "font-semibold text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-              )}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <span
-                  aria-hidden
-                  className={cn("size-1.5 shrink-0", workspace.solid)}
-                />
-                <span className="truncate">{workspace.name}</span>
-              </span>
-              <span className="font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground">
-                {workspace.code}
-              </span>
-            </Link>
+            <li key={workspace.id}>
+              <Link
+                href={workspace.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
+                  active
+                    ? "bg-muted font-medium text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <Icon className="size-4 shrink-0" />
+                <span className="min-w-0 truncate">{workspace.name}</span>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -251,8 +213,8 @@ function UserBlock({ user }: { user: User }) {
   return (
     <div className="border-t border-border p-4">
       <div className="flex items-center gap-2.5">
-        <Avatar className="size-8 rounded-none border border-border">
-          <AvatarFallback className="rounded-none text-xs">
+        <Avatar className="size-8">
+          <AvatarFallback className="text-xs">
             {inisialNama(user.name)}
           </AvatarFallback>
         </Avatar>
@@ -306,17 +268,21 @@ function AdminMobileNav({
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="w-[18rem] gap-0 border-r border-border bg-paper p-0 sm:max-w-none"
+        className="w-[18rem] gap-0 border-r border-border bg-sheet p-0 sm:max-w-none"
       >
         <SheetHeader className="border-b border-border px-4 py-3">
           <SheetTitle className="sr-only">Navigasi admin</SheetTitle>
           <SheetDescription className="sr-only">
-            Menu {workspace.name} dan meja lainnya.
+            Menu {workspace.name} dan area lainnya.
           </SheetDescription>
           <Lockup />
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col">
-          <WorkspaceNav workspace={workspace} pathname={pathname} onNavigate={tutup} />
+          <WorkspaceNav
+            workspace={workspace}
+            pathname={pathname}
+            onNavigate={tutup}
+          />
           <WorkspaceSwitch pathname={pathname} onNavigate={tutup} />
           <UserBlock user={user} />
         </div>
@@ -326,9 +292,9 @@ function AdminMobileNav({
 }
 
 /**
- * Kerangka area admin dengan dua meja terpisah:
- * Meja ISBN (aksen biru) dan Studio Toko (aksen merah).
- * Navigasi mengikuti pathname; perpindahan meja lewat tautan eksplisit.
+ * Kerangka area admin dengan dua area terpisah:
+ * Layanan ISBN dan Toko Unpam Press.
+ * Navigasi mengikuti pathname; perpindahan area lewat tautan eksplisit.
  */
 export function AdminShell({ user, unread, children }: AdminShellProps) {
   const pathname = usePathname() || "/admin";
@@ -337,7 +303,7 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
 
   return (
     <div className="min-h-screen bg-paper">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[17rem] flex-col border-r border-border bg-paper lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[17rem] flex-col border-r border-border bg-sheet lg:flex">
         <div className="flex h-14 items-center border-b border-border px-4">
           <Lockup />
         </div>
@@ -347,7 +313,7 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-[17rem]">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-paper/95 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-sheet/95 px-4 backdrop-blur md:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <AdminMobileNav
               workspace={workspace}
@@ -357,28 +323,34 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
             <div className="lg:hidden">
               <Lockup />
             </div>
-            <div className="hidden min-w-0 items-center gap-2 lg:flex">
-              <span
-                aria-hidden
-                className={cn("size-1.5 shrink-0", workspace.solid)}
-              />
-              <span className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
+            <nav
+              aria-label="Lokasi halaman"
+              className="hidden min-w-0 items-center gap-1.5 text-sm lg:flex"
+            >
+              <Link
+                href={workspace.href}
+                className="text-muted-foreground transition-colors hover:text-foreground"
+              >
                 {workspace.name}
-              </span>
-              <span aria-hidden className="text-muted-foreground">
+              </Link>
+              <span aria-hidden className="text-border">
                 /
               </span>
-              <span className="truncate text-sm font-medium">{halaman}</span>
-            </div>
+              <span className="truncate font-medium text-foreground">
+                {halaman}
+              </span>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <Link
-              href="/toko"
-              className="hidden h-8 items-center border border-border px-2.5 font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase transition-colors hover:border-foreground hover:text-foreground sm:inline-flex"
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden h-8 px-3 sm:inline-flex"
+              render={<Link href="/toko" />}
             >
               Lihat toko
-            </Link>
+            </Button>
             <Link
               href="/admin/notifikasi"
               aria-label={
@@ -386,11 +358,11 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
                   ? `Notifikasi — ${unread} belum dibaca`
                   : "Notifikasi"
               }
-              className="relative inline-flex size-8 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <Bell className="size-4" />
               {unread > 0 ? (
-                <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center border border-paper bg-press-red px-1 font-mono text-[0.6875rem] leading-4 font-semibold text-white">
+                <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-press-blue px-1 text-[0.625rem] leading-4 font-semibold text-white">
                   {unread > 9 ? "9+" : unread}
                 </span>
               ) : null}
@@ -401,8 +373,8 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
                 {user.role_label}
               </p>
             </div>
-            <Avatar className="size-8 rounded-none border border-border">
-              <AvatarFallback className="rounded-none text-xs">
+            <Avatar className="size-8">
+              <AvatarFallback className="text-xs">
                 {inisialNama(user.name)}
               </AvatarFallback>
             </Avatar>
@@ -412,6 +384,7 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
                 variant="ghost"
                 size="icon"
                 aria-label="Keluar dari akun"
+                className="size-9"
               >
                 <LogOut />
               </Button>
@@ -419,7 +392,7 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

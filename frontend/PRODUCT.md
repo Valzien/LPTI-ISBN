@@ -76,7 +76,7 @@ Platform ini **bukan portal resmi Perpustakaan Nasional (Perpusnas)** dan tidak 
 
 - Logo/aset resmi Unpam Press belum tersedia; jangan mengarang logo resmi.
 - Katalog dan konten akhir (buku, harga, kontak, alamat) belum final.
-- Halaman admin dan `/ajukan-isbn` masih memakai permukaan lama; migrasi visual menyusul.
+- Visual direction is now implemented across public, applicant, and admin surfaces; remaining work is content and real assets.
 
 ## Brand Commitments
 
@@ -85,7 +85,7 @@ Platform ini **bukan portal resmi Perpustakaan Nasional (Perpusnas)** dan tidak 
 - Karakter yang harus terasa: penerbit kampus yang kredibel, hangat, dan lokal; bukan marketplace generik atau startup yang berteriak.
 - Disclaimer wajib: LPTI-ISBN bukan portal resmi Perpusnas; ISBN dicatat manual setelah sah ditetapkan.
 - Tidak ada aset logo/guideline resmi yang tersedia. Arah visual baru boleh dirancang, tetapi tidak boleh mengklaim identitas resmi yang belum diberikan.
-- Arah visual yang dipilih: **Lembar Cetak / The Press Sheet** — kertas cetak dingin, tinta hitam, proses biru + merah sinyal, sudut siku, garis rambut, tanda registrasi, dan nomor edisi. Rincian ada di `DESIGN.md`.
+- Arah visual yang dipilih: **netral institusional** — permukaan putih, garis rambut abu dingin, tinta nyaris hitam, satu aksen biru Unpam, sudut 6px, dan label sentence case. Rincian ada di `DESIGN.md`.
 
 ## Evidence on Hand
 

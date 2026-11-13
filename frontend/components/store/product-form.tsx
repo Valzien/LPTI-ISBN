@@ -184,10 +184,10 @@ export function ProductForm({
                 <img
                   src={coverUrl}
                   alt="Cover saat ini"
-                  className="aspect-[3/4] w-full border border-border object-cover"
+                  className="aspect-[3/4] w-full rounded-md object-cover"
                 />
               ) : (
-                <div className="press-grid flex aspect-[3/4] items-center justify-center border border-border bg-paper font-mono text-[0.6875rem] tracking-[0.1em] text-muted-foreground uppercase">
+                <div className="flex aspect-[3/4] items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">
                   Belum ada cover
                 </div>
               )}

@@ -4,19 +4,19 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-none border px-2 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] uppercase whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {
-        default: "border-ink bg-ink text-paper [a]:hover:bg-press-blue",
+        default: "border-transparent bg-accent text-accent-foreground",
         secondary:
-          "border-border bg-transparent text-foreground [a]:hover:bg-muted",
+          "border-transparent bg-muted text-muted-foreground [a]:hover:bg-secondary",
         destructive:
-          "border-press-red bg-press-red text-white focus-visible:ring-press-red/30 [a]:hover:bg-press-red/90",
+          "border-transparent bg-destructive/10 text-destructive focus-visible:ring-destructive/30 [a]:hover:bg-destructive/15",
         outline:
-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
+          "border-border bg-sheet text-foreground [a]:hover:bg-muted",
         ghost:
-          "border-transparent hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
+          "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
         link: "border-transparent text-press-blue underline-offset-4 hover:underline",
       },
     },

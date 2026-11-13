@@ -92,16 +92,16 @@ export default async function DetailPengajuanPage({
           {submission.submission_number}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-semibold">
             {submission.title}
             {submission.subtitle ? (
-              <span className="text-muted-foreground"> — {submission.subtitle}</span>
+              <span className="text-muted-foreground"> · {submission.subtitle}</span>
             ) : null}
           </h1>
           <StatusBadge status={submission.status} />
         </div>
         <p className="text-muted-foreground text-sm">
-          Dibuat {formatTanggal(submission.created_at)} — diperbarui{" "}
+          Dibuat {formatTanggal(submission.created_at)} · diperbarui{" "}
           {formatTanggal(submission.updated_at)}
         </p>
       </header>

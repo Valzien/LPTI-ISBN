@@ -22,8 +22,8 @@ import type {
 /** Warna badge hasil pemeriksaan dokumen oleh verifikator. */
 const WARNA_REVIEW: Record<DocumentReviewStatus, string> = {
   pending: "border-border text-muted-foreground",
-  approved: "border-press-blue text-press-blue",
-  rejected: "border-press-red text-press-red",
+  approved: "border-transparent bg-accent text-accent-foreground",
+  rejected: "border-transparent bg-destructive/10 text-destructive",
 };
 
 const OPSI_REVIEW: { value: DocumentReviewStatus; label: string }[] = [

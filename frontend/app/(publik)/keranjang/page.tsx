@@ -43,18 +43,15 @@ export default async function KeranjangPage({
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-6">
         <div>
-          <h1 className="font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] sm:text-4xl">
+          <h1 className="text-3xl leading-tight font-semibold sm:text-4xl">
             Keranjang
           </h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {cart.count} buku siap dipesan.
           </p>
         </div>
-        <p className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
-          Lembar 01 · Keranjang
-        </p>
       </div>
 
       {pesan ? (
@@ -74,8 +71,8 @@ export default async function KeranjangPage({
       ) : null}
 
       {cart.items.length === 0 ? (
-        <div className="mt-6 border border-dashed border-border bg-sheet p-6 sm:p-8">
-          <p className="font-heading text-xl font-semibold">
+        <div className="mt-6 rounded-lg border border-dashed border-border bg-card p-6 sm:p-8">
+          <p className="text-xl font-semibold">
             Keranjang masih kosong.
           </p>
           <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-muted-foreground">
@@ -93,13 +90,13 @@ export default async function KeranjangPage({
         </div>
       ) : (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_21rem]">
-          <div className="border-y border-border">
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
             {cart.items.map((item) => (
               <div
                 key={item.id}
-                className="flex gap-4 border-b border-border py-5 last:border-b-0"
+                className="flex gap-4 border-b border-border p-4 last:border-b-0"
               >
-                <div className="aspect-[3/4] w-20 shrink-0 overflow-hidden border border-border bg-muted">
+                <div className="aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-sm border border-border bg-muted">
                   <EditionCover product={item.product} compact />
                 </div>
 
@@ -108,7 +105,7 @@ export default async function KeranjangPage({
                     <div className="min-w-0">
                       <Link
                         href={`/toko/${item.product.slug}`}
-                        className="line-clamp-2 font-heading text-base leading-tight font-semibold transition-colors hover:text-press-blue"
+                        className="line-clamp-2 text-base leading-snug font-semibold transition-colors hover:text-press-blue"
                       >
                         {item.product.title}
                       </Link>
@@ -116,7 +113,7 @@ export default async function KeranjangPage({
                         {item.product.author} · stok {item.product.stock}
                       </p>
                     </div>
-                    <p className="shrink-0 font-mono text-sm font-semibold tabular-nums">
+                    <p className="shrink-0 text-sm font-semibold tabular-nums">
                       {formatRupiah(item.subtotal)}
                     </p>
                   </div>
@@ -164,7 +161,7 @@ export default async function KeranjangPage({
               </div>
             ))}
 
-            <div className="py-3">
+            <div className="border-t border-border px-4 py-3">
               <form action={kosongkanKeranjangAction}>
                 <Button
                   type="submit"
@@ -179,15 +176,15 @@ export default async function KeranjangPage({
             </div>
           </div>
 
-          <aside className="h-fit border border-border bg-sheet p-5 lg:sticky lg:top-28">
-            <h2 className="font-heading text-xl font-semibold">Ringkasan</h2>
+          <aside className="h-fit rounded-lg border border-border bg-card p-5 lg:sticky lg:top-24">
+            <h2 className="text-lg font-semibold">Ringkasan</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Ongkir dihitung setelah kamu memilih zona saat checkout.
             </p>
 
             <div className="mt-5 flex items-baseline justify-between border-t border-border pt-4 text-sm">
               <span className="text-muted-foreground">Subtotal</span>
-              <span className="font-mono text-base font-semibold tabular-nums">
+              <span className="text-base font-semibold tabular-nums">
                 {formatRupiah(cart.subtotal)}
               </span>
             </div>
@@ -197,7 +194,7 @@ export default async function KeranjangPage({
               className="mt-5 w-full justify-between"
               render={<Link href="/checkout" />}
             >
-              Lanjut ke Checkout
+              Lanjut ke checkout
               <ArrowRight />
             </Button>
             <Button

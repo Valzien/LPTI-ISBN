@@ -70,7 +70,7 @@ export function OrderActions({
             className="text-destructive"
           >
             <XCircle />
-            {cancelPending ? "Membatalkan..." : "Batalkan Pesanan"}
+            {cancelPending ? "Membatalkan..." : "Batalkan pesanan"}
           </Button>
         </form>
       ) : null}
@@ -81,7 +81,7 @@ export function OrderActions({
           <input type="hidden" name="token" value={token} />
           <Button type="submit" size="cta" disabled={completePending}>
             <CheckCircle2 />
-            {completePending ? "Memproses..." : "Pesanan Sudah Diterima"}
+            {completePending ? "Memproses..." : "Pesanan sudah diterima"}
           </Button>
         </form>
       ) : null}

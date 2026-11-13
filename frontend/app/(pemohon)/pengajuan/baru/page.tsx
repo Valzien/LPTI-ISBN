@@ -22,11 +22,11 @@ export default async function PengajuanBaruPage() {
           className="-ml-2"
         >
           <ArrowLeft />
-          Kembali ke Daftar Pengajuan
+          Kembali ke daftar pengajuan
         </Button>
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Pengajuan Baru
+          <h1 className="text-2xl font-semibold">
+            Pengajuan baru
           </h1>
           <p className="text-sm text-muted-foreground">
             Isi data buku terlebih dahulu. Setelah tersimpan sebagai draft,

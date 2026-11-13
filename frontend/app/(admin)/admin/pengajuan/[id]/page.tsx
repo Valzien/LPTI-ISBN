@@ -26,7 +26,7 @@ function Baris({ label, value }: { label: string; value: string | null }) {
 
   return (
     <div>
-      <dt className="font-mono text-[0.6875rem] leading-relaxed tracking-[0.08em] text-muted-foreground uppercase">
+      <dt className="text-xs leading-relaxed text-muted-foreground">
         {label}
       </dt>
       <dd className="mt-0.5 text-sm leading-relaxed">{value}</dd>
@@ -164,7 +164,7 @@ export default async function DetailVerifikasiAdminPage({
 
         {submission.synopsis ? (
           <div className="mt-5 border-t border-border pt-4">
-            <p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
+            <p className="text-xs font-medium text-muted-foreground">
               Sinopsis
             </p>
             <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
@@ -175,8 +175,8 @@ export default async function DetailVerifikasiAdminPage({
 
         {submission.notes ? (
           <div className="mt-5 border-t border-border pt-4">
-            <p className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase">
-              Catatan (untuk verifikator)
+            <p className="text-xs font-medium text-muted-foreground">
+              Catatan untuk verifikator
             </p>
             <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
               {submission.notes}

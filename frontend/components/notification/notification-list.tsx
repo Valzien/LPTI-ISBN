@@ -43,18 +43,18 @@ export function NotificationList({ items, basePath }: NotificationListProps) {
           description="Perubahan status pengajuan akan tampil di sini."
         />
       ) : (
-        <ul className="divide-y divide-border border border-border bg-sheet">
+        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
           {items.map((item) => (
             <li
               key={item.id}
-              className={item.is_read ? "p-4" : "bg-press-blue/[0.04] p-4"}
+              className={item.is_read ? "p-4" : "bg-accent/40 p-4"}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {item.title ?? "Notifikasi"}
                     {!item.is_read ? (
-                      <span className="border border-press-blue bg-press-blue px-1.5 py-0.5 font-mono text-[0.6875rem] leading-none font-semibold tracking-[0.08em] text-white uppercase">
+                      <span className="rounded-md bg-accent px-1.5 py-0.5 text-xs leading-none font-medium text-accent-foreground">
                         Baru
                       </span>
                     ) : null}
@@ -62,10 +62,12 @@ export function NotificationList({ items, basePath }: NotificationListProps) {
                   <p className="max-w-[75ch] text-sm leading-relaxed text-muted-foreground">
                     {item.message}
                   </p>
-                  <p className="font-mono text-xs tracking-[0.04em] text-muted-foreground">
-                    {item.submission_number
-                      ? `${item.submission_number} — `
-                      : ""}
+                  <p className="text-xs text-muted-foreground">
+                    {item.submission_number ? (
+                      <span className="font-mono">
+                        {item.submission_number} ·{" "}
+                      </span>
+                    ) : null}
                     {formatWaktu(item.created_at)}
                   </p>
                 </div>

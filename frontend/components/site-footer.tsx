@@ -16,20 +16,20 @@ const BANTUAN = [
   { href: "/ajukan-isbn", label: "Panduan pengajuan ISBN" },
 ];
 
-/** Footer publik — kolofon penerbit dan disclaimer wajib. */
+/** Footer publik — identitas penerbit dan disclaimer wajib. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-paper">
+    <footer className="border-t border-border bg-sheet">
       <div className="mx-auto w-full max-w-7xl px-4 py-12">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_0.8fr_0.8fr]">
+        <div className="grid gap-10 md:grid-cols-[1.5fr_0.75fr_0.75fr]">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <PressMark className="size-9 shrink-0" />
               <div>
-                <p className="font-heading text-lg leading-tight font-semibold">
+                <p className="text-base leading-tight font-semibold">
                   LPTI-ISBN × Unpam Press
                 </p>
-                <p className="mt-1 font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Penerbitan & toko buku kampus
                 </p>
               </div>
@@ -49,15 +49,13 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
-              Jelajahi
-            </p>
-            <ul className="mt-2">
+            <p className="text-sm font-semibold text-foreground">Jelajahi</p>
+            <ul className="mt-3 space-y-1">
               {JELAJAHI.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="flex min-h-11 items-center text-sm text-foreground transition-colors hover:text-press-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    className="inline-flex min-h-9 items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sheet"
                   >
                     {item.label}
                   </Link>
@@ -67,15 +65,13 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
-              Bantuan
-            </p>
-            <ul className="mt-2">
+            <p className="text-sm font-semibold text-foreground">Bantuan</p>
+            <ul className="mt-3 space-y-1">
               {BANTUAN.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="flex min-h-11 items-center text-sm text-foreground transition-colors hover:text-press-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    className="inline-flex min-h-9 items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sheet"
                   >
                     {item.label}
                   </Link>
@@ -85,13 +81,10 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-border pt-4 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>
+        <div className="mt-10 border-t border-border pt-5">
+          <p className="text-xs text-muted-foreground">
             © 2026 LPTI-ISBN × Unpam Press. Data pemohon dan dokumen hanya
             diakses admin.
-          </p>
-          <p className="font-mono tracking-[0.12em] uppercase">
-            Lembar 01 · 2026
           </p>
         </div>
       </div>

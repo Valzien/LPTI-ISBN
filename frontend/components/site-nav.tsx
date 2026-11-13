@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { cn } from "@/lib/utils";
+
 interface SiteNavProps {
   links: { href: string; label: string }[];
   className?: string;
@@ -29,13 +31,7 @@ export function SiteNav({
 
   return (
     <nav className={className} aria-label="Navigasi utama">
-      <ul
-        className={
-          vertical
-            ? "flex flex-col"
-            : "flex items-center gap-1 lg:gap-2"
-        }
-      >
+      <ul className={vertical ? "flex flex-col gap-1" : "flex items-center gap-1"}>
         {links.map((link) => {
           const current = aktif(pathname, link.href);
 
@@ -45,17 +41,15 @@ export function SiteNav({
                 href={link.href}
                 onClick={onNavigate}
                 aria-current={current ? "page" : undefined}
-                className={
+                className={cn(
+                  "inline-flex min-h-9 items-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper",
                   vertical
-                    ? `flex min-h-11 w-full items-center justify-between border-b border-border text-sm font-semibold transition-colors hover:text-press-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${
-                        current ? "text-press-red" : "text-foreground"
-                      }`
-                    : `relative inline-flex min-h-9 items-center px-2 text-xs font-semibold tracking-[0.08em] uppercase transition-colors hover:text-press-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper lg:px-3 ${
-                        current
-                          ? "text-ink after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:bg-press-red lg:after:inset-x-3"
-                          : "text-muted-foreground"
-                      }`
-                }
+                    ? "w-full px-3 py-2"
+                    : "px-3 py-1.5",
+                  current
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                )}
               >
                 {link.label}
               </Link>

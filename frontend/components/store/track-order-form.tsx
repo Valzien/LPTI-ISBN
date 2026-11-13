@@ -21,7 +21,7 @@ export function TrackOrderForm() {
   return (
     <form action={formAction} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="order_number">Nomor Pesanan</Label>
+        <Label htmlFor="order_number">Nomor pesanan</Label>
         <Input
           id="order_number"
           name="order_number"
@@ -31,7 +31,7 @@ export function TrackOrderForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="contact">Email atau Nomor HP</Label>
+        <Label htmlFor="contact">Email atau nomor HP</Label>
         <Input
           id="contact"
           name="contact"
@@ -51,7 +51,7 @@ export function TrackOrderForm() {
 
       <Button type="submit" size="cta" disabled={pending}>
         <Search />
-        {pending ? "Mencari..." : "Lacak Pesanan"}
+        {pending ? "Mencari..." : "Lacak pesanan"}
       </Button>
     </form>
   );

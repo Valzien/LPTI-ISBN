@@ -29,7 +29,7 @@ const SORT_OPTIONS = [
 ];
 
 const SELECT_CLASS =
-  "h-11 w-full rounded-sm border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
+  "h-11 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper";
 
 export default async function TokoPage({
   searchParams,
@@ -77,9 +77,9 @@ export default async function TokoPage({
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
         <div>
-          <h1 className="font-heading text-3xl leading-tight font-semibold tracking-[-0.03em] sm:text-4xl">
+          <h1 className="text-3xl leading-tight font-semibold sm:text-4xl">
             Katalog Unpam Press
           </h1>
           <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
@@ -87,9 +87,7 @@ export default async function TokoPage({
             tautan pesanan untuk melacak status dan mengunggah bukti transfer.
           </p>
         </div>
-        <p className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
-          Lembar 01 · {meta.total} edisi
-        </p>
+        <p className="text-sm text-muted-foreground">{meta.total} buku</p>
       </div>
 
       {galat ? (
@@ -101,7 +99,7 @@ export default async function TokoPage({
       <form
         action="/toko"
         method="get"
-        className="mt-6 grid gap-3 border-b border-border pb-6 sm:grid-cols-[1fr_12rem_12rem_auto]"
+        className="grid gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-[1fr_12rem_12rem_auto]"
       >
         <div className="relative">
           <label htmlFor="q" className="sr-only">
@@ -154,17 +152,13 @@ export default async function TokoPage({
           </select>
         </div>
 
-        <Button
-          type="submit"
-          size="cta"
-          className="h-11 px-5 text-xs sm:h-11"
-        >
+        <Button type="submit" className="h-11 px-5">
           Terapkan
         </Button>
       </form>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-        <h2 className="font-sans font-normal">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <h2 className="font-normal">
           {meta.total > 0
             ? `${meta.total} buku ditemukan`
             : "Belum ada buku yang cocok"}
@@ -187,8 +181,8 @@ export default async function TokoPage({
           ))}
         </div>
       ) : (
-        <div className="mt-6 border border-dashed border-border bg-sheet p-6 sm:p-8">
-          <p className="font-heading text-xl font-semibold">
+        <div className="mt-6 rounded-lg border border-dashed border-border bg-card p-6 sm:p-8">
+          <p className="text-xl font-semibold">
             {galat ? "Katalog sedang tidak tersedia." : "Belum ada buku yang cocok."}
           </p>
           <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-muted-foreground">

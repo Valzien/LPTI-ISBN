@@ -78,8 +78,8 @@ export default async function PengajuanSayaPage({
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Pengajuan Saya
+          <h1 className="text-2xl font-semibold">
+            Pengajuan saya
           </h1>
           <p className="text-sm text-muted-foreground">
             Daftar seluruh pengajuan ISBN yang Anda buat beserta status
@@ -88,7 +88,7 @@ export default async function PengajuanSayaPage({
         </div>
         <Button render={<Link href="/pengajuan/baru" />}>
           <Plus />
-          Buat Pengajuan Baru
+          Buat pengajuan baru
         </Button>
       </header>
 
@@ -120,7 +120,7 @@ export default async function PengajuanSayaPage({
                 className="mt-4"
               >
                 <Plus />
-                Buat Pengajuan Baru
+                Buat pengajuan baru
               </Button>
             ) : null}
           </div>
@@ -138,7 +138,7 @@ export default async function PengajuanSayaPage({
                     </p>
                     <p className="truncate font-medium">{item.title}</p>
                     <p className="text-muted-foreground text-sm">
-                      {item.main_author} — {item.publisher_name} — diperbarui{" "}
+                      {item.main_author} · {item.publisher_name} · diperbarui{" "}
                       {formatTanggalPendek(item.updated_at)}
                     </p>
                   </div>
@@ -156,7 +156,7 @@ export default async function PengajuanSayaPage({
           className="flex flex-wrap items-center justify-between gap-3 text-sm"
         >
           <p className="text-muted-foreground">
-            Halaman {meta.current_page} dari {meta.last_page} — {meta.total}{" "}
+            Halaman {meta.current_page} dari {meta.last_page} · {meta.total}{" "}
             pengajuan
           </p>
           <div className="flex gap-2">

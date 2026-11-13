@@ -98,7 +98,7 @@ export default async function AdminLaporanTokoPage({
           <div className="space-y-1.5">
             <label
               htmlFor="from"
-              className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase"
+              className="text-xs font-medium text-muted-foreground"
             >
               Dari tanggal
             </label>
@@ -107,7 +107,7 @@ export default async function AdminLaporanTokoPage({
           <div className="space-y-1.5">
             <label
               htmlFor="to"
-              className="font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground uppercase"
+              className="text-xs font-medium text-muted-foreground"
             >
               Sampai tanggal
             </label>

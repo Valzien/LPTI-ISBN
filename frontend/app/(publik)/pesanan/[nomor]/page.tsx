@@ -93,7 +93,7 @@ export default async function DetailPesananPage({
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4 pb-2">
         <div className="space-y-2">
           <Link
             href="/toko"
@@ -101,10 +101,10 @@ export default async function DetailPesananPage({
           >
             ← Kembali ke katalog
           </Link>
-          <h1 className="font-heading text-2xl font-semibold tracking-[-0.03em] sm:text-4xl">
+          <h1 className="text-2xl font-semibold sm:text-3xl">
             Pesanan {order.order_number}
           </h1>
-          <p className="font-mono text-[0.6875rem] tracking-[0.06em] text-muted-foreground uppercase">
+          <p className="text-sm text-muted-foreground">
             Dibuat {formatWaktu(order.created_at)}
           </p>
         </div>
@@ -124,8 +124,8 @@ export default async function DetailPesananPage({
               <CopyOrderLink />
               <Button
                 variant="outline"
-                size="cta"
-                className="h-11 px-4 text-xs"
+                size="sm"
+                className="h-9 px-3"
                 render={<Link href="/lacak" />}
               >
                 Lacak pesanan
@@ -168,10 +168,10 @@ export default async function DetailPesananPage({
                     return (
                       <li key={langkah} className="flex items-center gap-2">
                         <span
-                          className={`flex size-7 shrink-0 items-center justify-center border font-mono text-[0.6875rem] font-semibold ${
+                          className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                             selesai
-                              ? "border-ink bg-ink text-paper"
-                              : "border-border text-muted-foreground"
+                              ? "bg-press-blue text-white"
+                              : "border border-border text-muted-foreground"
                           }`}
                         >
                           {index + 1}
@@ -256,7 +256,7 @@ export default async function DetailPesananPage({
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="border-l-2 border-press-blue bg-paper py-2 pl-4 text-sm">
+                <div className="rounded-md bg-accent p-4 text-sm">
                   <p className="text-muted-foreground">Transfer ke</p>
                   <p className="text-base font-semibold">
                     {settings?.bank.name ?? "Bank"} —{" "}

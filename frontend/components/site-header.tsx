@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { href: "/lacak", label: "Lacak Pesanan" },
 ];
 
-/** Header publik: lockup penerbit, navigasi aktif, akun, dan keranjang. */
+/** Header publik: identitas produk, navigasi, akun, dan keranjang. */
 export async function SiteHeader() {
   const [user, cart] = await Promise.all([
     getCurrentUser(),
@@ -29,43 +29,34 @@ export async function SiteHeader() {
       : "/dashboard";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-paper">
-      <div className="border-b border-border/70">
-        <div className="mx-auto flex h-8 w-full max-w-7xl items-center justify-between px-4 font-mono text-[0.6875rem] tracking-[0.12em] text-muted-foreground uppercase">
-          <span>Penerbitan & toko buku kampus</span>
-          <span className="hidden sm:block">Lembar 01 / 2026</span>
-        </div>
-      </div>
-
+    <header className="sticky top-0 z-40 border-b border-border bg-sheet/95 backdrop-blur supports-[backdrop-filter]:bg-sheet/80">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+          className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           aria-label="LPTI-ISBN × Unpam Press, beranda"
         >
-          <PressMark className="size-8 shrink-0 transition-transform duration-200 group-hover:rotate-3" />
-          <span className="flex flex-col leading-none">
-            <span className="font-heading text-base font-semibold tracking-tight">
+          <PressMark className="size-8 shrink-0" />
+          <span className="flex flex-col leading-tight">
+            <span className="text-[0.9375rem] font-semibold tracking-[-0.01em]">
               LPTI-ISBN
             </span>
-            <span className="mt-1 font-mono text-[0.6875rem] tracking-[0.14em] text-muted-foreground uppercase">
-              Unpam Press
-            </span>
+            <span className="text-xs text-muted-foreground">Unpam Press</span>
           </span>
         </Link>
 
         <SiteNav links={NAV_LINKS} className="hidden lg:block" />
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Link
             href="/keranjang"
             aria-label={`Keranjang belanja, ${cartCount} buku`}
-            className="relative inline-flex min-h-10 items-center gap-2 border border-transparent px-2 text-xs font-semibold tracking-[0.06em] uppercase transition-colors hover:border-border hover:bg-sheet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+            className="relative inline-flex min-h-10 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             <span className="relative">
               <ShoppingCart className="size-5" />
               {cartCount > 0 ? (
-                <span className="absolute -top-2 -right-2 flex size-5 items-center justify-center bg-press-red font-mono text-[0.6875rem] leading-none text-white">
+                <span className="absolute -top-1.5 -right-2 flex min-w-4.5 items-center justify-center rounded-full bg-press-blue px-1 text-[0.625rem] leading-4 font-semibold text-white">
                   {cartCount}
                 </span>
               ) : null}
@@ -77,7 +68,7 @@ export async function SiteHeader() {
             <Button
               variant="outline"
               size="sm"
-              className="hidden h-10 px-3 text-xs sm:inline-flex"
+              className="hidden h-9 px-3 sm:inline-flex"
               render={<Link href={accountHref} />}
             >
               Akun
@@ -87,14 +78,14 @@ export async function SiteHeader() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="hidden h-10 px-3 text-xs sm:inline-flex"
+                className="hidden h-9 px-3 sm:inline-flex"
                 render={<Link href="/login" />}
               >
                 Masuk
               </Button>
               <Button
                 size="sm"
-                className="hidden h-10 px-3 text-xs sm:inline-flex"
+                className="hidden h-9 px-3 sm:inline-flex"
                 render={<Link href="/register" />}
               >
                 Daftar

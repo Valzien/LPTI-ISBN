@@ -230,8 +230,8 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
         </p>
       </div>
 
-      <aside className="h-fit border border-border bg-sheet p-5 lg:sticky lg:top-28">
-        <h2 className="font-heading text-xl font-semibold">Ringkasan Pesanan</h2>
+      <aside className="h-fit rounded-lg border border-border bg-card p-5 lg:sticky lg:top-24">
+        <h2 className="text-lg font-semibold">Ringkasan pesanan</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {cart.count} buku dalam keranjang
         </p>
@@ -249,7 +249,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
                   × {item.quantity}
                 </span>
               </span>
-              <span className="shrink-0 font-mono text-xs tabular-nums">
+              <span className="shrink-0 text-xs tabular-nums">
                 {formatRupiah(item.subtotal)}
               </span>
             </li>
@@ -259,13 +259,13 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
         <div className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Subtotal</span>
-            <span className="font-mono text-xs tabular-nums">
+            <span className="text-xs tabular-nums">
               {formatRupiah(cart.subtotal)}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Ongkir</span>
-            <span className="font-mono text-xs tabular-nums">
+            <span className="text-xs tabular-nums">
               {zone ? formatRupiah(shipping) : "Pilih zona"}
             </span>
           </div>
@@ -274,7 +274,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
             aria-live="polite"
           >
             <span>Total</span>
-            <span className="font-mono tabular-nums">
+            <span className="tabular-nums">
               {zone ? formatRupiah(total) : "—"}
             </span>
           </div>
@@ -287,7 +287,7 @@ export function CheckoutForm({ cart, zones, defaults }: CheckoutFormProps) {
           disabled={pending}
         >
           <ShoppingBag />
-          {pending ? "Memproses..." : "Buat Pesanan"}
+          {pending ? "Memproses..." : "Buat pesanan"}
         </Button>
 
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
