@@ -11,6 +11,7 @@ import Link from "next/link";
 
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { getCurrentUser } from "@/lib/session";
 import { STATUS_META, STATUS_ORDER } from "@/lib/status";
 import type { SubmissionStatus } from "@/lib/types";
 
@@ -69,7 +70,16 @@ const PANEL_LANGKAH = [
   { label: "ISBN dicatat", keterangan: "Menunggu", state: "menunggu" },
 ];
 
-export default function IsbnPage() {
+export default async function IsbnPage() {
+  const user = await getCurrentUser();
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+
+  const akun = isAdmin
+    ? { href: "/admin", label: "Buka meja admin" }
+    : user
+      ? { href: "/isbn/dashboard", label: "Buka dashboard" }
+      : { href: "/daftar", label: "Mulai pengajuan" };
+
   return (
     <>
       <section className="border-b border-border bg-sheet">
@@ -89,8 +99,8 @@ export default function IsbnPage() {
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
-                <Button size="cta" render={<Link href="/daftar" />}>
-                  Mulai pengajuan
+                <Button size="cta" render={<Link href={akun.href} />}>
+                  {akun.label}
                   <ArrowRight />
                 </Button>
                 <Button
@@ -222,9 +232,11 @@ export default function IsbnPage() {
               Baca alur dan persyaratan lengkap
               <ArrowRight />
             </Button>
-            <Button variant="ghost" render={<Link href="/masuk?redirect=/isbn/dashboard" />}>
-              Sudah punya akun? Masuk
-            </Button>
+            {user ? null : (
+              <Button variant="ghost" render={<Link href="/masuk?redirect=/isbn/dashboard" />}>
+                Sudah punya akun? Masuk
+              </Button>
+            )}
           </div>
         </div>
       </section>
@@ -302,26 +314,35 @@ export default function IsbnPage() {
             <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-2xl font-semibold sm:text-3xl">
-                  Siap mengajukan bukumu?
+                  {user
+                    ? isAdmin
+                      ? "Pantau pengajuan dari meja admin."
+                      : "Lanjutkan pengajuanmu."
+                    : "Siap mengajukan bukumu?"}
                 </h2>
                 <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  Buat akun pemohon, siapkan dokumen, lalu ajukan. Pantau
-                  verifikasi dari dashboard.
+                  {user
+                    ? isAdmin
+                      ? "Meja ISBN memuat pengajuan masuk, daftar pemohon, dan laporan verifikasi."
+                      : "Dashboard pemohon menampilkan status pengajuan dan catatan terbaru."
+                    : "Buat akun pemohon, siapkan dokumen, lalu ajukan. Pantau verifikasi dari dashboard."}
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Button size="cta" render={<Link href="/daftar" />}>
-                  Buat akun pemohon
+                <Button size="cta" render={<Link href={akun.href} />}>
+                  {akun.label}
                   <ArrowRight />
                 </Button>
-                <Button
-                  size="cta"
-                  variant="outline"
-                  className="bg-sheet"
-                  render={<Link href="/masuk?redirect=/isbn/dashboard" />}
-                >
-                  Masuk
-                </Button>
+                {user ? null : (
+                  <Button
+                    size="cta"
+                    variant="outline"
+                    className="bg-sheet"
+                    render={<Link href="/masuk?redirect=/isbn/dashboard" />}
+                  >
+                    Masuk
+                  </Button>
+                )}
               </div>
             </div>
           </div>

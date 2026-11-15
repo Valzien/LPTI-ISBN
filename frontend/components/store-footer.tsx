@@ -13,11 +13,17 @@ const NAVIGASI = [
 /** Footer Toko Unpam Press — fokus katalog, pembelian, dan pengiriman. */
 export async function StoreFooter() {
   const user = await getCurrentUser();
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
 
   const BANTUAN = [
-    user
-      ? { href: "/toko/akun/pesanan", label: "Pesanan saya" }
-      : { href: "/masuk?redirect=/toko/akun/pesanan", label: "Masuk ke akun" },
+    isAdmin
+      ? { href: "/admin/toko", label: "Studio toko" }
+      : user
+        ? { href: "/toko/akun/pesanan", label: "Pesanan saya" }
+        : {
+            href: "/masuk?redirect=/toko/akun/pesanan",
+            label: "Masuk ke akun",
+          },
     { href: "/toko/lacak", label: "Lacak tanpa akun" },
   ];
 

@@ -53,6 +53,7 @@ export const ADMIN_ISBN_NAV_ITEMS: NavItem[] = [
   { href: "/admin/pengguna", label: "Pengguna", icon: Users },
   { href: "/admin/audit", label: "Log Audit", icon: ScrollText },
   { href: "/admin/notifikasi", label: "Notifikasi", icon: Bell },
+  { href: "/admin/profil", label: "Profil Saya", icon: User },
 ];
 
 /** Item navigasi Toko Unpam Press — terpisah dari Layanan ISBN. */
@@ -62,6 +63,7 @@ export const ADMIN_STORE_NAV_ITEMS: NavItem[] = [
   { href: "/admin/toko/pesanan", label: "Pesanan", icon: ShoppingBag },
   { href: "/admin/toko/ongkir", label: "Zona Ongkir", icon: Truck },
   { href: "/admin/toko/laporan", label: "Laporan Penjualan", icon: FileBarChart },
+  { href: "/admin/profil", label: "Profil Saya", icon: User },
 ];
 
 interface DashboardNavLinksProps {

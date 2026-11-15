@@ -15,9 +15,28 @@ const ISBN_NAV = [
 /** Header area Layanan ISBN — tanpa keranjang, katalog, atau menu toko. */
 export async function IsbnHeader() {
   const user = await getCurrentUser();
-  const masuk = user
-    ? { href: "/isbn/dashboard", label: "Dashboard" }
-    : { href: "/masuk?redirect=/isbn/dashboard", label: "Masuk" };
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+
+  const nav = isAdmin
+    ? [
+        { href: "/isbn", label: "Beranda", exact: true },
+        { href: "/isbn/panduan", label: "Alur & persyaratan" },
+        { href: "/admin/pengajuan", label: "Pengajuan" },
+      ]
+    : ISBN_NAV;
+
+  const masuk = isAdmin
+    ? { href: "/admin", label: "Meja admin" }
+    : user
+      ? { href: "/isbn/dashboard", label: "Dashboard" }
+      : { href: "/masuk?redirect=/isbn/dashboard", label: "Masuk" };
+
+  const utama = isAdmin
+    ? { href: "/admin/pengajuan", label: "Buka pengajuan" }
+    : {
+        href: user ? "/isbn/pengajuan/baru" : "/daftar",
+        label: "Mulai pengajuan",
+      };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-sheet/95 backdrop-blur supports-[backdrop-filter]:bg-sheet/80">
@@ -38,7 +57,7 @@ export async function IsbnHeader() {
           </span>
         </Link>
 
-        <SiteNav links={ISBN_NAV} className="hidden lg:block" />
+        <SiteNav links={nav} className="hidden lg:block" />
 
         <div className="flex items-center gap-2">
           <Button
@@ -52,25 +71,18 @@ export async function IsbnHeader() {
           <Button
             size="sm"
             className="hidden h-9 px-3 sm:inline-flex"
-            render={
-              <Link
-                href={user ? "/isbn/pengajuan/baru" : "/daftar"}
-              />
-            }
+            render={<Link href={utama.href} />}
           >
-            Mulai pengajuan
+            {utama.label}
           </Button>
 
           <div className="lg:hidden">
             <AreaMobileNav
               title="Layanan ISBN"
               description="Navigasi area Layanan ISBN"
-              links={ISBN_NAV}
+              links={nav}
               secondaryAction={masuk}
-              primaryAction={{
-                href: user ? "/isbn/pengajuan/baru" : "/daftar",
-                label: "Mulai pengajuan",
-              }}
+              primaryAction={utama}
             />
           </div>
         </div>

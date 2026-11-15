@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Api\V1\Auth;
 
 use App\Enums\ApplicantType;
+use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class UpdateProfileRequest extends FormRequest
@@ -27,7 +29,11 @@ class UpdateProfileRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'applicant_type' => ['required', new Enum(ApplicantType::class)],
+            'applicant_type' => [
+                'nullable',
+                Rule::requiredIf(fn (): bool => $this->user()?->role === UserRole::Applicant),
+                new Enum(ApplicantType::class),
+            ],
             'publisher_name' => ['nullable', 'string', 'max:255', 'required_if:applicant_type,publisher_rep'],
             'address' => ['nullable', 'string', 'max:1000'],
         ];

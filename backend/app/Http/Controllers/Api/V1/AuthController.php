@@ -78,13 +78,20 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        $user->update($request->safe()->only([
+        $data = $request->safe()->only([
             'name',
             'phone',
-            'applicant_type',
-            'publisher_name',
             'address',
-        ]));
+        ]);
+
+        // Jenis pemohon dan nama penerbit hanya relevan untuk akun pemohon.
+        // Akun admin tidak boleh ikut berubah menjadi "pemohon".
+        if ($user->role === UserRole::Applicant) {
+            $data['applicant_type'] = $request->validated('applicant_type');
+            $data['publisher_name'] = $request->validated('publisher_name');
+        }
+
+        $user->update($data);
 
         AuditLogger::log($user, 'user.profile_updated', $user);
 

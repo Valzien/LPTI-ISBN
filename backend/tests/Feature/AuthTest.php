@@ -241,6 +241,25 @@ class AuthTest extends TestCase
             ->assertJsonPath('errors.publisher_name.0', 'Nama penerbit wajib diisi untuk perwakilan penerbit.');
     }
 
+    public function test_admin_profile_update_does_not_require_applicant_type(): void
+    {
+        $admin = $this->actingAsAdmin();
+
+        $this->putJson('/api/v1/me', [
+            'name' => 'Admin Baru',
+            'phone' => '08123456789',
+            'address' => 'Kantor LPTI',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Admin Baru')
+            ->assertJsonPath('data.role', 'admin');
+
+        $admin->refresh();
+
+        $this->assertNull($admin->applicant_type);
+        $this->assertNull($admin->publisher_name);
+    }
+
     public function test_logout_revokes_only_current_token(): void
     {
         $user = $this->applicant();

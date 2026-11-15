@@ -4,8 +4,8 @@ import { jumlahNotifikasiBelumDibaca } from "@/lib/notifications";
 
 /**
  * Layout area admin: wajib login dengan role admin/super_admin (Tahap 4).
- * Pemohon yang mencoba mengakses akan diarahkan ke /dashboard,
- * tamu diarahkan ke /login?redirect=<halaman-asal>.
+ * Pemohon yang mencoba mengakses akan diarahkan ke /isbn/dashboard,
+ * tamu diarahkan ke /masuk?redirect=<halaman-asal>.
  *
  * Meja ISBN dan Studio Toko berbagi layout ini, tetapi navigasinya
  * dipisah di AdminShell berdasarkan pathname.

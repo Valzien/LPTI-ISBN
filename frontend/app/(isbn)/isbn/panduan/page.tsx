@@ -12,6 +12,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getCurrentUser } from "@/lib/session";
 import type { SubmissionStatus } from "@/lib/types";
 import { STATUS_ORDER } from "@/lib/status";
 
@@ -99,7 +100,16 @@ export const metadata = {
     "Ajukan ISBN buku, unggah dokumen persyaratan, dan pantau verifikasi.",
 };
 
-export default function AjukanIsbnPage() {
+export default async function AjukanIsbnPage() {
+  const user = await getCurrentUser();
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+
+  const akun = isAdmin
+    ? { href: "/admin", label: "Buka meja admin" }
+    : user
+      ? { href: "/isbn/dashboard", label: "Buka dashboard" }
+      : { href: "/daftar", label: "Daftar sekarang" };
+
   return (
     <>
       <section className="border-b border-border bg-sheet">
@@ -121,17 +131,19 @@ export default function AjukanIsbnPage() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Button size="cta" render={<Link href="/daftar" />}>
-                Daftar sekarang
+              <Button size="cta" render={<Link href={akun.href} />}>
+                {akun.label}
                 <ArrowRight />
               </Button>
-              <Button
-                variant="outline"
-                size="cta"
-                render={<Link href="/masuk?redirect=/isbn/dashboard" />}
-              >
-                Masuk
-              </Button>
+              {user ? null : (
+                <Button
+                  variant="outline"
+                  size="cta"
+                  render={<Link href="/masuk?redirect=/isbn/dashboard" />}
+                >
+                  Masuk
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="cta"
@@ -260,27 +272,36 @@ export default function AjukanIsbnPage() {
             <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="text-2xl font-semibold sm:text-3xl">
-                  Siap mengajukan buku Anda?
+                  {user
+                    ? isAdmin
+                      ? "Pantau pengajuan dari meja admin."
+                      : "Lanjutkan pengajuanmu."
+                    : "Siap mengajukan buku Anda?"}
                 </h2>
                 <p className="mt-2 max-w-[55ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  Buat akun pemohon, siapkan dokumen, dan lacak prosesnya
-                  hingga pencatatan ISBN.
+                  {user
+                    ? isAdmin
+                      ? "Meja ISBN memuat pengajuan masuk, daftar pemohon, dan laporan verifikasi."
+                      : "Dashboard pemohon menampilkan status pengajuan dan catatan terbaru."
+                    : "Buat akun pemohon, siapkan dokumen, dan lacak prosesnya hingga pencatatan ISBN."}
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-3">
-                <Button size="cta" render={<Link href="/daftar" />}>
-                  Daftar
+                <Button size="cta" render={<Link href={akun.href} />}>
+                  {akun.label}
                   <ArrowRight />
                 </Button>
-                <Button
-                  size="cta"
-                  variant="outline"
-                  className="bg-sheet"
-                  render={<Link href="/masuk?redirect=/isbn/dashboard" />}
-                >
-                  Masuk
-                </Button>
+                {user ? null : (
+                  <Button
+                    size="cta"
+                    variant="outline"
+                    className="bg-sheet"
+                    render={<Link href="/masuk?redirect=/isbn/dashboard" />}
+                  >
+                    Masuk
+                  </Button>
+                )}
               </div>
             </div>
 

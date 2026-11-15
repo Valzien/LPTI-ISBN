@@ -1,14 +1,14 @@
 import { ProfileForm } from "@/components/auth/profile-form";
-import { requireAuth } from "@/lib/auth";
+import { requireApplicant } from "@/lib/auth";
 
 export const metadata = { title: "Profil Saya" };
 
 /**
- * Profil milik sesi yang sedang login.
- * Guard: wajib login (role apa pun; pemohon → via /isbn/profil, admin juga boleh).
+ * Profil pemohon ISBN.
+ * Guard: hanya role applicant; admin memakai /admin/profil.
  */
 export default async function ProfilSayaPage() {
-  const user = await requireAuth("/isbn/profil");
+  const user = await requireApplicant("/isbn/profil");
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">

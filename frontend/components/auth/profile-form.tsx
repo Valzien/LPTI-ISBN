@@ -27,7 +27,15 @@ import type { User } from "@/lib/types";
 
 const initialState: AuthFormState = { ok: false, message: "" };
 
-export function ProfileForm({ user }: { user: User }) {
+export function ProfileForm({
+  user,
+  mode = "applicant",
+}: {
+  user: User;
+  /** Mode admin menyembunyikan field khusus pemohon. */
+  mode?: "applicant" | "admin";
+}) {
+  const untukAdmin = mode === "admin";
   const searchParams = useSearchParams();
   const suksesBaru = searchParams.get("success") === "1";
   const [state, formAction, pending] = useActionState(
@@ -41,9 +49,13 @@ export function ProfileForm({ user }: { user: User }) {
   return (
     <Card className="max-w-2xl">
       <CardHeader>
-        <CardTitle className="text-base">Data Diri</CardTitle>
+        <CardTitle className="text-base">
+          {untukAdmin ? "Data Akun" : "Data Diri"}
+        </CardTitle>
         <CardDescription>
-          Data ini digunakan pada setiap pengajuan yang Anda buat.
+          {untukAdmin
+            ? "Data ini dipakai untuk masuk dan menandai aktivitas admin."
+            : "Data ini digunakan pada setiap pengajuan yang Anda buat."}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -84,32 +96,38 @@ export function ProfileForm({ user }: { user: User }) {
             ))}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="applicant_type">Jenis Pemohon</Label>
-              <Select
-                name="applicant_type"
-                value={applicantType}
-                onValueChange={(v) =>
-                  setApplicantType(v as "author" | "publisher_rep")
-                }
-              >
-                <SelectTrigger id="applicant_type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="author">Penulis</SelectItem>
-                  <SelectItem value="publisher_rep">
-                    Perwakilan Penerbit
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              {state.fieldErrors?.applicant_type?.map((err) => (
-                <p key={err} className="text-xs text-destructive">
-                  {err}
-                </p>
-              ))}
-            </div>
+          <div
+            className={
+              untukAdmin ? "space-y-2" : "grid gap-4 sm:grid-cols-2"
+            }
+          >
+            {untukAdmin ? null : (
+              <div className="space-y-2">
+                <Label htmlFor="applicant_type">Jenis Pemohon</Label>
+                <Select
+                  name="applicant_type"
+                  value={applicantType}
+                  onValueChange={(v) =>
+                    setApplicantType(v as "author" | "publisher_rep")
+                  }
+                >
+                  <SelectTrigger id="applicant_type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="author">Penulis</SelectItem>
+                    <SelectItem value="publisher_rep">
+                      Perwakilan Penerbit
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                {state.fieldErrors?.applicant_type?.map((err) => (
+                  <p key={err} className="text-xs text-destructive">
+                    {err}
+                  </p>
+                ))}
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="phone">Nomor Telepon</Label>
@@ -128,7 +146,7 @@ export function ProfileForm({ user }: { user: User }) {
             </div>
           </div>
 
-          {applicantType === "publisher_rep" ? (
+          {!untukAdmin && applicantType === "publisher_rep" ? (
             <div className="space-y-2">
               <Label htmlFor="publisher_name">Nama Penerbit</Label>
               <Input

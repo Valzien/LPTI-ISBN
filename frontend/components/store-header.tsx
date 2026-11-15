@@ -22,8 +22,13 @@ export async function StoreHeader() {
   ]);
 
   const cartCount = cart?.count ?? 0;
-  const akunHref = user ? "/toko/akun/pesanan" : "/masuk?redirect=/toko/akun/pesanan";
-  const akunLabel = user ? "Pesanan saya" : "Masuk";
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+  const akunHref = isAdmin
+    ? "/admin/toko"
+    : user
+      ? "/toko/akun/pesanan"
+      : "/masuk?redirect=/toko/akun/pesanan";
+  const akunLabel = isAdmin ? "Studio toko" : user ? "Pesanan saya" : "Masuk";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-sheet/95 backdrop-blur supports-[backdrop-filter]:bg-sheet/80">

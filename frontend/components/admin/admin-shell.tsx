@@ -212,7 +212,10 @@ function WorkspaceSwitch({
 function UserBlock({ user }: { user: User }) {
   return (
     <div className="border-t border-border p-4">
-      <div className="flex items-center gap-2.5">
+      <Link
+        href="/admin/profil"
+        className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <Avatar className="size-8">
           <AvatarFallback className="text-xs">
             {inisialNama(user.name)}
@@ -224,7 +227,7 @@ function UserBlock({ user }: { user: User }) {
             {user.role_label}
           </p>
         </div>
-      </div>
+      </Link>
       <form action={logoutAction} className="mt-3">
         <Button
           type="submit"

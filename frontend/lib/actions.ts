@@ -210,9 +210,9 @@ export async function registerAction(
 interface UpdateProfilePayload {
   name: string;
   phone: string;
-  applicant_type: "author" | "publisher_rep";
-  publisher_name: string;
   address: string;
+  applicant_type?: "author" | "publisher_rep";
+  publisher_name?: string;
 }
 
 /** Server Action: perbarui profil milik sendiri (PUT /api/v1/me). */
@@ -220,16 +220,20 @@ export async function updateProfileAction(
   _prevState: AuthFormState | null,
   formData: FormData,
 ): Promise<AuthFormState> {
+  const applicantType = formData.get("applicant_type")?.toString();
   const payload: UpdateProfilePayload = {
     name: formData.get("name")?.toString().trim() ?? "",
     phone: formData.get("phone")?.toString().trim() ?? "",
-    applicant_type:
-      formData.get("applicant_type")?.toString() === "publisher_rep"
-        ? "publisher_rep"
-        : "author",
-    publisher_name: formData.get("publisher_name")?.toString().trim() ?? "",
     address: formData.get("address")?.toString().trim() ?? "",
   };
+
+  // Field pemohon hanya dikirim bila form menyertakannya. Akun admin
+  // tidak punya jenis pemohon, jadi field ini tidak boleh ikut terkirim.
+  if (applicantType === "author" || applicantType === "publisher_rep") {
+    payload.applicant_type = applicantType;
+    payload.publisher_name =
+      formData.get("publisher_name")?.toString().trim() ?? "";
+  }
 
   if (!payload.name) {
     return {
@@ -250,12 +254,17 @@ export async function updateProfileAction(
   }
 
   try {
-    await apiFetch<User>("/api/v1/me", {
+    const user = await apiFetch<User>("/api/v1/me", {
       method: "PUT",
       body: payload,
     });
 
-    redirect("/isbn/profil?success=1");
+    const tujuan =
+      user.role === "admin" || user.role === "super_admin"
+        ? "/admin/profil"
+        : "/isbn/profil";
+
+    redirect(`${tujuan}?success=1`);
   } catch (error) {
     const err = error as {
       status?: number;

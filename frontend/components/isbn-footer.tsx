@@ -12,16 +12,30 @@ const NAVIGASI = [
 /** Footer area Layanan ISBN + disclaimer wajib. */
 export async function IsbnFooter() {
   const user = await getCurrentUser();
+  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
 
-  const AKUN = user
+  const navigasi = isAdmin
     ? [
-        { href: "/isbn/dashboard", label: "Dashboard pemohon" },
-        { href: "/isbn/profil", label: "Profil saya" },
+        { href: "/isbn", label: "Beranda" },
+        { href: "/isbn/panduan", label: "Alur & persyaratan" },
+        { href: "/admin/pengajuan", label: "Pemantauan pengajuan" },
       ]
-    : [
-        { href: "/masuk?redirect=/isbn/dashboard", label: "Masuk" },
-        { href: "/daftar", label: "Buat akun pemohon" },
-      ];
+    : NAVIGASI;
+
+  const AKUN = isAdmin
+    ? [
+        { href: "/admin", label: "Meja ISBN" },
+        { href: "/admin/profil", label: "Profil saya" },
+      ]
+    : user
+      ? [
+          { href: "/isbn/dashboard", label: "Dashboard pemohon" },
+          { href: "/isbn/profil", label: "Profil saya" },
+        ]
+      : [
+          { href: "/masuk?redirect=/isbn/dashboard", label: "Masuk" },
+          { href: "/daftar", label: "Buat akun pemohon" },
+        ];
 
   return (
     <footer className="border-t border-border bg-sheet">
@@ -55,7 +69,7 @@ export async function IsbnFooter() {
           <div>
             <p className="text-sm font-semibold">Layanan ISBN</p>
             <ul className="mt-3 space-y-1">
-              {NAVIGASI.map((item) => (
+              {navigasi.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
