@@ -214,12 +214,14 @@ export default function GatewayPage() {
         <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-12 sm:py-14 lg:grid-cols-[1fr_1fr] lg:gap-12">
           <div>
             <h2 className="text-2xl leading-tight font-semibold sm:text-3xl">
-              Satu domain, dua area terpisah.
+              LPTI-ISBN x Unpam Press
             </h2>
             <p className="mt-3 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Halaman ini hanya penghubung. Setelah memilih, kamu masuk ke area
-              dengan navigasi, halaman, dan alur sendiri — tidak ada menu yang
-              mencampur pengajuan ISBN dengan belanja buku.
+              Halaman Penghubung untuk dua layanan kampus: pengajuan ISBN dan
+              toko buku Unpam Press. LPTI-ISBN adalah sistem internal kampus
+              yang memfasilitasi pengajuan ISBN bagi penulis dan dosen,
+              sementara Unpam Press adalah penerbit kampus yang menyediakan
+              katalog buku untuk pembaca.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-paper p-5">
