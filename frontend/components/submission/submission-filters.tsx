@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { ADMIN_SELECT_CLASS } from "@/components/admin/admin-ui";
 import { Button } from "@/components/ui/button";
+import { FilterForm } from "@/components/ui/filter-form";
+import { FilterSearch } from "@/components/ui/filter-search";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { STATUS_META, STATUS_ORDER } from "@/lib/status";
@@ -29,14 +31,13 @@ export function SubmissionFilters({
   action = "/isbn/pengajuan",
 }: SubmissionFiltersProps) {
   return (
-    <form
-      method="get"
+    <FilterForm
       action={action}
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto_auto] lg:items-end"
+      className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto] xl:items-end"
     >
       <div className="space-y-1">
         <Label htmlFor="q">Kata kunci</Label>
-        <Input
+        <FilterSearch
           id="q"
           name="q"
           defaultValue={q}
@@ -81,7 +82,7 @@ export function SubmissionFilters({
         />
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2 sm:col-span-2 xl:col-span-1">
         <Button type="submit" size="sm">
           Terapkan
         </Button>
@@ -89,6 +90,6 @@ export function SubmissionFilters({
           Reset
         </Button>
       </div>
-    </form>
+    </FilterForm>
   );
 }

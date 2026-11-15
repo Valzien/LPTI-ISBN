@@ -11,7 +11,8 @@ import { Pagination } from "@/components/store/pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FilterForm } from "@/components/ui/filter-form";
+import { FilterSearch } from "@/components/ui/filter-search";
 import {
   Table,
   TableBody,
@@ -107,15 +108,16 @@ export default async function AdminProdukTokoPage({
       ) : null}
 
       <Panel title="Filter produk" bodyClassName="p-3 sm:p-4">
-        <form
+        <FilterForm
           action="/admin/toko/produk"
-          method="get"
-          className="grid gap-3 sm:grid-cols-[1fr_12rem_auto_auto]"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_auto] lg:items-end"
         >
-          <Input
+          <FilterSearch
             name="q"
             defaultValue={q}
+            label="Cari produk"
             placeholder="Cari judul, penulis, atau ISBN"
+            className="sm:col-span-2 lg:col-span-1"
           />
           <select
             name="status"
@@ -129,14 +131,16 @@ export default async function AdminProdukTokoPage({
               </option>
             ))}
           </select>
-          <Button type="submit">Terapkan</Button>
-          <Button
-            variant="outline"
-            render={<Link href="/admin/toko/produk" />}
-          >
-            Reset
-          </Button>
-        </form>
+          <div className="flex gap-2">
+            <Button type="submit">Terapkan</Button>
+            <Button
+              variant="outline"
+              render={<Link href="/admin/toko/produk" />}
+            >
+              Reset
+            </Button>
+          </div>
+        </FilterForm>
       </Panel>
 
       <Panel

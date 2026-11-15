@@ -10,6 +10,8 @@ import { OrderStatusBadge } from "@/components/store/order-status-badge";
 import { Pagination } from "@/components/store/pagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { FilterForm } from "@/components/ui/filter-form";
+import { FilterSearch } from "@/components/ui/filter-search";
 import { Input } from "@/components/ui/input";
 import {
   Table,
@@ -109,16 +111,16 @@ export default async function AdminPesananTokoPage({
       ) : null}
 
       <Panel title="Filter pesanan" bodyClassName="p-3 sm:p-4">
-        <form
+        <FilterForm
           action="/admin/toko/pesanan"
-          method="get"
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6"
+          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_10rem_10rem_auto] xl:items-end"
         >
-          <Input
+          <FilterSearch
             name="q"
             defaultValue={q}
+            label="Cari pesanan"
             placeholder="Nomor, nama, email, HP"
-            className="lg:col-span-2"
+            className="sm:col-span-2 xl:col-span-1"
           />
           <select
             name="status"
@@ -153,7 +155,7 @@ export default async function AdminPesananTokoPage({
               Reset
             </Button>
           </div>
-        </form>
+        </FilterForm>
       </Panel>
 
       <Panel

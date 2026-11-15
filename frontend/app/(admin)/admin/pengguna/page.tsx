@@ -11,7 +11,8 @@ import { DeleteUserButton } from "@/components/admin/delete-user-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FilterForm } from "@/components/ui/filter-form";
+import { FilterSearch } from "@/components/ui/filter-search";
 import { Label } from "@/components/ui/label";
 import {
   Table,
@@ -145,14 +146,13 @@ export default async function PenggunaAdminPage({
       ) : null}
 
       <Panel title="Filter pengguna" bodyClassName="p-3 sm:p-4">
-        <form
-          method="get"
+        <FilterForm
           action="/admin/pengguna"
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_auto_auto] lg:items-end"
+          className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto] sm:items-end"
         >
           <div className="space-y-1">
             <Label htmlFor="q">Cari pengguna</Label>
-            <Input
+            <FilterSearch
               id="q"
               name="q"
               defaultValue={q}
@@ -177,17 +177,19 @@ export default async function PenggunaAdminPage({
             </select>
           </div>
 
-          <Button type="submit" size="sm">
-            Terapkan
-          </Button>
-          <Button
-            render={<Link href="/admin/pengguna" />}
-            variant="outline"
-            size="sm"
-          >
-            Reset
-          </Button>
-        </form>
+          <div className="flex gap-2">
+            <Button type="submit" size="sm">
+              Terapkan
+            </Button>
+            <Button
+              render={<Link href="/admin/pengguna" />}
+              variant="outline"
+              size="sm"
+            >
+              Reset
+            </Button>
+          </div>
+        </FilterForm>
       </Panel>
 
       {data.length === 0 ? (

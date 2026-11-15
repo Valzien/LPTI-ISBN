@@ -7,6 +7,8 @@ import {
 } from "@/components/admin/admin-ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { FilterForm } from "@/components/ui/filter-form";
+import { FilterSearch } from "@/components/ui/filter-search";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -105,66 +107,71 @@ export default async function AuditLogPage({
       ) : null}
 
       <Panel title="Filter log" bodyClassName="p-3 sm:p-4">
-        <form
-          method="get"
+        <FilterForm
           action="/admin/audit"
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_1fr_1fr_auto_auto] lg:items-end"
+          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_8rem_minmax(0,1fr)_minmax(0,1fr)_auto] xl:items-end"
         >
-        <div className="space-y-1">
-          <Label htmlFor="action">Aksi</Label>
-          <Input
-            id="action"
-            name="action"
-            list="daftar-aksi"
-            defaultValue={action}
-            placeholder="mis. submission.status_changed"
-          />
-          <datalist id="daftar-aksi">
-            {DAFTAR_AKSI.map((nilai) => (
-              <option key={nilai} value={nilai} />
-            ))}
-          </datalist>
-        </div>
+          <div className="space-y-1">
+            <Label htmlFor="action">Aksi</Label>
+            <FilterSearch
+              id="action"
+              name="action"
+              list="daftar-aksi"
+              defaultValue={action}
+              placeholder="mis. submission.status_changed"
+            />
+            <datalist id="daftar-aksi">
+              {DAFTAR_AKSI.map((nilai) => (
+                <option key={nilai} value={nilai} />
+              ))}
+            </datalist>
+          </div>
 
-        <div className="space-y-1">
-          <Label htmlFor="actor_user_id">ID Aktor</Label>
-          <Input
-            id="actor_user_id"
-            name="actor_user_id"
-            type="number"
-            min={1}
-            defaultValue={actorUserId}
-            placeholder="mis. 1"
-          />
-        </div>
+          <div className="space-y-1">
+            <Label htmlFor="actor_user_id">ID Aktor</Label>
+            <Input
+              id="actor_user_id"
+              name="actor_user_id"
+              type="number"
+              min={1}
+              defaultValue={actorUserId}
+              placeholder="mis. 1"
+            />
+          </div>
 
-        <div className="space-y-1">
-          <Label htmlFor="date_from">Tanggal Dari</Label>
-          <Input
-            id="date_from"
-            name="date_from"
-            type="date"
-            defaultValue={dateFrom}
-          />
-        </div>
+          <div className="space-y-1">
+            <Label htmlFor="date_from">Tanggal Dari</Label>
+            <Input
+              id="date_from"
+              name="date_from"
+              type="date"
+              defaultValue={dateFrom}
+            />
+          </div>
 
-        <div className="space-y-1">
-          <Label htmlFor="date_to">Tanggal Sampai</Label>
-          <Input
-            id="date_to"
-            name="date_to"
-            type="date"
-            defaultValue={dateTo}
-          />
-        </div>
+          <div className="space-y-1">
+            <Label htmlFor="date_to">Tanggal Sampai</Label>
+            <Input
+              id="date_to"
+              name="date_to"
+              type="date"
+              defaultValue={dateTo}
+            />
+          </div>
 
-        <Button type="submit" size="sm">
-          Terapkan
-        </Button>
-        <Button render={<Link href="/admin/audit" />} variant="outline" size="sm">
-          Reset
-        </Button>
-        </form>
+          <div className="flex gap-2 sm:col-span-2 xl:col-span-1">
+            <Button type="submit" size="sm">
+              Terapkan
+            </Button>
+            <Button
+              render={<Link href="/admin/audit" />}
+              variant="outline"
+              size="sm"
+            >
+              Reset
+            </Button>
+          </div>
+        </FilterForm>
       </Panel>
 
       {data.length === 0 ? (

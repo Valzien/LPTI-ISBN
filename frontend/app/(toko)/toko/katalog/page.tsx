@@ -1,11 +1,11 @@
-import { Search } from "lucide-react";
 import Link from "next/link";
 
 import { Pagination } from "@/components/store/pagination";
 import { ProductCard } from "@/components/store/product-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FilterForm } from "@/components/ui/filter-form";
+import { FilterSearch } from "@/components/ui/filter-search";
 import { fetchStoreCategories, fetchStoreProducts } from "@/lib/store";
 import type { ApiMeta, StoreCategory, StoreProduct } from "@/lib/types";
 
@@ -96,24 +96,18 @@ export default async function TokoPage({
         </Alert>
       ) : null}
 
-      <form
+      <FilterForm
         action="/toko/katalog"
-        method="get"
-        className="grid gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-[1fr_12rem_12rem_auto]"
+        className="grid gap-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_11rem_auto] lg:items-end"
       >
-        <div className="relative">
-          <label htmlFor="q" className="sr-only">
-            Cari buku
-          </label>
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="q"
-            name="q"
-            defaultValue={q}
-            placeholder="Cari judul, penulis, atau ISBN"
-            className="h-11 pl-9"
-          />
-        </div>
+        <FilterSearch
+          name="q"
+          defaultValue={q}
+          label="Cari buku"
+          placeholder="Cari judul, penulis, atau ISBN"
+          inputClassName="h-11"
+          className="sm:col-span-2 lg:col-span-1"
+        />
 
         <div>
           <label htmlFor="category" className="sr-only">
@@ -152,10 +146,13 @@ export default async function TokoPage({
           </select>
         </div>
 
-        <Button type="submit" className="h-11 px-5">
+        <Button
+          type="submit"
+          className="h-11 w-full px-5 sm:col-span-2 lg:col-span-1 lg:w-auto"
+        >
           Terapkan
         </Button>
-      </form>
+      </FilterForm>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <h2 className="font-normal">

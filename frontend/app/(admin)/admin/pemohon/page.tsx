@@ -6,7 +6,8 @@ import {
   Panel,
 } from "@/components/admin/admin-ui";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FilterForm } from "@/components/ui/filter-form";
+import { FilterSearch } from "@/components/ui/filter-search";
 import { Label } from "@/components/ui/label";
 import { apiFetchWithMeta } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
@@ -72,31 +73,32 @@ export default async function DaftarPemohonPage({
       />
 
       <Panel title="Cari pemohon" bodyClassName="p-3 sm:p-4">
-        <form
-          method="get"
+        <FilterForm
           action="/admin/pemohon"
-          className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end"
+          className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
         >
           <div className="space-y-1">
             <Label htmlFor="q">Nama atau email</Label>
-            <Input
+            <FilterSearch
               id="q"
               name="q"
               defaultValue={q}
               placeholder="Nama atau email pemohon"
             />
           </div>
-          <Button type="submit" size="sm">
-            Cari
-          </Button>
-          <Button
-            render={<Link href="/admin/pemohon" />}
-            variant="outline"
-            size="sm"
-          >
-            Reset
-          </Button>
-        </form>
+          <div className="flex gap-2">
+            <Button type="submit" size="sm">
+              Cari
+            </Button>
+            <Button
+              render={<Link href="/admin/pemohon" />}
+              variant="outline"
+              size="sm"
+            >
+              Reset
+            </Button>
+          </div>
+        </FilterForm>
       </Panel>
 
       <section aria-label="Daftar pemohon" className="space-y-3">
