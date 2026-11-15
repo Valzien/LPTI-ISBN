@@ -115,6 +115,8 @@ The layout is plain and legible: one clear heading per page, ordinary sans-serif
 
 **Anti-reference:** the old proof-sheet aesthetic (square corners with a rule on every side, mono uppercase labels, registration marks, edition lineages), a generic multi-vendor marketplace, or a loud startup landing page.
 
+> **Draf alternatif:** `DESIGN-stitch.md` menyimpan usulan "Academic Index & Press" (token bergaya Material, Hanken Grotesk). Draf itu belum diterapkan; dokumen ini tetap menjadi acuan yang berlaku.
+
 ## Colors
 
 A neutral institutional palette. Color carries meaning; it is not decoration.
