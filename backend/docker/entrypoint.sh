@@ -14,8 +14,14 @@ mkdir -p \
     storage/framework/sessions \
     storage/framework/views \
     storage/app/private \
+    storage/app/public \
     storage/logs \
     bootstrap/cache
+
+# Cover toko disajikan dari /storage/store/covers. Symlink ini tidak ikut image
+# (backend/.gitignore), jadi dibuat saat boot; aman diulang dan tidak gagal bila
+# sudah ada. Tanpa ini cover terunggah akan 404 di produksi.
+php artisan storage:link
 
 # Cache konfigurasi/rute/tampilan memakai environment runtime (Render),
 # bukan nilai yang ada saat build image.
@@ -43,6 +49,13 @@ php artisan db:seed --class=AdminUserSeeder --force
 
 # Fondasi toko (penjual Unpam Press, kategori, zona ongkir awal) — idempoten.
 php artisan db:seed --class=StoreSeeder --force
+
+# Katalog contoh untuk demo/staging. Matikan di produksi nyata.
+# Cover ikut ditulis ke storage/app/public tiap boot, jadi tetap tampil walau
+# container Render tidak punya persistent disk.
+if [ "${SEED_DEMO_STORE:-false}" = "true" ]; then
+    php artisan db:seed --class=StoreDemoProductSeeder --force
+fi
 
 # Tandai pesanan toko yang lewat batas bayar sebagai kedaluwarsa + balik stok.
 php artisan store:expire-orders

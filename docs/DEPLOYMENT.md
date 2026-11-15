@@ -422,6 +422,7 @@ neon deploy           # terapkan policy + refresh .env.local
    | `STORE_COVER_MAX_KB` | `4096` |
    | `STORE_PROOF_DISK` | `local` |
    | `STORE_PROOF_MAX_KB` | `4096` |
+   | `SEED_DEMO_STORE` | `true` hanya untuk demo/staging (6 buku contoh + cover) |
    | `TRUSTED_PROXIES` | opsional — lihat catatan 9.6 |
 
    > `DB_HOST` harus **endpoint direct** Neon (`ep-xxx.aws.neon.tech` tanpa
@@ -429,9 +430,10 @@ neon deploy           # terapkan policy + refresh .env.local
    > (lihat 9.3). Endpoint pooled untuk DDL justru gagal.
 
 4. Deploy pertama: entrypoint (`backend/docker/entrypoint.sh`) otomatis:
-   direktori runtime → `config:cache`/`route:cache`/`view:cache` →
+   direktori runtime → `storage:link` → `config:cache`/`route:cache`/`view:cache` →
    `migrate --force` → seed persyaratan (hanya bila tabel kosong) + akun admin
-   (idempoten) → `php artisan serve` di `$PORT`.
+   (idempoten) + fondasi toko (penjual/kategori/zona) → `php artisan serve` di `$PORT`.
+   Bila `SEED_DEMO_STORE=true`, katalog contoh (6 buku + cover) ikut di-seed tiap boot.
 5. **Catatan penyimpanan**: container Render bersifat **ephemeral** —
    dokumen terunggah di `storage/app/private` dan cover toko di
    `storage/app/public` **hilang** saat redeploy/restart pada instance gratis.
@@ -440,6 +442,9 @@ neon deploy           # terapkan policy + refresh .env.local
    mengosongkan path tersebut), dan untuk cover produksi gunakan **object
    storage** (`STORE_COVER_DISK=s3` + kredensial `AWS_*` yang kompatibel S3/R2)
    agar URL cover tetap stabil. Bukti transfer tetap privat di disk `local`.
+   Selama demo tanpa object storage, biarkan `SEED_DEMO_STORE=true`: cover
+   contoh ditulis ulang ke disk setiap container start sehingga URL-nya tidak
+   mati. Cover yang diunggah manual lewat admin tetap hilang saat restart.
 
 ### 9.5 Frontend di Vercel
 
