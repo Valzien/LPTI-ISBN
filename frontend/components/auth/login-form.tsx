@@ -29,7 +29,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       <CardHeader>
         <CardTitle className="text-xl">Masuk</CardTitle>
         <CardDescription>
-          Masuk ke akun pemohon atau admin LPTI-ISBN.
+          Masuk ke akun LPTI-ISBN atau Toko Unpam Press.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -86,7 +86,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
             <Button
               variant="ghost"
               className="w-full"
-              render={<Link href="/register" />}
+              render={<Link href="/daftar" />}
             >
               Belum punya akun? Daftar
             </Button>

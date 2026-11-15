@@ -25,10 +25,10 @@ function inisialNama(nama: string): string {
     .toUpperCase();
 }
 
-function Lockup() {
+function Lockup({ href }: { href: string }) {
   return (
     <Link
-      href="/"
+      href={href}
       className="flex items-center gap-2.5 text-sm font-semibold"
     >
       <PressMark className="size-7 shrink-0" />
@@ -37,7 +37,7 @@ function Lockup() {
           LPTI-ISBN
         </span>
         <span className="text-[0.6875rem] font-normal text-muted-foreground">
-          Unpam Press
+          Layanan ISBN
         </span>
       </span>
     </Link>
@@ -55,14 +55,18 @@ export async function DashboardShell({
   children,
 }: DashboardShellProps) {
   const areaLabel = variant === "admin" ? "Admin" : "Area pemohon";
-  const notifHref = variant === "admin" ? "/admin/notifikasi" : "/notifikasi";
+  const homeHref = variant === "admin" ? "/admin" : "/isbn";
+  const notifHref =
+    variant === "admin" ? "/admin/notifikasi" : "/isbn/notifikasi";
+  const loginHref =
+    variant === "admin" ? "/masuk?redirect=/admin" : "/masuk?redirect=/isbn/dashboard";
   const belumDibaca = user ? await jumlahNotifikasiBelumDibaca() : 0;
 
   return (
     <div className="min-h-screen w-full bg-paper">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-sheet lg:flex">
         <div className="flex h-14 items-center border-b border-border px-4">
-          <Lockup />
+          <Lockup href={homeHref} />
         </div>
         <p className="px-4 pt-4 pb-2 text-xs font-medium text-muted-foreground">
           {areaLabel}
@@ -105,7 +109,7 @@ export async function DashboardShell({
             <p className="text-xs leading-relaxed text-muted-foreground">
               Belum masuk.{" "}
               <Link
-                href="/login"
+                href={loginHref}
                 className="font-medium text-press-blue underline-offset-4 hover:underline"
               >
                 Masuk
@@ -121,7 +125,7 @@ export async function DashboardShell({
           <div className="flex items-center gap-2">
             <MobileSidebar variant={variant} user={user} />
             <div className="lg:hidden">
-              <Lockup />
+              <Lockup href={homeHref} />
             </div>
             <p className="hidden text-sm text-muted-foreground lg:block">
               {areaLabel}
@@ -162,7 +166,7 @@ export async function DashboardShell({
               </>
             ) : (
               <Link
-                href="/login"
+                href={loginHref}
                 className="text-sm font-medium text-press-blue underline-offset-4 hover:underline"
               >
                 Masuk

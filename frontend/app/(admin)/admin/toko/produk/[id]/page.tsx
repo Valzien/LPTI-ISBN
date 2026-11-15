@@ -50,7 +50,7 @@ export default async function UbahProdukPage({
     <div className="space-y-6">
       <AdminPageHeader
         title="Ubah Produk"
-        description={`${product.title} · /toko/${product.slug}`}
+        description={`${product.title} · /toko/buku/${product.slug}`}
         meta="Studio Toko · Produk"
         actions={
           <>
@@ -64,7 +64,7 @@ export default async function UbahProdukPage({
             </Button>
             <Button
               variant="outline"
-              render={<Link href={`/toko/${product.slug}`} />}
+              render={<Link href={`/toko/buku/${product.slug}`} />}
             >
               Lihat di toko
             </Button>

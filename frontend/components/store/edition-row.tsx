@@ -11,7 +11,7 @@ export function EditionRow({ product }: { product: StoreProduct }) {
 
   return (
     <Link
-      href={`/toko/${product.slug}`}
+      href={`/toko/buku/${product.slug}`}
       className="group grid grid-cols-[3.25rem_1fr_auto] items-center gap-3 rounded-md px-1 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <div className="aspect-[3/4] w-13 overflow-hidden rounded-sm border border-border">

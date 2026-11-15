@@ -23,15 +23,15 @@ export function hasAnyRole(user: User | null, roles: User["role"][]): boolean {
 
 /**
  * Guard sisi server: hanya user yang sudah login yang boleh mengakses.
- * Bila belum login, redirect ke /login (dengan redirect param opsional).
+ * Bila belum login, redirect ke /masuk (dengan redirect param opsional).
  */
 export async function requireAuth(redirectTo?: string): Promise<User> {
   const user = await getCurrentUser();
 
   if (!user) {
     const target = redirectTo
-      ? `/login?redirect=${encodeURIComponent(redirectTo)}`
-      : "/login";
+      ? `/masuk?redirect=${encodeURIComponent(redirectTo)}`
+      : "/masuk";
 
     redirect(target);
   }
@@ -41,9 +41,10 @@ export async function requireAuth(redirectTo?: string): Promise<User> {
 
 /**
  * Guard sisi server: hanya user dengan role tertentu yang boleh mengakses.
- * Bila belum login → redirect /login; bila role tidak sesuai → redirect /dashboard
- * (pemohon) atau /admin sesuai prioritas, atau lempar 403 melalui redirect tidak ideal —
- * tapi untuk navigation guard, redirect ke halaman default per role lebih ramah.
+ * Bila belum login → redirect /masuk; bila role tidak sesuai → redirect
+ * /isbn/dashboard (pemohon) atau /admin sesuai prioritas, atau lempar 403
+ * melalui redirect tidak ideal — tapi untuk navigation guard, redirect ke
+ * halaman default per role lebih ramah.
  */
 export async function requireRoles(
   roles: User["role"][],
@@ -61,7 +62,7 @@ export async function requireRoles(
       opts.unauthorizedTo ??
       (user.role === "admin" || user.role === "super_admin"
         ? "/admin"
-        : "/dashboard");
+        : "/isbn/dashboard");
 
     redirect(fallback);
   }

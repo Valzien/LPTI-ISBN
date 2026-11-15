@@ -16,12 +16,12 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "LPTI-ISBN × Unpam Press — Penerbitan & Toko Buku",
-    template: "%s | LPTI-ISBN",
+    default: "LPTI × Unpam Press — Gerbang Layanan",
+    template: "%s | LPTI × Unpam Press",
   },
   description:
-    "Ajukan ISBN dan beli buku terbitan Unpam Press dari satu tempat. Checkout tamu, transfer manual, dan status pesanan yang bisa dilacak.",
-  applicationName: "LPTI-ISBN × Unpam Press",
+    "Gerbang dua layanan kampus: pengajuan ISBN lewat LPTI-ISBN dan toko buku terbitan Unpam Press.",
+  applicationName: "LPTI × Unpam Press",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -12,7 +12,7 @@ interface SubmissionFiltersProps {
   status: SubmissionStatus | null;
   dateFrom: string;
   dateTo: string;
-  /** Path tujuan form GET — default `/pengajuan` (area pemohon). */
+  /** Path tujuan form GET — default `/isbn/pengajuan` (area pemohon). */
   action?: string;
 }
 
@@ -26,7 +26,7 @@ export function SubmissionFilters({
   status,
   dateFrom,
   dateTo,
-  action = "/pengajuan",
+  action = "/isbn/pengajuan",
 }: SubmissionFiltersProps) {
   return (
     <form

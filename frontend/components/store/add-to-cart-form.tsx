@@ -74,7 +74,7 @@ export function AddToCartForm({ productId, stock }: AddToCartFormProps) {
                 <CheckCircle2 className="size-4" />
                 {state.message}
                 <Link
-                  href="/keranjang"
+                  href="/toko/keranjang"
                   className="font-medium underline underline-offset-4"
                 >
                   Lihat keranjang

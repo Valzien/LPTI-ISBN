@@ -40,7 +40,7 @@ export function RegisterForm() {
       <CardHeader>
         <CardTitle className="text-xl">Daftar Akun Pemohon</CardTitle>
         <CardDescription>
-          Buat akun untuk mengajukan pendaftaran ISBN buku.
+          Buat akun untuk mengajukan ISBN dan memantau status pengajuan.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -197,7 +197,7 @@ export function RegisterForm() {
             <Button
               variant="ghost"
               className="w-full"
-              render={<Link href="/login" />}
+              render={<Link href="/masuk" />}
             >
               Sudah punya akun? Masuk
             </Button>

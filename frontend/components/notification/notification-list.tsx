@@ -12,7 +12,7 @@ import type { AppNotification } from "@/lib/types";
 
 interface NotificationListProps {
   items: AppNotification[];
-  /** Basis tautan detail pengajuan: `/pengajuan` atau `/admin/pengajuan`. */
+  /** Basis tautan detail pengajuan: `/isbn/pengajuan` atau `/admin/pengajuan`. */
   basePath: string;
 }
 

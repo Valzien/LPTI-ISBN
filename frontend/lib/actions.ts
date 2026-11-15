@@ -53,7 +53,7 @@ async function hapusCookieSesi(): Promise<void> {
 function tujuanBerdasarkanRole(user: User): string {
   return user.role === "admin" || user.role === "super_admin"
     ? "/admin"
-    : "/dashboard";
+    : "/isbn/dashboard";
 }
 
 /** Server Action: login, simpan token ke cookie httpOnly, lalu redirect. */
@@ -184,7 +184,7 @@ export async function registerAction(
     );
 
     await simpanTokenSesi(data.token);
-    redirect("/dashboard");
+    redirect("/isbn/dashboard");
   } catch (error) {
     const err = error as {
       status?: number;
@@ -255,7 +255,7 @@ export async function updateProfileAction(
       body: payload,
     });
 
-    redirect("/profil?success=1");
+    redirect("/isbn/profil?success=1");
   } catch (error) {
     const err = error as {
       status?: number;
@@ -269,7 +269,7 @@ export async function updateProfileAction(
 
     if (err.status === 401) {
       await hapusCookieSesi();
-      redirect("/login");
+      redirect("/masuk");
     }
 
     return {
@@ -293,7 +293,7 @@ export async function logoutAction(): Promise<void> {
     await hapusCookieSesi();
   }
 
-  redirect("/login");
+  redirect("/masuk");
 }
 
 /* ===========================================================================
@@ -321,7 +321,7 @@ async function stateDariError(
 
   if (err.status === 401) {
     await hapusCookieSesi();
-    redirect("/login");
+    redirect("/masuk");
   }
 
   return {
@@ -414,7 +414,7 @@ export async function createSubmissionAction(
       body: payload,
     });
 
-    redirect(`/pengajuan/${data.id}?created=1`);
+    redirect(`/isbn/pengajuan/${data.id}?created=1`);
   } catch (error) {
     return await stateDariError(error, "Gagal membuat pengajuan.");
   }
@@ -447,7 +447,7 @@ export async function updateSubmissionAction(
       body: payload,
     });
 
-    redirect(`/pengajuan/${id}?updated=1`);
+    redirect(`/isbn/pengajuan/${id}?updated=1`);
   } catch (error) {
     return await stateDariError(
       error,
@@ -474,7 +474,7 @@ export async function deleteSubmissionAction(
     // Hanya draft yang boleh dihapus; biarkan pesan muncul di halaman berikutnya.
   }
 
-  redirect("/pengajuan?deleted=1");
+  redirect("/isbn/pengajuan?deleted=1");
 }
 
 /** Server Action: ajukan draft → submitted (422 bila dokumen wajib kurang). */
@@ -491,7 +491,7 @@ export async function submitSubmissionAction(
   try {
     await apiFetch(`/api/v1/submissions/${id}/submit`, { method: "POST" });
 
-    redirect(`/pengajuan/${id}`);
+    redirect(`/isbn/pengajuan/${id}`);
   } catch (error) {
     return await stateDariError(error, "Gagal mengajukan pengajuan.");
   }
@@ -513,7 +513,7 @@ export async function resubmitSubmissionAction(
   try {
     await apiFetch(`/api/v1/submissions/${id}/resubmit`, { method: "POST" });
 
-    redirect(`/pengajuan/${id}`);
+    redirect(`/isbn/pengajuan/${id}`);
   } catch (error) {
     return await stateDariError(error, "Gagal mengajukan ulang pengajuan.");
   }
@@ -553,7 +553,7 @@ export async function uploadDocumentAction(
       formData: multipart,
     });
 
-    revalidatePath(`/pengajuan/${submissionId}`);
+    revalidatePath(`/isbn/pengajuan/${submissionId}`);
 
     return { ok: true, message: "Dokumen berhasil diunggah." };
   } catch (error) {
@@ -576,7 +576,7 @@ export async function deleteDocumentAction(formData: FormData): Promise<void> {
       { method: "DELETE" },
     );
 
-    revalidatePath(`/pengajuan/${submissionId}`);
+    revalidatePath(`/isbn/pengajuan/${submissionId}`);
   } catch {
     // Gagal menghapus (mis. status sudah terkunci) — abaikan; daftar dokumen
     // tetap menampilkan kondisi terkini dari server.
@@ -914,9 +914,9 @@ export async function markNotificationReadAction(
     return;
   }
 
-  revalidatePath("/notifikasi");
+  revalidatePath("/isbn/notifikasi");
   revalidatePath("/admin/notifikasi");
-  revalidatePath("/dashboard");
+  revalidatePath("/isbn/dashboard");
   revalidatePath("/admin");
 }
 
@@ -932,9 +932,9 @@ export async function markAllNotificationsReadAction(): Promise<void> {
     return;
   }
 
-  revalidatePath("/notifikasi");
+  revalidatePath("/isbn/notifikasi");
   revalidatePath("/admin/notifikasi");
-  revalidatePath("/dashboard");
+  revalidatePath("/isbn/dashboard");
   revalidatePath("/admin");
 }
 

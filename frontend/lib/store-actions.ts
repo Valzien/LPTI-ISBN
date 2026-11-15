@@ -126,8 +126,9 @@ export async function tambahKeKeranjangAction(
       body: { store_product_id: productId, quantity },
     });
 
-    revalidatePath("/keranjang");
+    revalidatePath("/toko/keranjang");
     revalidatePath("/toko");
+    revalidatePath("/toko/katalog");
 
     return {
       ok: true,
@@ -151,11 +152,11 @@ export async function ubahJumlahAction(formData: FormData): Promise<void> {
     });
   } catch (error) {
     const state = errorState(error);
-    kembaliDenganPesan("/keranjang", state.message, "galat");
+    kembaliDenganPesan("/toko/keranjang", state.message, "galat");
   }
 
-  revalidatePath("/keranjang");
-  redirect("/keranjang");
+  revalidatePath("/toko/keranjang");
+  redirect("/toko/keranjang");
 }
 
 export async function hapusItemKeranjangAction(
@@ -170,11 +171,11 @@ export async function hapusItemKeranjangAction(
     });
   } catch (error) {
     const state = errorState(error);
-    kembaliDenganPesan("/keranjang", state.message, "galat");
+    kembaliDenganPesan("/toko/keranjang", state.message, "galat");
   }
 
-  revalidatePath("/keranjang");
-  redirect("/keranjang");
+  revalidatePath("/toko/keranjang");
+  redirect("/toko/keranjang");
 }
 
 export async function kosongkanKeranjangAction(): Promise<void> {
@@ -185,11 +186,11 @@ export async function kosongkanKeranjangAction(): Promise<void> {
     });
   } catch (error) {
     const state = errorState(error);
-    kembaliDenganPesan("/keranjang", state.message, "galat");
+    kembaliDenganPesan("/toko/keranjang", state.message, "galat");
   }
 
-  revalidatePath("/keranjang");
-  redirect("/keranjang");
+  revalidatePath("/toko/keranjang");
+  redirect("/toko/keranjang");
 }
 
 /* ===========================================================================
@@ -229,11 +230,11 @@ export async function checkoutAction(
     return errorState(error);
   }
 
-  revalidatePath("/keranjang");
-  revalidatePath("/akun/pesanan");
+  revalidatePath("/toko/keranjang");
+  revalidatePath("/toko/akun/pesanan");
 
   redirect(
-    `/pesanan/${encodeURIComponent(result.order.order_number)}?token=${encodeURIComponent(result.access_token)}&baru=1`,
+    `/toko/pesanan/${encodeURIComponent(result.order.order_number)}?token=${encodeURIComponent(result.access_token)}&baru=1`,
   );
 }
 
@@ -260,7 +261,7 @@ export async function lacakPesananAction(
   }
 
   redirect(
-    `/pesanan/${encodeURIComponent(result.order_number)}?token=${encodeURIComponent(result.access_token)}`,
+    `/toko/pesanan/${encodeURIComponent(result.order_number)}?token=${encodeURIComponent(result.access_token)}`,
   );
 }
 
@@ -288,7 +289,7 @@ export async function unggahBuktiAction(
     return errorState(error);
   }
 
-  revalidatePath(`/pesanan/${orderNumber}`);
+  revalidatePath(`/toko/pesanan/${orderNumber}`);
   revalidatePath("/admin/toko/pesanan");
 
   return {
@@ -314,8 +315,8 @@ export async function batalkanPesananAction(
     return errorState(error);
   }
 
-  revalidatePath(`/pesanan/${orderNumber}`);
-  revalidatePath("/akun/pesanan");
+  revalidatePath(`/toko/pesanan/${orderNumber}`);
+  revalidatePath("/toko/akun/pesanan");
 
   return { ok: true, message: "Pesanan dibatalkan." };
 }
@@ -336,8 +337,8 @@ export async function selesaikanPesananAction(
     return errorState(error);
   }
 
-  revalidatePath(`/pesanan/${orderNumber}`);
-  revalidatePath("/akun/pesanan");
+  revalidatePath(`/toko/pesanan/${orderNumber}`);
+  revalidatePath("/toko/akun/pesanan");
 
   return { ok: true, message: "Terima kasih, pesanan ditandai selesai." };
 }
@@ -412,7 +413,7 @@ export async function simpanProdukAction(
 
   revalidatePath("/admin/toko/produk");
   revalidatePath("/toko");
-  revalidatePath("/");
+  revalidatePath("/toko/katalog");
 
   redirect(
     `/admin/toko/produk/${productId}?pesan=${encodeURIComponent("Produk berhasil disimpan.")}`,
@@ -431,6 +432,7 @@ export async function hapusProdukAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/toko/produk");
   revalidatePath("/toko");
+  revalidatePath("/toko/katalog");
 
   kembaliDenganPesan(
     "/admin/toko/produk",
@@ -599,7 +601,7 @@ export async function tambahZonaAction(
   }
 
   revalidatePath("/admin/toko/ongkir");
-  revalidatePath("/checkout");
+  revalidatePath("/toko/checkout");
 
   return { ok: true, message: "Zona ongkir berhasil ditambahkan." };
 }
@@ -627,7 +629,7 @@ export async function ubahZonaAction(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/admin/toko/ongkir");
-  revalidatePath("/checkout");
+  revalidatePath("/toko/checkout");
   kembaliDenganPesan("/admin/toko/ongkir", "Zona ongkir diperbarui.");
 }
 
@@ -644,6 +646,6 @@ export async function hapusZonaAction(formData: FormData): Promise<void> {
   }
 
   revalidatePath("/admin/toko/ongkir");
-  revalidatePath("/checkout");
+  revalidatePath("/toko/checkout");
   kembaliDenganPesan("/admin/toko/ongkir", "Zona ongkir dihapus.");
 }

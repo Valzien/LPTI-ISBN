@@ -29,11 +29,15 @@ export interface NavItem {
 
 /** Item navigasi area pemohon (Tahap 4–7: pengajuan, notifikasi, profil). */
 export const PEMOHON_NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/pengajuan", label: "Pengajuan Saya", icon: FileText },
-  { href: "/akun/pesanan", label: "Pesanan Toko", icon: ShoppingBag },
-  { href: "/notifikasi", label: "Notifikasi", icon: Bell },
-  { href: "/profil", label: "Profil Saya", icon: User },
+  {
+    href: "/isbn/dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    exact: true,
+  },
+  { href: "/isbn/pengajuan", label: "Pengajuan Saya", icon: FileText },
+  { href: "/isbn/notifikasi", label: "Notifikasi", icon: Bell },
+  { href: "/isbn/profil", label: "Profil Saya", icon: User },
 ];
 
 /**

@@ -36,6 +36,40 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  /**
+   * Kompatibilitas URL lama setelah pemisahan area ISBN dan toko.
+   * `/toko` tetap menjadi beranda toko, jadi rute lama katalog tidak
+   * dialihkan; rute produk lama (`/toko/:slug`) juga sengaja dibiarkan agar
+   * tidak menutupi `/toko/katalog`, `/toko/keranjang`, dan rute toko lain.
+   */
+  async redirects() {
+    return [
+      { source: "/ajukan-isbn", destination: "/isbn/panduan", permanent: true },
+      { source: "/dashboard", destination: "/isbn/dashboard", permanent: true },
+      {
+        source: "/pengajuan/:path*",
+        destination: "/isbn/pengajuan/:path*",
+        permanent: true,
+      },
+      { source: "/notifikasi", destination: "/isbn/notifikasi", permanent: true },
+      { source: "/profil", destination: "/isbn/profil", permanent: true },
+      {
+        source: "/akun/pesanan",
+        destination: "/toko/akun/pesanan",
+        permanent: true,
+      },
+      { source: "/keranjang", destination: "/toko/keranjang", permanent: true },
+      { source: "/checkout", destination: "/toko/checkout", permanent: true },
+      {
+        source: "/pesanan/:nomor",
+        destination: "/toko/pesanan/:nomor",
+        permanent: true,
+      },
+      { source: "/lacak", destination: "/toko/lacak", permanent: true },
+      { source: "/login", destination: "/masuk", permanent: false },
+      { source: "/register", destination: "/daftar", permanent: false },
+    ];
+  },
   // cacheComponents sengaja TIDAK diaktifkan: aplikasi ini auth-driven
   // (cookies() dibaca di layout untuk guard & role) — model Cache Components
   // mengharuskan Suspense di semua akses tersebut dan tidak cocok untuk

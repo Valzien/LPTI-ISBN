@@ -37,6 +37,8 @@ export function MobileSidebar({ variant, user }: MobileSidebarProps) {
   const [open, setOpen] = useState(false);
   const tutup = () => setOpen(false);
   const areaLabel = variant === "admin" ? "Admin" : "Area pemohon";
+  const loginHref =
+    variant === "admin" ? "/masuk?redirect=/admin" : "/masuk?redirect=/isbn/dashboard";
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -88,7 +90,7 @@ export function MobileSidebar({ variant, user }: MobileSidebarProps) {
               variant="outline"
               size="sm"
               className="w-full justify-start"
-              render={<Link href="/login" onClick={tutup} />}
+              render={<Link href={loginHref} onClick={tutup} />}
             >
               <LogIn />
               Masuk

@@ -5,19 +5,30 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
+export interface SiteNavLink {
+  href: string;
+  label: string;
+  /** Tandai aktif hanya saat path persis sama (mis. beranda area). */
+  exact?: boolean;
+}
+
 interface SiteNavProps {
-  links: { href: string; label: string }[];
+  links: SiteNavLink[];
   className?: string;
   onNavigate?: () => void;
   vertical?: boolean;
 }
 
-function aktif(pathname: string, href: string): boolean {
-  if (href === "/") {
+function aktif(pathname: string, link: SiteNavLink): boolean {
+  if (link.exact) {
+    return pathname === link.href;
+  }
+
+  if (link.href === "/") {
     return pathname === "/";
   }
 
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === link.href || pathname.startsWith(`${link.href}/`);
 }
 
 /** Navigasi publik dengan penanda halaman aktif. */
@@ -33,7 +44,7 @@ export function SiteNav({
     <nav className={className} aria-label="Navigasi utama">
       <ul className={vertical ? "flex flex-col gap-1" : "flex items-center gap-1"}>
         {links.map((link) => {
-          const current = aktif(pathname, link.href);
+          const current = aktif(pathname, link);
 
           return (
             <li key={link.href}>
