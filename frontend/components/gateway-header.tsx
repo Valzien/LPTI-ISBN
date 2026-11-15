@@ -13,12 +13,12 @@ export function GatewayHeader() {
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sheet"
-          aria-label="Gerbang LPTI × Unpam Press"
+          aria-label="Gerbang LPTI-ISBN × Unpam Press"
         >
           <PressMark className="size-8 shrink-0" />
           <span className="flex flex-col leading-tight">
             <span className="text-[0.9375rem] font-semibold tracking-[-0.01em]">
-              LPTI × Unpam Press
+              LPTI-ISBN × Unpam Press
             </span>
             <span className="text-xs text-muted-foreground">
               Gerbang layanan kampus

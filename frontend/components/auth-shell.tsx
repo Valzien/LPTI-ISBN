@@ -15,12 +15,12 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/"
             className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sheet"
-            aria-label="Kembali ke gerbang LPTI × Unpam Press"
+            aria-label="Kembali ke gerbang LPTI-ISBN × Unpam Press"
           >
             <PressMark className="size-8 shrink-0" />
             <span className="flex flex-col leading-tight">
               <span className="text-[0.9375rem] font-semibold tracking-[-0.01em]">
-                LPTI × Unpam Press
+                LPTI-ISBN × Unpam Press
               </span>
               <span className="text-xs text-muted-foreground">Akun</span>
             </span>
@@ -40,7 +40,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-border bg-sheet">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 LPTI × Unpam Press.</p>
+          <p>© 2026 LPTI-ISBN × Unpam Press.</p>
           <p>
             Akun dipakai untuk pengajuan ISBN dan riwayat pesanan toko.
           </p>

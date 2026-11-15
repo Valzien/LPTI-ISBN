@@ -23,7 +23,7 @@ export function GatewayFooter() {
               <PressMark className="size-9 shrink-0" />
               <div>
                 <p className="text-base leading-tight font-semibold">
-                  LPTI × Unpam Press
+                  LPTI-ISBN × Unpam Press
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Gerbang layanan penerbitan dan toko buku kampus
@@ -78,7 +78,7 @@ export function GatewayFooter() {
             privat dan hanya diakses admin.
           </p>
           <p className="mt-3 text-xs text-muted-foreground">
-            © 2026 LPTI × Unpam Press.
+            © 2026 LPTI-ISBN × Unpam Press.
           </p>
         </div>
       </div>
