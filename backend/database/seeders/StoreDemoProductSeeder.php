@@ -6,6 +6,7 @@ use App\Models\Seller;
 use App\Models\StoreCategory;
 use App\Models\StoreProduct;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Contoh katalog HANYA untuk pengembangan lokal (tidak pernah jalan di
@@ -100,7 +101,7 @@ class StoreDemoProductSeeder extends Seeder
         ];
 
         foreach ($products as $data) {
-            StoreProduct::firstOrCreate(
+            $product = StoreProduct::firstOrCreate(
                 ['slug' => $data['slug']],
                 [
                     'seller_id' => $seller->id,
@@ -118,6 +119,33 @@ class StoreDemoProductSeeder extends Seeder
                     'published_at' => now()->subDays(7),
                 ],
             );
+
+            $this->attachCover($product, $data['slug']);
         }
+    }
+
+    /**
+     * Pasang sampul contoh (PNG 3:4 di database/seeders/assets/store-covers)
+     * supaya katalog demo tidak kosong setelah migrate:fresh --seed.
+     * Cover asli cukup diunggah ulang lewat panel admin dan akan menimpa ini.
+     */
+    private function attachCover(StoreProduct $product, string $slug): void
+    {
+        $disk = (string) config('store.cover.disk', 'public');
+        $source = database_path('seeders/assets/store-covers/'.$slug.'.png');
+
+        if (! is_file($source)) {
+            return;
+        }
+
+        $target = 'store/covers/demo-'.$slug.'.png';
+
+        if ($product->cover_path === $target && Storage::disk($disk)->exists($target)) {
+            return;
+        }
+
+        Storage::disk($disk)->put($target, (string) file_get_contents($source), ['visibility' => 'public']);
+
+        $product->update(['cover_path' => $target]);
     }
 }
