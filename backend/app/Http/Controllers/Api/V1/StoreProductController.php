@@ -57,6 +57,8 @@ class StoreProductController extends Controller
 
         $paginator = $products->paginate($validated['per_page'] ?? 12)->withQueryString();
 
+        $paginator->through(fn (StoreProduct $product): StoreProductResource => new StoreProductResource($product));
+
         return $this->paginatedResponse($paginator);
     }
 

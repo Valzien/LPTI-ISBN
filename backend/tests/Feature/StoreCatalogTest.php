@@ -25,6 +25,15 @@ class StoreCatalogTest extends TestCase
         $response->assertJsonPath('meta.total', 1);
     }
 
+    public function test_catalog_list_exposes_cover_url(): void
+    {
+        StoreProduct::factory()->create(['cover_path' => 'store/covers/contoh.png']);
+
+        $this->getJson('/api/v1/store/products')
+            ->assertOk()
+            ->assertJsonPath('data.0.cover_url', fn ($value): bool => is_string($value) && str_contains($value, 'store/covers/contoh.png'));
+    }
+
     public function test_catalog_can_search_and_filter_by_category(): void
     {
         $category = StoreCategory::factory()->create(['slug' => 'teknik']);
