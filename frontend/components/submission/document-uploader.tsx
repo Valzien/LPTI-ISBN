@@ -7,7 +7,6 @@ import {
   type SubmissionFormState,
 } from "@/lib/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +30,10 @@ function labelMime(mime: string): string {
 interface DocumentUploaderProps {
   submissionId: number;
   requirement: DocumentRequirement;
+  /** Sudah ada berkas sah untuk persyaratan ini. */
+  terpenuhi: boolean;
+  /** Dipanggil saat ada/tidaknya berkas terpilih yang belum diunggah berubah. */
+  onPilihBerkas: (ada: boolean) => void;
 }
 
 /**
@@ -41,6 +44,8 @@ interface DocumentUploaderProps {
 export function DocumentUploader({
   submissionId,
   requirement,
+  terpenuhi,
+  onPilihBerkas,
 }: DocumentUploaderProps) {
   const [state, formAction, pending] = useActionState(
     uploadDocumentAction,
@@ -53,7 +58,7 @@ export function DocumentUploader({
   return (
     <form
       action={formAction}
-      className="rounded-lg border p-4"
+      onReset={() => onPilihBerkas(false)}
       aria-describedby={`aturan-${requirement.id}`}
     >
       <input type="hidden" name="submission_id" value={submissionId} />
@@ -63,29 +68,9 @@ export function DocumentUploader({
         value={requirement.id}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="font-medium text-sm">{requirement.name}</p>
-        {requirement.is_required ? (
-          <Badge
-            variant="outline"
-            className="border-amber-300 text-amber-700 dark:text-amber-400"
-          >
-            Wajib
-          </Badge>
-        ) : (
-          <Badge variant="secondary">Opsional</Badge>
-        )}
-      </div>
-
-      {requirement.description ? (
-        <p className="mt-1 text-muted-foreground text-xs">
-          {requirement.description}
-        </p>
-      ) : null}
-
       <p
         id={`aturan-${requirement.id}`}
-        className="mt-1 text-muted-foreground text-xs"
+        className="text-muted-foreground text-xs"
       >
         Tipe yang diizinkan: {tipeLabel} — maksimal{" "}
         {formatUkuranFile(requirement.max_file_size)}.
@@ -101,6 +86,9 @@ export function DocumentUploader({
           type="file"
           accept={accept}
           required
+          onChange={(event) =>
+            onPilihBerkas((event.target.files?.length ?? 0) > 0)
+          }
           className="max-w-md"
           aria-invalid={state.fieldErrors?.file ? true : undefined}
         />
@@ -113,7 +101,11 @@ export function DocumentUploader({
 
       <div className="mt-3 flex items-center gap-3">
         <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Mengunggah..." : "Unggah"}
+          {pending
+            ? "Mengunggah..."
+            : terpenuhi
+              ? "Tambah berkas"
+              : "Unggah berkas"}
         </Button>
         {state.ok && state.message ? (
           <p

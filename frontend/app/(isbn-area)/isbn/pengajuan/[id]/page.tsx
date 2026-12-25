@@ -14,9 +14,8 @@ import {
 } from "@/components/ui/card";
 import { DeleteSubmissionButton } from "@/components/submission/delete-submission-button";
 import { DocumentList } from "@/components/submission/document-list";
-import { DocumentUploader } from "@/components/submission/document-uploader";
+import { DocumentWizard } from "@/components/submission/document-wizard";
 import { HistoryTimeline } from "@/components/submission/history-timeline";
-import { StatusActions } from "@/components/submission/status-actions";
 import { apiFetch, ApiError } from "@/lib/api";
 import { requireApplicant } from "@/lib/auth";
 import { formatTanggal } from "@/lib/format";
@@ -147,7 +146,9 @@ export default async function DetailPengajuanPage({
               <Pencil />
               Ubah Data Buku
             </Button>
-            <DeleteSubmissionButton submissionId={submission.id} />
+            {submission.status === "draft" ? (
+              <DeleteSubmissionButton submissionId={submission.id} />
+            ) : null}
           </div>
         </div>
       ) : (
@@ -158,7 +159,14 @@ export default async function DetailPengajuanPage({
         </div>
       )}
 
-      {editable ? <StatusActions submissionId={submission.id} status={submission.status} /> : null}
+      {editable ? (
+        <DocumentWizard
+          submissionId={submission.id}
+          status={submission.status}
+          requirements={requirements}
+          documents={documents}
+        />
+      ) : null}
 
       <Card>
         <CardHeader>
@@ -215,35 +223,20 @@ export default async function DetailPengajuanPage({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Dokumen Persyaratan</CardTitle>
-          <CardDescription>
-            Berkas disimpan secara privat dan hanya dapat dilihat oleh Anda
-            serta verifikator.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {editable ? (
-            <div className="grid gap-3 lg:grid-cols-2">
-              {requirements.map((requirement) => (
-                <DocumentUploader
-                  key={requirement.id}
-                  submissionId={submission.id}
-                  requirement={requirement}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              Unggah dokumen hanya dapat dilakukan saat pengajuan berstatus
-              Draft atau Perlu Revisi.
-            </p>
-          )}
-
-          <DocumentList documents={documents} editable={editable} />
-        </CardContent>
-      </Card>
+      {editable ? null : (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Dokumen Persyaratan</CardTitle>
+            <CardDescription>
+              Berkas disimpan secara privat dan hanya dapat dilihat oleh Anda
+              serta verifikator.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DocumentList documents={documents} editable={false} />
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

@@ -200,16 +200,8 @@ class SubmissionController extends Controller
             );
         }
 
-        $missing = $this->documentService->missingRequiredRequirements($submission);
-
-        if ($missing->isNotEmpty()) {
-            $names = $missing->pluck('name');
-
-            return $this->failResponse(
-                'Dokumen wajib belum lengkap: '.$names->implode(', ').'.',
-                422,
-                ['documents' => $names->all()],
-            );
+        if ($response = $this->failIfDocumentsMissing($submission)) {
+            return $response;
         }
 
         if (! $this->statusService->transition($submission, $target, $request->user())) {
@@ -223,7 +215,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Ajukan ulang needs_revision → resubmitted.
+     * Ajukan ulang needs_revision → resubmitted; 422 bila dokumen wajib belum lengkap.
      */
     public function resubmit(Request $request, BookSubmission $submission): JsonResponse
     {
@@ -236,6 +228,10 @@ class SubmissionController extends Controller
                 'Pengajuan hanya dapat diajukan ulang dari status Perlu Revisi (status saat ini: '.$submission->status->label().').',
                 403,
             );
+        }
+
+        if ($response = $this->failIfDocumentsMissing($submission)) {
+            return $response;
         }
 
         if (! $this->statusService->transition($submission, $target, $request->user())) {
@@ -259,6 +255,26 @@ class SubmissionController extends Controller
             SubmissionStatusHistoryResource::collection(
                 $submission->statusHistories()->with('actor')->get(),
             ),
+        );
+    }
+
+    /**
+     * Respons 422 bila dokumen wajib belum lengkap; null bila sudah lengkap.
+     */
+    private function failIfDocumentsMissing(BookSubmission $submission): ?JsonResponse
+    {
+        $missing = $this->documentService->missingRequiredRequirements($submission);
+
+        if ($missing->isEmpty()) {
+            return null;
+        }
+
+        $names = $missing->pluck('name');
+
+        return $this->failResponse(
+            'Dokumen wajib belum lengkap: '.$names->implode(', ').'.',
+            422,
+            ['documents' => $names->all()],
         );
     }
 }

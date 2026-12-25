@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DocumentReviewStatus;
 use App\Enums\SubmissionStatus;
 use App\Models\BookSubmission;
 use App\Notifications\SubmissionStatusChanged;
@@ -369,6 +370,47 @@ class SubmissionManagementTest extends TestCase
             ->assertJsonPath('meta.message', 'Pengajuan berhasil diajukan ulang.');
 
         $this->assertSame(1, $admin->notifications()->count());
+    }
+
+    public function test_resubmit_requires_all_required_documents(): void
+    {
+        $user = $this->actingAsApplicant();
+        $admin = $this->admin();
+        $submission = $this->submissionFor($user, SubmissionStatus::NeedsRevision);
+        $requirement = $this->pdfRequirement();
+
+        $this->postJson('/api/v1/submissions/'.$submission->id.'/resubmit')
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Dokumen wajib belum lengkap: '.$requirement->name.'.')
+            ->assertJsonPath('errors.documents', [$requirement->name]);
+
+        $this->assertSame(SubmissionStatus::NeedsRevision, $submission->fresh()->status);
+        $this->assertSame(0, $admin->notifications()->count());
+
+        $this->documentFor($submission, $requirement);
+
+        $this->postJson('/api/v1/submissions/'.$submission->id.'/resubmit')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'resubmitted');
+    }
+
+    public function test_resubmit_requires_replacement_for_rejected_required_document(): void
+    {
+        $user = $this->actingAsApplicant();
+        $submission = $this->submissionFor($user, SubmissionStatus::NeedsRevision);
+        $requirement = $this->pdfRequirement();
+        $rejected = $this->documentFor($submission, $requirement);
+        $rejected->update(['review_status' => DocumentReviewStatus::Rejected]);
+
+        $this->postJson('/api/v1/submissions/'.$submission->id.'/resubmit')
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.documents', [$requirement->name]);
+
+        $this->documentFor($submission, $requirement);
+
+        $this->postJson('/api/v1/submissions/'.$submission->id.'/resubmit')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'resubmitted');
     }
 
     public function test_resubmit_is_rejected_from_draft(): void
