@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { StepNav } from "@/components/step-nav";
 import { DocumentList } from "@/components/submission/document-list";
 import { DocumentUploader } from "@/components/submission/document-uploader";
 import { StatusActions } from "@/components/submission/status-actions";
@@ -21,7 +22,6 @@ import type {
   SubmissionDocument,
   SubmissionStatus,
 } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 interface DocumentWizardProps {
   submissionId: number;
@@ -94,37 +94,20 @@ export function DocumentWizard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <ol className="flex flex-wrap gap-2" aria-label="Langkah dokumen">
-          {[...requirements, null].map((item, index) => {
-            const aktif = index === langkah;
-            const selesai = item !== null && terpenuhi(item);
-            const nama = item?.name ?? "Periksa & ajukan";
-
-            return (
-              <li key={item?.id ?? "periksa"}>
-                <button
-                  type="button"
-                  onClick={() => pindah(index)}
-                  disabled={aktif || index > batas}
-                  aria-current={aktif ? "step" : undefined}
-                  aria-label={`Langkah ${index + 1}: ${nama}${selesai ? " (sudah terisi)" : ""}`}
-                  title={nama}
-                  className={cn(
-                    "flex size-9 items-center justify-center rounded-full border text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    aktif
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : selesai
-                        ? "border-primary text-primary hover:bg-accent"
-                        : "border-border text-muted-foreground enabled:hover:bg-muted",
-                    index > batas && "opacity-50",
-                  )}
-                >
-                  {selesai && !aktif ? <Check className="size-4" /> : index + 1}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <StepNav
+          label="Langkah dokumen"
+          langkah={[
+            ...requirements.map((item) => ({
+              id: item.id,
+              nama: item.name,
+              selesai: terpenuhi(item),
+            })),
+            { id: "periksa", nama: "Periksa & ajukan", selesai: false },
+          ]}
+          aktif={langkah}
+          batas={batas}
+          onPindah={pindah}
+        />
 
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">

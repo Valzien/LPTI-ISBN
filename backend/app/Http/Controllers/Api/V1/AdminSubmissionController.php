@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\DocumentReviewStatus;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
@@ -11,6 +12,7 @@ use App\Http\Requests\Admin\RequestRevisionRequest;
 use App\Http\Resources\BookSubmissionResource;
 use App\Models\BookSubmission;
 use App\Services\AuditLogger;
+use App\Services\SubmissionDocumentService;
 use App\Services\SubmissionStatusService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,6 +30,7 @@ class AdminSubmissionController extends Controller
 
     public function __construct(
         private readonly SubmissionStatusService $statusService,
+        private readonly SubmissionDocumentService $documentService,
     ) {}
 
     /**
@@ -137,6 +140,10 @@ class AdminSubmissionController extends Controller
             );
         }
 
+        if ($failure = $this->failIfDocumentsUnreviewed($submission)) {
+            return $failure;
+        }
+
         if (! $this->statusService->transition($submission, $target, $request->user(), $request->validated('note'))) {
             return $this->failResponse('Transisi status tidak diizinkan.', 403);
         }
@@ -162,6 +169,20 @@ class AdminSubmissionController extends Controller
             );
         }
 
+        if ($failure = $this->failIfDocumentsUnreviewed($submission)) {
+            return $failure;
+        }
+
+        $missing = $this->documentService->missingRequiredRequirements($submission);
+
+        if ($missing->isNotEmpty()) {
+            return $this->failResponse(
+                'Belum bisa disetujui. Dokumen wajib belum ada atau ditolak: '.$missing->pluck('name')->implode(', ').'.',
+                422,
+                ['documents' => $missing->pluck('name')->all()],
+            );
+        }
+
         if (! $this->statusService->transition($submission, $target, $request->user())) {
             return $this->failResponse('Transisi status tidak diizinkan.', 403);
         }
@@ -184,6 +205,10 @@ class AdminSubmissionController extends Controller
                 'Penolakan hanya dapat dilakukan dari status Dalam Verifikasi (status saat ini: '.$submission->status->label().').',
                 403,
             );
+        }
+
+        if ($failure = $this->failIfDocumentsUnreviewed($submission)) {
+            return $failure;
         }
 
         if (! $this->statusService->transition($submission, $target, $request->user(), $request->validated('reason'))) {
@@ -231,6 +256,28 @@ class AdminSubmissionController extends Controller
         return $this->successResponse(
             new BookSubmissionResource($submission),
             'Nomor ISBN berhasil dicatat.',
+        );
+    }
+
+    /**
+     * Keputusan (revisi/setujui/tolak) hanya boleh diambil setelah semua
+     * dokumen diperiksa, supaya tidak ada yang terlewat.
+     */
+    private function failIfDocumentsUnreviewed(BookSubmission $submission): ?JsonResponse
+    {
+        $unreviewed = $submission->documents()
+            ->where('review_status', DocumentReviewStatus::Pending->value)
+            ->orderBy('id')
+            ->pluck('original_filename');
+
+        if ($unreviewed->isEmpty()) {
+            return null;
+        }
+
+        return $this->failResponse(
+            'Masih ada dokumen yang belum diperiksa: '.$unreviewed->implode(', ').'.',
+            422,
+            ['documents' => $unreviewed->all()],
         );
     }
 }

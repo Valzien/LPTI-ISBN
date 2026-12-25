@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\DocumentReviewStatus;
 use App\Enums\SubmissionStatus;
 use App\Models\AuditLog;
 use App\Models\BookSubmission;
@@ -199,6 +200,49 @@ class StatusTransitionTest extends TestCase
             'Nomor ISBN dicatat setelah sah ditetapkan',
             $notification->data['message'],
         );
+    }
+
+    public function test_decisions_are_blocked_until_every_document_is_reviewed(): void
+    {
+        $this->actingAsAdmin();
+        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::UnderReview);
+        $document = $this->documentFor($submission, $this->pdfRequirement());
+        $url = '/api/v1/admin/submissions/'.$submission->id;
+
+        foreach ([
+            ['approve', []],
+            ['request-revision', ['note' => 'Perbaiki dokumen ini.']],
+            ['reject', ['reason' => 'Tidak memenuhi kriteria.']],
+        ] as [$action, $body]) {
+            $this->postJson($url.'/'.$action, $body)
+                ->assertUnprocessable()
+                ->assertJsonPath('errors.documents', [$document->original_filename]);
+        }
+
+        $this->assertSame(SubmissionStatus::UnderReview, $submission->fresh()->status);
+
+        $this->patchJson('/api/v1/admin/documents/'.$document->id.'/review', ['review_status' => 'approved'])
+            ->assertOk();
+
+        $this->postJson($url.'/approve')->assertOk();
+    }
+
+    public function test_approve_is_blocked_while_required_document_is_rejected(): void
+    {
+        $this->actingAsAdmin();
+        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::UnderReview);
+        $requirement = $this->pdfRequirement();
+        $this->documentFor($submission, $requirement)
+            ->update(['review_status' => DocumentReviewStatus::Rejected]);
+        $url = '/api/v1/admin/submissions/'.$submission->id;
+
+        $this->postJson($url.'/approve')
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.documents', [$requirement->name]);
+
+        $this->postJson($url.'/request-revision', ['note' => 'Unggah ulang dokumen ini.'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'needs_revision');
     }
 
     public function test_reject_requires_reason(): void
