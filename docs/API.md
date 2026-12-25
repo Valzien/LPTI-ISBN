@@ -99,7 +99,7 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 | `PUT /submissions/{id}` | **Update penuh (full replacement)** — seluruh field wajib dikirim seperti `POST` (422 bila ada field wajib hilang); hanya saat `draft`/`needs_revision` (409 bila terkunci) |
 | `DELETE /submissions/{id}` | Hapus — hanya `draft` (hard delete + file); respons `204` |
 | `POST /submissions/{id}/submit` | `draft` → `submitted`; 422 bila dokumen wajib belum lengkap (`errors.documents` = daftar nama dokumen) |
-| `POST /submissions/{id}/resubmit` | `needs_revision` → `resubmitted`; 422 bila dokumen wajib belum lengkap |
+| `POST /submissions/{id}/resubmit` | `needs_revision` → `resubmitted`; 422 bila dokumen wajib belum lengkap. Dokumen berstatus `rejected` tidak dihitung, jadi harus diganti dulu (berlaku juga untuk `submit`) |
 | `GET /submissions/{id}/history` | Riwayat status (timeline) milik sendiri |
 | `POST /submissions/{id}/documents` | Unggah multipart: `file`, `document_requirement_id` — hanya `draft`/`needs_revision` |
 | `DELETE /submissions/{id}/documents/{documentId}` | Hapus dokumen milik pengajuan — hanya `draft`/`needs_revision`; respons `204` |

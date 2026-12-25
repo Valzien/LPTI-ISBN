@@ -9,13 +9,6 @@ import {
 } from "@/lib/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import type { SubmissionStatus } from "@/lib/types";
 
 const initialState: SubmissionFormState = { ok: false, message: "" };
@@ -57,25 +50,24 @@ export function StatusActions({ submissionId, status }: StatusActionsProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{meta.judul}</CardTitle>
-        <CardDescription>{meta.deskripsi}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {state.message ? (
-          <Alert variant="destructive" className="mb-4">
-            <AlertDescription>{state.message}</AlertDescription>
-          </Alert>
-        ) : null}
+    <div className="space-y-4 border-t border-border pt-4">
+      <div className="space-y-1">
+        <p className="text-sm font-medium">{meta.judul}</p>
+        <p className="text-sm text-muted-foreground">{meta.deskripsi}</p>
+      </div>
 
-        <form action={formAction}>
-          <input type="hidden" name="id" value={submissionId} />
-          <Button type="submit" disabled={pending}>
-            {pending ? "Mengirim..." : meta.tombol}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+      {state.message ? (
+        <Alert variant="destructive">
+          <AlertDescription>{state.message}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      <form action={formAction}>
+        <input type="hidden" name="id" value={submissionId} />
+        <Button type="submit" disabled={pending}>
+          {pending ? "Mengirim..." : meta.tombol}
+        </Button>
+      </form>
+    </div>
   );
 }

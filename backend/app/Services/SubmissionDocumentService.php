@@ -25,13 +25,15 @@ class SubmissionDocumentService
     private const DISK = 'local';
 
     /**
-     * Persyaratan aktif berstatus WAJIB yang belum diunggah pada pengajuan ini.
+     * Persyaratan aktif berstatus WAJIB yang belum terpenuhi pada pengajuan ini.
+     * Dokumen yang ditolak verifikator tidak dihitung: harus ada penggantinya.
      *
      * @return Collection<int, DocumentRequirement>
      */
     public function missingRequiredRequirements(BookSubmission $submission): Collection
     {
-        $uploadedIds = $submission->documents()
+        $fulfilledIds = $submission->documents()
+            ->where('review_status', '!=', DocumentReviewStatus::Rejected->value)
             ->pluck('document_requirement_id')
             ->filter()
             ->values();
@@ -39,7 +41,7 @@ class SubmissionDocumentService
         return DocumentRequirement::query()
             ->where('is_active', true)
             ->where('is_required', true)
-            ->whereNotIn('id', $uploadedIds->all())
+            ->whereNotIn('id', $fulfilledIds->all())
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
