@@ -469,18 +469,19 @@ export async function updateSubmissionAction(
 
 /** Server Action: hapus pengajuan draft (DELETE → redirect ke daftar). */
 export async function deleteSubmissionAction(
+  _prevState: SubmissionFormState | null,
   formData: FormData,
-): Promise<void> {
+): Promise<SubmissionFormState> {
   const id = formData.get("id")?.toString() ?? "";
 
   if (!/^\d+$/.test(id)) {
-    return;
+    return { ok: false, message: "ID pengajuan tidak valid." };
   }
 
   try {
     await apiFetch(`/api/v1/submissions/${id}`, { method: "DELETE" });
-  } catch {
-    // Hanya draft yang boleh dihapus; biarkan pesan muncul di halaman berikutnya.
+  } catch (error) {
+    return await stateDariError(error, "Gagal menghapus pengajuan.");
   }
 
   redirect("/isbn/pengajuan?deleted=1");

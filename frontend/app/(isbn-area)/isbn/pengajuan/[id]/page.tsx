@@ -146,7 +146,9 @@ export default async function DetailPengajuanPage({
               <Pencil />
               Ubah Data Buku
             </Button>
-            <DeleteSubmissionButton submissionId={submission.id} />
+            {submission.status === "draft" ? (
+              <DeleteSubmissionButton submissionId={submission.id} />
+            ) : null}
           </div>
         </div>
       ) : (
