@@ -25,6 +25,8 @@ class UserResource extends JsonResource
             'applicant_type_label' => $this->applicant_type?->label(),
             'publisher_name' => $this->publisher_name,
             'address' => $this->address,
+            'needs_privacy_consent' => $this->needsPrivacyConsent(),
+            'privacy_accepted_at' => $this->privacy_accepted_at?->toIso8601String(),
             'submissions_count' => $this->when(
                 array_key_exists('submissions_count', $this->resource->getAttributes()),
                 fn () => (int) $this->resource->submissions_count,

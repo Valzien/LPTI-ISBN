@@ -36,6 +36,8 @@ class UserFactory extends Factory
             'applicant_type' => ApplicantType::Author->value,
             'publisher_name' => null,
             'address' => fake()->address(),
+            'privacy_accepted_at' => now(),
+            'privacy_version' => config('privacy.version'),
             'remember_token' => Str::random(10),
         ];
     }

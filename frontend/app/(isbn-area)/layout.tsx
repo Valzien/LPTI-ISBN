@@ -1,3 +1,4 @@
+import { PrivacyConsent } from "@/components/auth/privacy-consent";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { requireApplicant } from "@/lib/auth";
 
@@ -14,7 +15,7 @@ export default async function IsbnAreaLayout({
 
   return (
     <DashboardShell variant="pemohon" user={user}>
-      {children}
+      {user.needs_privacy_consent ? <PrivacyConsent /> : children}
     </DashboardShell>
   );
 }

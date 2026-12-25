@@ -585,6 +585,8 @@ npm run dev                            # http://localhost:3000
 Akun demo admin: `admin.utama@example.com` / `password` (dari `UserSeeder`).
 
 ### Belum termasuk v1
+- Persetujuan kebijakan privasi di form daftar `frontend-toko`: `POST /register`
+  kini mewajibkan `accept_privacy`, jadi tambahkan sebelum toko dirilis.
 - Payment gateway otomatis (driver `manual`; kolom `provider` disiapkan).
 - UI multi-penjual (skema `sellers` + `seller_id` sudah siap).
 - Object storage cover untuk produksi (lokal memakai disk `public`).

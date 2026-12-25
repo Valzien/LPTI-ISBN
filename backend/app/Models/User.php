@@ -33,6 +33,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'privacy_accepted_at' => 'datetime',
             'role' => UserRole::class,
             'applicant_type' => ApplicantType::class,
         ];
@@ -67,6 +68,20 @@ class User extends Authenticatable
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class, 'actor_user_id');
+    }
+
+    /** Hanya pemohon yang dimintai persetujuan; versi baru meminta ulang. */
+    public function needsPrivacyConsent(): bool
+    {
+        return $this->role === UserRole::Applicant
+            && $this->privacy_version !== config('privacy.version');
+    }
+
+    /** Belum menyimpan; panggil save() setelahnya. */
+    public function acceptPrivacy(): void
+    {
+        $this->privacy_accepted_at = now();
+        $this->privacy_version = config('privacy.version');
     }
 
     public function isAdmin(): bool

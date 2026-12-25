@@ -135,6 +135,7 @@ class AdminAuditLogTest extends TestCase
             'password' => 'kata-sandi-tersembunyi',
             'password_confirmation' => 'kata-sandi-tersembunyi',
             'applicant_type' => 'author',
+            'accept_privacy' => true,
         ])->assertCreated();
 
         Sanctum::actingAs($admin);

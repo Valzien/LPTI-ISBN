@@ -33,6 +33,7 @@ class RegisterRequest extends FormRequest
             'applicant_type' => ['required', new Enum(ApplicantType::class)],
             'publisher_name' => ['nullable', 'string', 'max:255', 'required_if:applicant_type,publisher_rep'],
             'address' => ['nullable', 'string', 'max:1000'],
+            'accept_privacy' => ['accepted'],
         ];
     }
 
@@ -55,6 +56,7 @@ class RegisterRequest extends FormRequest
             'publisher_name.required_if' => 'Nama penerbit wajib diisi untuk perwakilan penerbit.',
             'phone.max' => 'Nomor telepon maksimal 30 karakter.',
             'address.max' => 'Alamat maksimal 1000 karakter.',
+            'accept_privacy.accepted' => 'Kamu perlu menyetujui kebijakan privasi untuk mendaftar.',
         ];
     }
 }

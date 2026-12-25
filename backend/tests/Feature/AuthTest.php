@@ -22,6 +22,7 @@ class AuthTest extends TestCase
         'password' => 'rahasia123',
         'password_confirmation' => 'rahasia123',
         'applicant_type' => 'author',
+        'accept_privacy' => true,
     ];
 
     public function test_register_creates_applicant_and_returns_working_token(): void
@@ -191,6 +192,7 @@ class AuthTest extends TestCase
             'name' => 'Nama Baru',
             'phone' => '0811111111',
             'applicant_type' => 'author',
+            'accept_privacy' => true,
             'address' => 'Jalan Baru No. 1',
         ])
             ->assertOk()
@@ -216,6 +218,7 @@ class AuthTest extends TestCase
         $this->putJson('/api/v1/me', [
             'name' => 'Nama Baru',
             'applicant_type' => 'author',
+            'accept_privacy' => true,
             'email' => 'baru@example.com',
             'role' => 'super_admin',
             'password' => 'password-baru-123',
