@@ -52,7 +52,7 @@ export function DocumentList({ documents, editable }: DocumentListProps) {
             ) : null}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge
               variant="outline"
               className={WARNA_REVIEW[doc.review_status]}
