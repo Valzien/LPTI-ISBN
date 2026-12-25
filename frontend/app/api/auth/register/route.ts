@@ -12,6 +12,7 @@ interface RegisterPayload {
   applicant_type: "author" | "publisher_rep";
   publisher_name?: string | null;
   address?: string | null;
+  accept_privacy: boolean;
 }
 
 interface RegisterResponse {

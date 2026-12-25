@@ -29,6 +29,8 @@ erDiagram
         string publisher_name "nullable"
         text address "nullable"
         timestamp email_verified_at "nullable"
+        timestamp privacy_accepted_at "nullable"
+        string privacy_version "nullable"
         timestamps
     }
 

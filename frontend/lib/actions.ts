@@ -192,6 +192,7 @@ interface RegisterPayload {
   applicant_type: "author" | "publisher_rep";
   publisher_name: string;
   address: string;
+  accept_privacy: boolean;
 }
 
 /** Server Action: registrasi pemohon, simpan sesi, lalu ke dashboard. */
@@ -212,7 +213,18 @@ export async function registerAction(
         : "author",
     publisher_name: formData.get("publisher_name")?.toString().trim() ?? "",
     address: formData.get("address")?.toString().trim() ?? "",
+    accept_privacy: formData.get("accept_privacy") === "1",
   };
+
+  if (!payload.accept_privacy) {
+    const pesan = "Kamu perlu menyetujui kebijakan privasi untuk mendaftar.";
+
+    return {
+      ...EMPTY_STATE,
+      message: pesan,
+      fieldErrors: { accept_privacy: [pesan] },
+    };
+  }
 
   if (!payload.name || !payload.email || !payload.password) {
     return {
@@ -268,6 +280,32 @@ export async function registerAction(
   }
 
   return EMPTY_STATE;
+}
+
+/** Server Action: setujui kebijakan privasi (akun lama / versi baru). */
+export async function acceptPrivacyAction(
+  _prevState: AuthFormState | null,
+  formData: FormData,
+): Promise<AuthFormState> {
+  await requireAuth();
+
+  try {
+    await apiFetch("/api/v1/me/privacy", {
+      method: "POST",
+      body: { accept_privacy: formData.get("accept_privacy") === "1" },
+    });
+  } catch (error) {
+    const err = error as { message?: string; errors?: Record<string, string[]> };
+
+    return {
+      ...EMPTY_STATE,
+      message: err.errors ? "" : err.message || "Terjadi kesalahan. Coba lagi, ya.",
+      fieldErrors: err.errors,
+    };
+  }
+
+  revalidatePath("/isbn", "layout");
+  return { ok: true, message: "" };
 }
 
 interface UpdateProfilePayload {

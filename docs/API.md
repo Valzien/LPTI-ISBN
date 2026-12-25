@@ -81,7 +81,8 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 ### 3.1 Autentikasi — publik/terautentikasi
 | Method & Path | Akses | Keterangan |
 |---|---|---|
-| `POST /register` | publik | Registrasi pemohon. Body: `name, email, password, password_confirmation, phone?, applicant_type, publisher_name?, address?` |
+| `POST /register` | publik | Registrasi pemohon. Body: `name, email, password, password_confirmation, phone?, applicant_type, publisher_name?, address?, accept_privacy` (wajib `true`) |
+| `POST /me/privacy` | login | Setujui kebijakan privasi versi terbaru. Body: `accept_privacy: true`. Diperlukan bila `needs_privacy_consent` pada data user bernilai `true` |
 | `POST /login` | publik | Body: `email, password`. Rate limited. Return `data.token` (Sanctum) + `data.user` |
 | `POST /logout` | auth | Cabut token aktif |
 | `GET /me` | auth | Profil user aktif |

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 
+import { PrivacyCheckbox } from "@/components/auth/privacy-checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { APPLICANT_TYPES } from "@/lib/constants";
 import { registerAction, type AuthFormState } from "@/lib/actions";
 
 const initialState: AuthFormState = { ok: false, message: "" };
@@ -44,7 +46,15 @@ export function RegisterForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={formAction} className="space-y-4">
+        {/* Bukan `action`: React akan mengosongkan isian saat ada error. */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            startTransition(() => formAction(data));
+          }}
+          className="space-y-4"
+        >
           {!state.ok && state.message ? (
             <Alert variant="destructive">
               <AlertDescription>{state.message}</AlertDescription>
@@ -121,6 +131,7 @@ export function RegisterForm() {
           <div className="space-y-2">
             <Label htmlFor="applicant_type">Jenis Pemohon</Label>
             <Select
+              items={APPLICANT_TYPES}
               name="applicant_type"
               value={applicantType}
               onValueChange={(v) =>
@@ -189,6 +200,8 @@ export function RegisterForm() {
               </p>
             ))}
           </div>
+
+          <PrivacyCheckbox errors={state.fieldErrors?.accept_privacy} />
 
           <div className="flex flex-col gap-2 pt-2">
             <Button type="submit" className="w-full" disabled={pending}>

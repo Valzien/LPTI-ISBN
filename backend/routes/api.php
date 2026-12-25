@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DocumentRequirementController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
+use App\Http\Controllers\Api\V1\PrivacyConsentController;
 use App\Http\Controllers\Api\V1\StoreCartController;
 use App\Http\Controllers\Api\V1\StoreCategoryController;
 use App\Http\Controllers\Api\V1\StoreCheckoutController;
@@ -74,6 +75,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::put('me', [AuthController::class, 'update']);
+        Route::post('me/privacy', [PrivacyConsentController::class, 'store']);
         Route::post('logout', [AuthController::class, 'logout']);
 
         // Riwayat pesanan toko milik akun yang login.

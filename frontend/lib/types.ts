@@ -51,6 +51,8 @@ export interface User {
   address: string | null;
   created_at: string;
   updated_at: string;
+  /** Pemohon yang belum menyetujui kebijakan privasi versi terbaru. */
+  needs_privacy_consent?: boolean;
   /** Jumlah pengajuan — hanya diisi pada endpoint daftar/detail admin. */
   submissions_count?: number;
 }

@@ -465,6 +465,7 @@ neon deploy           # terapkan policy + refresh .env.local
 2. **Settings → General → Root Directory**: isi `frontend` (wajib — repo
    bersifat monorepo).
 3. **Settings → Environment Variables**: `API_URL=https://<nama-service>.onrender.com`
+   dan `PRIVACY_CONTACT_EMAIL` (kontak di halaman `/privasi`)
    (tanpa prefix `NEXT_PUBLIC_` — hanya dibaca server/BFF).
 4. Deploy. `next build` terdeteksi otomatis; hasil build 27 rute.
 5. Karena pola BFF (`docs/OTENTIKASI.md`), browser hanya bicara dengan origin

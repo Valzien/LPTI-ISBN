@@ -33,9 +33,10 @@ class AuthController extends Controller
             'address',
         ]));
         $user->role = UserRole::Applicant;
+        $user->acceptPrivacy();
         $user->save();
 
-        AuditLogger::log($user, 'user.registered', $user);
+        AuditLogger::log($user, 'user.registered', $user, ['privacy_version' => $user->privacy_version]);
 
         return $this->createdResponse([
             'token' => $user->createToken('api')->plainTextToken,

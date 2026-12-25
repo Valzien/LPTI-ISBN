@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { APPLICANT_TYPES } from "@/lib/constants";
 import type { User } from "@/lib/types";
 
 const initialState: AuthFormState = { ok: false, message: "" };
@@ -105,6 +106,7 @@ export function ProfileForm({
               <div className="space-y-2">
                 <Label htmlFor="applicant_type">Jenis Pemohon</Label>
                 <Select
+                  items={APPLICANT_TYPES}
                   name="applicant_type"
                   value={applicantType}
                   onValueChange={(v) =>

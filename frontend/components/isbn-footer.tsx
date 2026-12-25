@@ -101,8 +101,14 @@ export async function IsbnFooter() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
-            © 2026 LPTI-ISBN. Data pemohon dan dokumen hanya diakses admin.
+            © 2026 LPTI-ISBN.
           </p>
+          <Link
+            href="/privasi"
+            className="inline-flex min-h-9 items-center text-xs text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+          >
+            Kebijakan privasi
+          </Link>
         </div>
       </div>
     </footer>

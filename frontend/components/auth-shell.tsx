@@ -43,6 +43,12 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
           <p>
             Akun dipakai untuk pengajuan ISBN dan pemantauan statusnya.
           </p>
+          <Link
+            href="/privasi"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            Kebijakan privasi
+          </Link>
         </div>
       </footer>
     </div>
