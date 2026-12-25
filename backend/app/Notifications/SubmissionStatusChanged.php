@@ -4,18 +4,29 @@ namespace App\Notifications;
 
 use App\Enums\SubmissionStatus;
 use App\Models\BookSubmission;
+use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Notifikasi dalam aplikasi (kanal database) untuk setiap perubahan status
- * pengajuan (master prompt §5.8).
+ * Notifikasi perubahan status pengajuan (master prompt §5.8).
  *
- * Email bersifat opsional dan tidak diaktifkan secara default: fitur inti
- * tetap berjalan melalui notifikasi dasbor — pengguna melihat jumlah belum
- * dibaca dan halaman notifikasi.
+ * Kanal database langsung tersimpan; email lewat antrean, sehingga gangguan
+ * layanan email tidak pernah menggagalkan perubahan status.
  */
-class SubmissionStatusChanged extends Notification
+class SubmissionStatusChanged extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    public int $tries = 3;
+
+    /** @var array<int, int> */
+    public array $backoff = [60, 300];
+
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(
         public readonly BookSubmission $submission,
         public readonly SubmissionStatus $newStatus,
@@ -23,13 +34,44 @@ class SubmissionStatusChanged extends Notification
     ) {}
 
     /**
-     * Kanal pengiriman: hanya database (dalam aplikasi).
-     *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        $dikirimEmail = config('mail.active') && ! in_array(
+            $this->newStatus,
+            [SubmissionStatus::Draft, SubmissionStatus::UnderReview],
+            true,
+        );
+
+        return $dikirimEmail ? ['database', 'mail'] : ['database'];
+    }
+
+    /**
+     * Notifikasi dasbor tidak menunggu antrean.
+     *
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return ['database' => 'sync'];
+    }
+
+    public function toMail(User $notifiable): MailMessage
+    {
+        [$title, $message] = $this->tulisPesan();
+        $path = $notifiable->hasAdminPrivileges() ? '/admin/pengajuan/' : '/isbn/pengajuan/';
+
+        return (new MailMessage)
+            ->subject($title.' ('.$this->submission->submission_number.')')
+            ->view(['emails.pesan', 'emails.pesan-teks'], [
+                'nama' => $notifiable->name,
+                'judul' => $title,
+                'isi' => $message,
+                'tombol' => 'Lihat pengajuan',
+                'url' => config('app.frontend_url').$path.$this->submission->id,
+                'catatan' => 'Email ini dikirim otomatis karena status pengajuan berubah.',
+            ]);
     }
 
     /**

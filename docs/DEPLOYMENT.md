@@ -197,7 +197,7 @@ Nilai wajib diubah dari default pengembangan:
 | `DB_*` | kredensial MySQL produksi | Jangan pakai `root` tanpa password |
 | `SESSION_SECURE_COOKIE` | `true` (via HTTPS) | Cookie hanya lewat HTTPS |
 | `SANCTUM_STATEFUL_DOMAINS` | domain frontend, mis. `lpti-isbn.example.id` | Hanya bila memakai mode SPA stateful |
-| `MAIL_MAILER` | `log` (default) atau SMTP bila diaktifkan | Email sengaja tidak diaktifkan pada versi ini |
+| `MAIL_MAILER` | `brevo` + `BREVO_API_KEY`, atau `log` (default, email nonaktif di produksi) | Lewat API HTTPS karena Render gratis memblokir port SMTP. Log boot menampilkan hasil `mail:check` |
 | `QUEUE_CONNECTION` | `database` | Konsisten dengan worker |
 | `STORE_PAYMENT_DRIVER` | `manual` | Transfer manual + verifikasi admin (gateway menyusul) |
 | `STORE_BANK_NAME` | nama bank tujuan | Ditampilkan di halaman pesanan |
@@ -405,7 +405,11 @@ neon deploy           # terapkan policy + refresh .env.local
    | `AWS_DEFAULT_REGION` / `AWS_BUCKET` | region dan nama bucket |
    | `AWS_ENDPOINT` | mis. `https://s3.<region>.backblazeb2.com` |
    | `AWS_USE_PATH_STYLE_ENDPOINT` | `true` |
-   | `MAIL_MAILER` | `log` |
+   | `FRONTEND_URL` | alamat web ISBN, mis. `https://lpti-isbn.vercel.app` (link di email) |
+   | `MAIL_MAILER` | `brevo`; `log` berarti email nonaktif di produksi |
+   | `BREVO_API_KEY` | API key Brevo (bukan SMTP key) |
+   | `MAIL_FROM_ADDRESS` | alamat pengirim yang sudah diverifikasi di Brevo |
+   | `MAIL_FROM_NAME` | mis. `LPTI ISBN` |
    | `DB_CONNECTION` | `pgsql` |
    | `DB_HOST` | host Neon (`ep-xxx.aws.neon.tech`) |
    | `DB_PORT` | `5432` |

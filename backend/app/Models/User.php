@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ApplicantType;
 use App\Enums\UserRole;
+use App\Notifications\ResetPasswordLink;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -35,6 +36,14 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'applicant_type' => ApplicantType::class,
         ];
+    }
+
+    /**
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordLink($token));
     }
 
     public function submissions(): HasMany

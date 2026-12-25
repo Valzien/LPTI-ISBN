@@ -7,7 +7,7 @@ export const metadata = { title: "Masuk" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirect?: string }>;
+  searchParams: Promise<{ redirect?: string; reset?: string }>;
 }) {
   const user = await getCurrentUser();
 
@@ -19,11 +19,11 @@ export default async function LoginPage({
     );
   }
 
-  const { redirect: redirectTarget } = await searchParams;
+  const { redirect: redirectTarget, reset } = await searchParams;
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col px-4 py-16 sm:py-24">
-      <LoginForm redirectTo={redirectTarget} />
+      <LoginForm redirectTo={redirectTarget} passwordBaru={reset === "1"} />
     </div>
   );
 }

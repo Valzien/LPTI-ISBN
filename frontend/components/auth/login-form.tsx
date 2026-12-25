@@ -18,7 +18,14 @@ import { loginAction, type AuthFormState } from "@/lib/actions";
 
 const initialState: AuthFormState = { ok: false, message: "" };
 
-export function LoginForm({ redirectTo }: { redirectTo?: string }) {
+export function LoginForm({
+  redirectTo,
+  passwordBaru = false,
+}: {
+  redirectTo?: string;
+  /** Baru saja mengatur ulang password. */
+  passwordBaru?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(
     loginAction,
     initialState,
@@ -36,6 +43,13 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         <form action={formAction} className="space-y-4">
           {redirectTo ? (
             <input type="hidden" name="redirect" value={redirectTo} />
+          ) : null}
+          {passwordBaru && !state.message ? (
+            <Alert role="status">
+              <AlertDescription>
+                Password berhasil diganti. Silakan masuk dengan password baru.
+              </AlertDescription>
+            </Alert>
           ) : null}
           {!state.ok && state.message ? (
             <Alert variant="destructive">
@@ -62,7 +76,15 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Link
+                href="/lupa-password"
+                className="rounded-sm text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Lupa password?
+              </Link>
+            </div>
             <Input
               id="password"
               name="password"
