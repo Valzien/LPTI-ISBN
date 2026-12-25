@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useActionState, useState, type ReactNode } from "react";
 
 import { Panel } from "@/components/admin/admin-ui";
+import { ConfirmForm } from "@/components/admin/confirm-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +55,18 @@ function InfoStatus({ judul, teks }: { judul: string; teks: string }) {
   );
 }
 
+/** Kutipan catatan admin di dialog konfirmasi. */
+function Kutipan({ teks }: { teks: string }) {
+  return (
+    <p className="max-h-40 overflow-y-auto rounded-md border border-border bg-muted px-3 py-2 break-words whitespace-pre-line text-foreground">
+      {teks}
+    </p>
+  );
+}
+
+/** Keputusan yang formulirnya sedang dibuka; null = masih memilih. */
+type Pilihan = "revisi" | "tolak" | "isbn" | null;
+
 interface VerificationPanelProps {
   submissionId: number;
   status: SubmissionStatus;
@@ -64,6 +78,9 @@ interface VerificationPanelProps {
 
 /**
  * Panel aksi verifikasi admin pada detail pengajuan (Tahap 6).
+ *
+ * Keputusan dipilih lewat tombol, lalu hanya formulir pilihan itu yang
+ * tampil. Semua keputusan dikonfirmasi dulu sebelum dikirim.
  *
  * Aksi ditampilkan sesuai status; seluruh transisi divalidasi ulang oleh
  * backend (peta transisi tunggal + role check). Hook dipanggil tanpa syarat
@@ -94,6 +111,19 @@ export function VerificationPanel({
   );
   const [stIsbn, actIsbn, pendIsbn] = useActionState(recordIsbnAction, kosong);
 
+  const [pilihan, setPilihan] = useState<Pilihan>(null);
+  // Disimpan di sini supaya tidak hilang saat admin kembali ke pilihan.
+  const [catatan, setCatatan] = useState(catatanAwal);
+  const [alasan, setAlasan] = useState("");
+  const [isbn, setIsbn] = useState("");
+
+  const tombolKembali = (
+    <Button type="button" variant="outline" onClick={() => setPilihan(null)}>
+      <ArrowLeft />
+      Ganti keputusan
+    </Button>
+  );
+
   if (status === "submitted" || status === "resubmitted") {
     return (
       <Panel
@@ -117,7 +147,21 @@ export function VerificationPanel({
       description="Kembalikan pengajuan ke pemohon. Catatan wajib diisi — inilah satu-satunya panduan pemohon memperbaiki pengajuan."
     >
       <PesanGagal state={stRevisi} />
-      <form action={actRevisi} className="space-y-3">
+      <ConfirmForm
+        action={actRevisi}
+        judul="Kirim permintaan revisi?"
+        keterangan={
+          <>
+            <p>
+              Pengajuan dikembalikan ke pemohon untuk diperbaiki, dengan catatan
+              ini:
+            </p>
+            <Kutipan teks={catatan} />
+          </>
+        }
+        tombolYakin="Ya, minta revisi"
+        className="space-y-3"
+      >
         <input type="hidden" name="id" value={submissionId} />
         <div className="space-y-1.5">
           <Label htmlFor="note">Catatan revisi</Label>
@@ -125,7 +169,12 @@ export function VerificationPanel({
             id="note"
             name="note"
             rows={3}
-            defaultValue={catatanAwal}
+            required
+            minLength={5}
+            maxLength={2000}
+            autoFocus
+            value={catatan}
+            onChange={(event) => setCatatan(event.target.value)}
             placeholder="Contoh: Sinopsis perlu dilengkapi dan halaman sampul wajib diganti."
             aria-invalid={pesanField(stRevisi, "note") ? true : undefined}
           />
@@ -135,10 +184,13 @@ export function VerificationPanel({
             </p>
           ) : null}
         </div>
-        <Button type="submit" variant="outline" disabled={pendRevisi}>
-          {pendRevisi ? "Mengirim..." : "Kirim permintaan revisi"}
-        </Button>
-      </form>
+        <div className="flex flex-wrap gap-2">
+          {tombolKembali}
+          <Button type="submit" disabled={pendRevisi}>
+            {pendRevisi ? "Mengirim..." : "Kirim permintaan revisi"}
+          </Button>
+        </div>
+      </ConfirmForm>
     </Panel>
   );
 
@@ -148,7 +200,22 @@ export function VerificationPanel({
       description="Menolak mengakhiri pengajuan. Alasan wajib diisi — tersimpan di histori status dan dilihat pemohon."
     >
       <PesanGagal state={stTolak} />
-      <form action={actTolak} className="space-y-3">
+      <ConfirmForm
+        action={actTolak}
+        judul="Tolak pengajuan ini?"
+        keterangan={
+          <>
+            <p>
+              Pengajuan berakhir dan tidak bisa dibuka lagi. Pemohon akan
+              melihat alasan ini:
+            </p>
+            <Kutipan teks={alasan} />
+          </>
+        }
+        tombolYakin="Ya, tolak"
+        bahaya
+        className="space-y-3"
+      >
         <input type="hidden" name="id" value={submissionId} />
         <div className="space-y-1.5">
           <Label htmlFor="reason">Alasan penolakan</Label>
@@ -156,6 +223,12 @@ export function VerificationPanel({
             id="reason"
             name="reason"
             rows={3}
+            required
+            minLength={5}
+            maxLength={2000}
+            autoFocus
+            value={alasan}
+            onChange={(event) => setAlasan(event.target.value)}
             placeholder="Contoh: Naskah tidak memenuhi kriteria keaslian yang dipersyaratkan."
             aria-invalid={pesanField(stTolak, "reason") ? true : undefined}
           />
@@ -165,50 +238,88 @@ export function VerificationPanel({
             </p>
           ) : null}
         </div>
-        <Button type="submit" variant="destructive" disabled={pendTolak}>
-          {pendTolak ? "Mengirim..." : "Tolak pengajuan"}
-        </Button>
-      </form>
+        <div className="flex flex-wrap gap-2">
+          {tombolKembali}
+          <Button type="submit" variant="destructive" disabled={pendTolak}>
+            {pendTolak ? "Mengirim..." : "Tolak pengajuan"}
+          </Button>
+        </div>
+      </ConfirmForm>
     </Panel>
   );
 
+  /** Tombol pilihan keputusan; tombol utamanya berbeda per status. */
+  const panelPilihan = (
+    utama: ReactNode,
+    keterangan: string,
+    tambahan: ReactNode = null,
+  ) => (
+    <Panel title="Pilih keputusan" description={keterangan}>
+      <div className="flex flex-wrap items-start gap-2">
+        {utama}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pendSetuju}
+          onClick={() => setPilihan("revisi")}
+        >
+          Minta revisi
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          disabled={pendSetuju}
+          onClick={() => setPilihan("tolak")}
+        >
+          Tolak
+        </Button>
+      </div>
+      {tambahan}
+    </Panel>
+  );
+
+  if (status === "under_review" || status === "submitted_to_perpusnas") {
+    if (pilihan === "revisi") {
+      return panelRevisi;
+    }
+
+    if (pilihan === "tolak") {
+      return panelTolak;
+    }
+  }
+
   if (status === "under_review") {
     return (
-      <div className="space-y-4">
-        {panelRevisi}
-
-        <Panel
-          title="Persetujuan"
-          description={
-            <>
-              Menyetujui berarti pengajuan diteruskan untuk diproses —{" "}
-              <strong className="font-semibold text-foreground">
-                ini bukan berarti nomor ISBN resmi sudah terbit
-              </strong>
-              . Nomor ISBN hanya dicatat setelah sah ditetapkan pihak
-              berwenang.
-            </>
-          }
-        >
-          <PesanGagal state={stSetuju} />
-          <form action={actSetuju}>
-            <input type="hidden" name="id" value={submissionId} />
-            {alasanBelumSetuju ? (
-              <p id="alasan-setuju" className="mb-3 text-sm text-muted-foreground">
-                {alasanBelumSetuju}
+      <div>
+        <PesanGagal state={stSetuju} />
+        {panelPilihan(
+          <ConfirmForm
+            action={actSetuju}
+            judul="Setujui pengajuan ini?"
+            keterangan={
+              <p>
+                Data dan dokumen dinyatakan sesuai, lalu pengajuan siap diajukan
+                ke Perpusnas. Ini belum berarti nomor ISBN sudah terbit.
               </p>
-            ) : null}
+            }
+            tombolYakin="Ya, setujui"
+          >
+            <input type="hidden" name="id" value={submissionId} />
             <Button
               type="submit"
               disabled={pendSetuju || alasanBelumSetuju !== null}
               aria-describedby={alasanBelumSetuju ? "alasan-setuju" : undefined}
             >
-              {pendSetuju ? "Mengirim..." : "Setujui untuk diproses"}
+              {pendSetuju ? "Mengirim..." : "Setujui"}
             </Button>
-          </form>
-        </Panel>
-
-        {panelTolak}
+          </ConfirmForm>,
+          "Minta revisi dan tolak akan meminta catatan untuk pemohon.",
+          alasanBelumSetuju ? (
+            <p id="alasan-setuju" className="mt-3 text-sm text-muted-foreground">
+              {alasanBelumSetuju}
+            </p>
+          ) : null,
+        )}
       </div>
     );
   }
@@ -220,7 +331,18 @@ export function VerificationPanel({
         description="Kirim dulu pengajuannya di portal ISBN Perpusnas, lalu catat tanggalnya di sini supaya pemohon tahu prosesnya sudah sampai mana."
       >
         <PesanGagal state={stPerpusnas} />
-        <form action={actPerpusnas} className="space-y-3">
+        <ConfirmForm
+          action={actPerpusnas}
+          judul="Catat sudah diajukan ke Perpusnas?"
+          keterangan={
+            <p>
+              Pastikan pengajuannya memang sudah dikirim di portal Perpusnas.
+              Pemohon akan diberi tahu.
+            </p>
+          }
+          tombolYakin="Ya, catat"
+          className="space-y-3"
+        >
           <input type="hidden" name="id" value={submissionId} />
           <div className="grid items-start gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -251,93 +373,119 @@ export function VerificationPanel({
           <Button type="submit" disabled={pendPerpusnas}>
             {pendPerpusnas ? "Menyimpan..." : "Catat sudah diajukan"}
           </Button>
-        </form>
+        </ConfirmForm>
       </Panel>
     );
   }
 
   if (status === "submitted_to_perpusnas") {
+    if (pilihan !== "isbn") {
+      return panelPilihan(
+        <Button type="button" onClick={() => setPilihan("isbn")}>
+          Catat nomor ISBN
+        </Button>,
+        "Catat nomornya bila sudah ditetapkan. Pilih revisi atau tolak bila Perpusnas mengembalikan atau menolak permohonan.",
+      );
+    }
+
     return (
-      <div className="space-y-4">
-        <Panel
-          title="Catat nomor ISBN"
-          description={
+      <Panel
+        title="Catat nomor ISBN"
+        description={
+          <>
+            Catat di sini{" "}
+            <strong className="font-semibold text-foreground">
+              hanya nomor ISBN yang sudah sah ditetapkan
+            </strong>{" "}
+            oleh pihak berwenang — sistem tidak pernah menghasilkan nomor ISBN.
+          </>
+        }
+      >
+        <PesanGagal state={stIsbn} />
+        <ConfirmForm
+          action={actIsbn}
+          judul="Catat nomor ISBN ini?"
+          keterangan={
             <>
-              Catat di sini{" "}
-              <strong className="font-semibold text-foreground">
-                hanya nomor ISBN yang sudah sah ditetapkan
-              </strong>{" "}
-              oleh pihak berwenang — sistem tidak pernah menghasilkan nomor ISBN.
+              <p>
+                Cocokkan lagi dengan surat penetapannya. Setelah dicatat, nomor
+                tidak bisa diubah dari halaman ini.
+              </p>
+              <Kutipan teks={isbn} />
             </>
           }
+          tombolYakin="Ya, catat ISBN"
+          className="space-y-3"
         >
-          <PesanGagal state={stIsbn} />
-          <form action={actIsbn} className="space-y-3">
-            <input type="hidden" name="id" value={submissionId} />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="isbn_number">Nomor ISBN</Label>
-                <Input
-                  id="isbn_number"
-                  name="isbn_number"
-                  placeholder="978-602-1234-56-7"
-                  className="font-mono"
-                  aria-invalid={
-                    pesanField(stIsbn, "isbn_number") ? true : undefined
-                  }
-                />
-                {pesanField(stIsbn, "isbn_number") ? (
-                  <p className="text-destructive text-xs">
-                    {pesanField(stIsbn, "isbn_number")}
-                  </p>
-                ) : null}
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="isbn_assigned_at">Tanggal penetapan</Label>
-                <Input
-                  id="isbn_assigned_at"
-                  name="isbn_assigned_at"
-                  type="date"
-                  aria-invalid={
-                    pesanField(stIsbn, "isbn_assigned_at") ? true : undefined
-                  }
-                />
-                {pesanField(stIsbn, "isbn_assigned_at") ? (
-                  <p className="text-destructive text-xs">
-                    {pesanField(stIsbn, "isbn_assigned_at")}
-                  </p>
-                ) : null}
-              </div>
-            </div>
+          <input type="hidden" name="id" value={submissionId} />
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="isbn_source_note">
-                Sumber / keterangan penerbitan
-              </Label>
-              <Textarea
-                id="isbn_source_note"
-                name="isbn_source_note"
-                rows={2}
-                placeholder="Contoh: Surat penetapan penerbit bernomor 001/2026."
+              <Label htmlFor="isbn_number">Nomor ISBN</Label>
+              <Input
+                id="isbn_number"
+                name="isbn_number"
+                required
+                autoFocus
+                value={isbn}
+                onChange={(event) => setIsbn(event.target.value)}
+                placeholder="978-602-1234-56-7"
+                className="font-mono"
                 aria-invalid={
-                  pesanField(stIsbn, "isbn_source_note") ? true : undefined
+                  pesanField(stIsbn, "isbn_number") ? true : undefined
                 }
               />
-              {pesanField(stIsbn, "isbn_source_note") ? (
+              {pesanField(stIsbn, "isbn_number") ? (
                 <p className="text-destructive text-xs">
-                  {pesanField(stIsbn, "isbn_source_note")}
+                  {pesanField(stIsbn, "isbn_number")}
                 </p>
               ) : null}
             </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="isbn_assigned_at">Tanggal penetapan</Label>
+              <Input
+                id="isbn_assigned_at"
+                name="isbn_assigned_at"
+                type="date"
+                required
+                aria-invalid={
+                  pesanField(stIsbn, "isbn_assigned_at") ? true : undefined
+                }
+              />
+              {pesanField(stIsbn, "isbn_assigned_at") ? (
+                <p className="text-destructive text-xs">
+                  {pesanField(stIsbn, "isbn_assigned_at")}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="isbn_source_note">
+              Sumber / keterangan penerbitan
+            </Label>
+            <Textarea
+              id="isbn_source_note"
+              name="isbn_source_note"
+              required
+              rows={2}
+              placeholder="Contoh: Surat penetapan penerbit bernomor 001/2026."
+              aria-invalid={
+                pesanField(stIsbn, "isbn_source_note") ? true : undefined
+              }
+            />
+            {pesanField(stIsbn, "isbn_source_note") ? (
+              <p className="text-destructive text-xs">
+                {pesanField(stIsbn, "isbn_source_note")}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {tombolKembali}
             <Button type="submit" disabled={pendIsbn}>
               {pendIsbn ? "Menyimpan..." : "Catat nomor ISBN"}
             </Button>
-          </form>
-        </Panel>
-
-        {panelRevisi}
-
-        {panelTolak}
-      </div>
+          </div>
+        </ConfirmForm>
+      </Panel>
     );
   }
 
