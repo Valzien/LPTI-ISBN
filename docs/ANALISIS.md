@@ -140,7 +140,10 @@ stateDiagram-v2
     under_review --> rejected: admin tolak (alasan wajib)
     needs_revision --> resubmitted: pemohon kirim ulang perbaikan
     resubmitted --> under_review: admin mulai verifikasi ulang
-    approved_for_processing --> isbn_assigned: admin catat ISBN yang sah ditetapkan
+    approved_for_processing --> submitted_to_perpusnas: admin catat pengajuan ke Perpusnas
+    submitted_to_perpusnas --> isbn_assigned: admin catat ISBN yang sah ditetapkan
+    submitted_to_perpusnas --> needs_revision: dikembalikan Perpusnas (catatan wajib)
+    submitted_to_perpusnas --> rejected: ditolak Perpusnas (alasan wajib)
     rejected --> [*]
     isbn_assigned --> [*]
     draft --> [*]: pemohon hapus draft
@@ -151,7 +154,7 @@ stateDiagram-v2
 | Dari | Ke | Pelaku | Syarat / data wajib |
 |---|---|---|---|
 | (baru) | `draft` | pemohon | — |
-| `draft` | `submitted` | pemohon | Semua dokumen berlabel **wajib** (`is_required`) terunggah |
+| `draft` | `submitted` | pemohon | Jenis karya layak ISBN & disebarluaskan untuk umum; semua dokumen berlabel **wajib** (`is_required`) terunggah |
 | `draft` | *(dihapus)* | pemohon | Hanya draft; hard delete + file ikut dihapus |
 | `submitted` | `under_review` | admin | — |
 | `under_review` | `needs_revision` | admin | Catatan revisi **wajib**; dapat per-item untuk dokumen |
@@ -159,7 +162,9 @@ stateDiagram-v2
 | `under_review` | `rejected` | admin | Alasan penolakan **wajib** |
 | `needs_revision` | `resubmitted` | pemohon | — |
 | `resubmitted` | `under_review` | admin | — |
-| `approved_for_processing` | `isbn_assigned` | admin | Nomor ISBN, tanggal penetapan, catatan sumber/rujukan **wajib** |
+| `approved_for_processing` | `submitted_to_perpusnas` | admin | Tanggal pengajuan **wajib**, nomor referensi opsional |
+| `submitted_to_perpusnas` | `needs_revision`, `rejected` | admin | Catatan/alasan **wajib** |
+| `submitted_to_perpusnas` | `isbn_assigned` | admin | Nomor ISBN, tanggal penetapan, catatan sumber/rujukan **wajib** |
 | `rejected`, `isbn_assigned` | — | — | Status terminal (tidak bisa berubah) |
 
 ### Aturan Kunci

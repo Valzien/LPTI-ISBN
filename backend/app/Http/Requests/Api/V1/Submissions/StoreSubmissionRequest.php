@@ -3,9 +3,11 @@
 namespace App\Http\Requests\Api\V1\Submissions;
 
 use App\Enums\UserRole;
+use App\Enums\WorkType;
 use App\Models\BookSubmission;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreSubmissionRequest extends FormRequest
 {
@@ -33,6 +35,19 @@ class StoreSubmissionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // Cek kelayakan: karya yang tidak bisa diberi ISBN dihentikan di awal.
+            'work_type' => [
+                'required',
+                Rule::enum(WorkType::class),
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $type = is_string($value) ? WorkType::tryFrom($value) : null;
+
+                    if ($type !== null && ! $type->isEligible()) {
+                        $fail($type->label().' tidak dapat diajukan karena tidak diberi ISBN oleh Perpusnas.');
+                    }
+                },
+            ],
+            'is_public' => ['required', 'accepted'],
             'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'main_author' => ['required', 'string', 'max:255'],
@@ -59,6 +74,10 @@ class StoreSubmissionRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'work_type.required' => 'Jenis karya wajib dipilih.',
+            'work_type.enum' => 'Jenis karya tidak dikenal.',
+            'is_public.required' => 'Pilih apakah buku ini disebarluaskan untuk umum.',
+            'is_public.accepted' => 'Hanya buku yang disebarluaskan untuk umum yang dapat diajukan ISBN.',
             'title.required' => 'Judul buku wajib diisi.',
             'title.max' => 'Judul buku maksimal 255 karakter.',
             'subtitle.max' => 'Subjudul maksimal 255 karakter.',

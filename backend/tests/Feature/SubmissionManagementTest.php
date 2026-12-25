@@ -437,7 +437,7 @@ class SubmissionManagementTest extends TestCase
 
         $this->assertSame(3, $response->json('data.total'));
         $this->assertSame(1, $response->json('data.unread_notifications'));
-        $this->assertCount(8, $response->json('data.by_status'));
+        $this->assertCount(9, $response->json('data.by_status'));
 
         $totals = collect($response->json('data.by_status'))->pluck('total', 'status');
         $this->assertSame(2, $totals['draft']);
@@ -451,5 +451,35 @@ class SubmissionManagementTest extends TestCase
 
         $this->getJson('/api/v1/admin/submissions')->assertForbidden();
         $this->getJson('/api/v1/admin/dashboard')->assertForbidden();
+    }
+
+    public function test_ineligible_work_is_refused_at_creation(): void
+    {
+        $this->actingAsApplicant();
+
+        foreach (['thesis', 'research_report', 'practicum_guide', 'internal_document'] as $type) {
+            $this->postJson('/api/v1/submissions', $this->validSubmissionPayload(['work_type' => $type]))
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('work_type');
+        }
+
+        $this->postJson('/api/v1/submissions', $this->validSubmissionPayload(['is_public' => false]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.is_public.0', 'Hanya buku yang disebarluaskan untuk umum yang dapat diajukan ISBN.');
+
+        $this->assertDatabaseCount('book_submissions', 0);
+    }
+
+    public function test_old_draft_without_work_type_must_be_completed_before_submit(): void
+    {
+        $owner = $this->actingAsApplicant();
+        $submission = $this->submissionFor($owner, SubmissionStatus::Draft, ['work_type' => null, 'is_public' => null]);
+
+        $this->postJson('/api/v1/submissions/'.$submission->id.'/submit')
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Lengkapi dulu jenis karya di Ubah Data Buku sebelum mengajukan.');
+
+        $this->putJson('/api/v1/submissions/'.$submission->id, $this->validSubmissionPayload())->assertOk();
+        $this->postJson('/api/v1/submissions/'.$submission->id.'/submit')->assertOk();
     }
 }

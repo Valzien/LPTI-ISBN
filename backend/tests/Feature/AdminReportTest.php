@@ -29,7 +29,7 @@ class AdminReportTest extends TestCase
         $response = $this->getJson('/api/v1/admin/reports/submissions')->assertOk();
 
         $this->assertSame(3, $response->json('data.total'));
-        $this->assertCount(8, $response->json('data.by_status'));
+        $this->assertCount(9, $response->json('data.by_status'));
         $this->assertSame('Ringkasan laporan pengajuan.', $response->json('meta.message'));
 
         $totals = collect($response->json('data.by_status'))->pluck('total', 'status');

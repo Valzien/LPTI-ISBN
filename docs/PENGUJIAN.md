@@ -74,7 +74,7 @@ python smoke_tahap8_frontend.py      # halaman, proteksi route, header keamanan
   manajemen akun (khusus `super_admin`).
 - **Input sensitif**: `status`, `submission_number`, `isbn_number`, dan `role`
   tidak pernah diterima dari klien.
-- **Nomor ISBN**: hanya dicatat manual dari status `approved_for_processing`,
+- **Nomor ISBN**: hanya dicatat manual dari status `submitted_to_perpusnas`,
   dinormalisasi ke digit murni, unik, dan tanggal penetapan tidak boleh jauh di
   masa depan.
 - **Privasi dokumen**: berkas disimpan di disk privat; preview lintas pengguna

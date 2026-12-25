@@ -70,6 +70,7 @@ class ApiContractTest extends TestCase
             ['post', '/api/v1/admin/submissions/'.$submission->id.'/request-revision'],
             ['post', '/api/v1/admin/submissions/'.$submission->id.'/approve'],
             ['post', '/api/v1/admin/submissions/'.$submission->id.'/reject'],
+            ['post', '/api/v1/admin/submissions/'.$submission->id.'/submit-to-perpusnas'],
             ['post', '/api/v1/admin/submissions/'.$submission->id.'/record-isbn'],
             ['patch', '/api/v1/admin/documents/'.$document->id.'/review'],
             ['get', '/api/v1/admin/documents/'.$document->id.'/download'],

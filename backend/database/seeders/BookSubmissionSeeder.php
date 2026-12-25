@@ -37,10 +37,17 @@ class BookSubmissionSeeder extends Seeder
             [SubmissionStatus::UnderReview, false, null],
             [SubmissionStatus::ApprovedForProcessing, false, 'Kelengkapan data dan dokumen sudah sesuai.'],
         ],
+        'submitted_to_perpusnas' => [
+            [SubmissionStatus::Submitted, true, null],
+            [SubmissionStatus::UnderReview, false, null],
+            [SubmissionStatus::ApprovedForProcessing, false, null],
+            [SubmissionStatus::SubmittedToPerpusnas, false, null],
+        ],
         'isbn_assigned' => [
             [SubmissionStatus::Submitted, true, null],
             [SubmissionStatus::UnderReview, false, null],
             [SubmissionStatus::ApprovedForProcessing, false, null],
+            [SubmissionStatus::SubmittedToPerpusnas, false, null],
             [SubmissionStatus::IsbnAssigned, false, 'Nomor ISBN diterima dari pihak berwenang.'],
         ],
         'rejected' => [
@@ -78,6 +85,11 @@ class BookSubmissionSeeder extends Seeder
                 ]);
 
                 $previous = $newStatus->value;
+            }
+
+            if (in_array($submission->status, [SubmissionStatus::SubmittedToPerpusnas, SubmissionStatus::IsbnAssigned], true)) {
+                $submission->perpusnas_submitted_at = now();
+                $submission->save();
             }
 
             if ($submission->status === SubmissionStatus::IsbnAssigned) {

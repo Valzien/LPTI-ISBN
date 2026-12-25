@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\SubmissionStatus;
+use App\Enums\WorkType;
 use App\Models\BookSubmission;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -26,6 +27,8 @@ class BookSubmissionFactory extends Factory
                 str_pad((string) fake()->unique()->numberBetween(1, 99999), 5, '0', STR_PAD_LEFT),
             ),
             'user_id' => User::factory(),
+            'work_type' => WorkType::Textbook->value,
+            'is_public' => true,
             'title' => fake()->sentence(4),
             'subtitle' => null,
             'main_author' => fake()->name(),

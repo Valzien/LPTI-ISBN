@@ -129,6 +129,15 @@ export default async function DetailPengajuanPage({
         </Alert>
       ) : null}
 
+      {editable && !submission.work_type ? (
+        <Alert>
+          <AlertDescription>
+            Jenis karya belum diisi. Lengkapi lewat Ubah Data Buku sebelum
+            mengajukan.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {editable ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-muted-foreground text-sm">
@@ -174,6 +183,7 @@ export default async function DetailPengajuanPage({
         </CardHeader>
         <CardContent>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Baris label="Jenis Karya" value={submission.work_type_label} />
             <Baris label="Penulis Utama" value={submission.main_author} />
             <Baris
               label="Penulis Tambahan"
@@ -198,6 +208,14 @@ export default async function DetailPengajuanPage({
               value={submission.page_count ? String(submission.page_count) : null}
             />
             <Baris label="Ukuran Buku" value={submission.book_size} />
+            <Baris
+              label="Diajukan ke Perpusnas"
+              value={
+                submission.perpusnas_submitted_at
+                  ? formatTanggal(submission.perpusnas_submitted_at)
+                  : null
+              }
+            />
             <Baris label="ISBN Dicatat" value={submission.isbn_number} />
           </dl>
 

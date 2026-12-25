@@ -27,7 +27,7 @@ class SubmissionStatusTest extends TestCase
         $this->assertFalse(SubmissionStatus::Submitted->canTransitionTo(SubmissionStatus::UnderReview, UserRole::Applicant));
         $this->assertFalse(SubmissionStatus::Submitted->canTransitionTo(SubmissionStatus::Rejected, UserRole::Applicant));
         $this->assertFalse(SubmissionStatus::UnderReview->canTransitionTo(SubmissionStatus::ApprovedForProcessing, UserRole::Applicant));
-        $this->assertFalse(SubmissionStatus::ApprovedForProcessing->canTransitionTo(SubmissionStatus::IsbnAssigned, UserRole::Applicant));
+        $this->assertFalse(SubmissionStatus::SubmittedToPerpusnas->canTransitionTo(SubmissionStatus::IsbnAssigned, UserRole::Applicant));
     }
 
     public function test_admin_can_review_and_decide_but_not_submit(): void
@@ -38,7 +38,12 @@ class SubmissionStatusTest extends TestCase
             $this->assertTrue(SubmissionStatus::UnderReview->canTransitionTo(SubmissionStatus::NeedsRevision, $role));
             $this->assertTrue(SubmissionStatus::UnderReview->canTransitionTo(SubmissionStatus::ApprovedForProcessing, $role));
             $this->assertTrue(SubmissionStatus::UnderReview->canTransitionTo(SubmissionStatus::Rejected, $role));
-            $this->assertTrue(SubmissionStatus::ApprovedForProcessing->canTransitionTo(SubmissionStatus::IsbnAssigned, $role));
+            $this->assertTrue(SubmissionStatus::ApprovedForProcessing->canTransitionTo(SubmissionStatus::SubmittedToPerpusnas, $role));
+            $this->assertTrue(SubmissionStatus::SubmittedToPerpusnas->canTransitionTo(SubmissionStatus::IsbnAssigned, $role));
+            $this->assertTrue(SubmissionStatus::SubmittedToPerpusnas->canTransitionTo(SubmissionStatus::NeedsRevision, $role));
+            $this->assertTrue(SubmissionStatus::SubmittedToPerpusnas->canTransitionTo(SubmissionStatus::Rejected, $role));
+
+            $this->assertFalse(SubmissionStatus::ApprovedForProcessing->canTransitionTo(SubmissionStatus::IsbnAssigned, $role));
 
             $this->assertFalse(SubmissionStatus::Draft->canTransitionTo(SubmissionStatus::Submitted, $role));
             $this->assertFalse(SubmissionStatus::NeedsRevision->canTransitionTo(SubmissionStatus::Resubmitted, $role));
@@ -73,6 +78,7 @@ class SubmissionStatusTest extends TestCase
             SubmissionStatus::UnderReview,
             SubmissionStatus::Resubmitted,
             SubmissionStatus::ApprovedForProcessing,
+            SubmissionStatus::SubmittedToPerpusnas,
             SubmissionStatus::IsbnAssigned,
             SubmissionStatus::Rejected,
         ] as $status) {
@@ -89,6 +95,7 @@ class SubmissionStatusTest extends TestCase
             'needs_revision' => 'Perlu Revisi',
             'resubmitted' => 'Diajukan Ulang',
             'approved_for_processing' => 'Disetujui untuk Diproses',
+            'submitted_to_perpusnas' => 'Diajukan ke Perpusnas',
             'isbn_assigned' => 'ISBN Ditetapkan',
             'rejected' => 'Ditolak',
         ];

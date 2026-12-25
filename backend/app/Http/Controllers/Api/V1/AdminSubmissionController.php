@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RecordIsbnRequest;
 use App\Http\Requests\Admin\RejectSubmissionRequest;
 use App\Http\Requests\Admin\RequestRevisionRequest;
+use App\Http\Requests\Admin\SubmitToPerpusnasRequest;
 use App\Http\Resources\BookSubmissionResource;
 use App\Models\BookSubmission;
 use App\Services\AuditLogger;
@@ -127,7 +128,7 @@ class AdminSubmissionController extends Controller
     }
 
     /**
-     * under_review → needs_revision; catatan revisi WAJIB (dilihat pemohon).
+     * under_review/submitted_to_perpusnas → needs_revision; catatan revisi WAJIB (dilihat pemohon).
      */
     public function requestRevision(RequestRevisionRequest $request, BookSubmission $submission): JsonResponse
     {
@@ -135,7 +136,7 @@ class AdminSubmissionController extends Controller
 
         if (! $submission->status->canTransitionTo($target, $request->user()->role)) {
             return $this->failResponse(
-                'Permintaan revisi hanya dapat dilakukan dari status Dalam Verifikasi (status saat ini: '.$submission->status->label().').',
+                'Permintaan revisi hanya dapat dilakukan dari status Dalam Verifikasi atau Diajukan ke Perpusnas (status saat ini: '.$submission->status->label().').',
                 403,
             );
         }
@@ -194,7 +195,7 @@ class AdminSubmissionController extends Controller
     }
 
     /**
-     * under_review → rejected; alasan WAJIB (tersimpan di histori, dilihat pemohon).
+     * under_review/submitted_to_perpusnas → rejected; alasan WAJIB (tersimpan di histori, dilihat pemohon).
      */
     public function reject(RejectSubmissionRequest $request, BookSubmission $submission): JsonResponse
     {
@@ -202,7 +203,7 @@ class AdminSubmissionController extends Controller
 
         if (! $submission->status->canTransitionTo($target, $request->user()->role)) {
             return $this->failResponse(
-                'Penolakan hanya dapat dilakukan dari status Dalam Verifikasi (status saat ini: '.$submission->status->label().').',
+                'Penolakan hanya dapat dilakukan dari status Dalam Verifikasi atau Diajukan ke Perpusnas (status saat ini: '.$submission->status->label().').',
                 403,
             );
         }
@@ -222,7 +223,36 @@ class AdminSubmissionController extends Controller
     }
 
     /**
-     * approved_for_processing → isbn_assigned; mencatat nomor ISBN yang sudah
+     * approved_for_processing → submitted_to_perpusnas; mencatat tanggal dan
+     * nomor referensi pengajuan yang dikirim admin di portal Perpusnas.
+     */
+    public function submitToPerpusnas(SubmitToPerpusnasRequest $request, BookSubmission $submission): JsonResponse
+    {
+        $target = SubmissionStatus::SubmittedToPerpusnas;
+
+        if (! $submission->status->canTransitionTo($target, $request->user()->role)) {
+            return $this->failResponse(
+                'Pengajuan ke Perpusnas hanya dapat dicatat dari status Disetujui untuk Diproses (status saat ini: '.$submission->status->label().').',
+                403,
+            );
+        }
+
+        // Diisi eksplisit (tidak mass-assignable), tersimpan bersama transisi.
+        $submission->perpusnas_submitted_at = $request->validated('perpusnas_submitted_at');
+        $submission->perpusnas_reference = $request->validated('perpusnas_reference');
+
+        if (! $this->statusService->transition($submission, $target, $request->user())) {
+            return $this->failResponse('Transisi status tidak diizinkan.', 403);
+        }
+
+        return $this->successResponse(
+            new BookSubmissionResource($submission),
+            'Pengajuan ke Perpusnas berhasil dicatat.',
+        );
+    }
+
+    /**
+     * submitted_to_perpusnas → isbn_assigned; mencatat nomor ISBN yang sudah
      * sah ditetapkan pihak berwenang — sistem TIDAK PERNAH menghasilkan
      * nomor ISBN sendiri (master prompt §2).
      */
@@ -232,7 +262,7 @@ class AdminSubmissionController extends Controller
 
         if (! $submission->status->canTransitionTo($target, $request->user()->role)) {
             return $this->failResponse(
-                'Pencatatan ISBN hanya dapat dilakukan dari status Disetujui untuk Diproses (status saat ini: '.$submission->status->label().').',
+                'Pencatatan ISBN hanya dapat dilakukan dari status Diajukan ke Perpusnas (status saat ini: '.$submission->status->label().').',
                 403,
             );
         }

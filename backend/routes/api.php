@@ -106,6 +106,7 @@ Route::prefix('v1')->group(function () {
             Route::post('submissions/{submission}/request-revision', [AdminSubmissionController::class, 'requestRevision']);
             Route::post('submissions/{submission}/approve', [AdminSubmissionController::class, 'approve']);
             Route::post('submissions/{submission}/reject', [AdminSubmissionController::class, 'reject']);
+            Route::post('submissions/{submission}/submit-to-perpusnas', [AdminSubmissionController::class, 'submitToPerpusnas']);
             Route::post('submissions/{submission}/record-isbn', [AdminSubmissionController::class, 'recordIsbn']);
             Route::patch('documents/{document}/review', [AdminDocumentController::class, 'review']);
             Route::get('documents/{document}/download', [AdminDocumentController::class, 'download']);

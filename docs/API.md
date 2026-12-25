@@ -93,12 +93,12 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 | Method & Path | Keterangan |
 |---|---|
 | `GET /submissions` | Daftar milik sendiri; filter `status`, `q` (judul/nomor/penulis), `date_from`, `date_to` (ISO); param `page` (default 10/halaman); respons `data` + `meta` (`current_page, last_page, per_page, total`) |
-| `GET /submissions/stats` | Ringkasan milik sendiri: `total`, `by_status` (8 status), `unread_notifications` — dipakai dashboard pemohon |
-| `POST /submissions` | Buat pengajuan baru → status `draft`; `submission_number` digenerate sistem; 403 bila role `admin`/`super_admin` |
+| `GET /submissions/stats` | Ringkasan milik sendiri: `total`, `by_status` (9 status), `unread_notifications` — dipakai dashboard pemohon |
+| `POST /submissions` | Buat pengajuan baru → status `draft`; `submission_number` digenerate sistem; `work_type` & `is_public` wajib, 422 bila jenis karya tidak diberi ISBN atau buku tidak untuk umum (berlaku juga pada `PUT`); 403 bila role `admin`/`super_admin` |
 | `GET /submissions/{id}` | Detail milik sendiri + relasi `documents`, `status_histories`, `status_label`, `is_editable` (404 bila bukan milik — anti-enumerasi, bukan 403) |
 | `PUT /submissions/{id}` | **Update penuh (full replacement)** — seluruh field wajib dikirim seperti `POST` (422 bila ada field wajib hilang); hanya saat `draft`/`needs_revision` (409 bila terkunci) |
 | `DELETE /submissions/{id}` | Hapus — hanya `draft` (hard delete + file); respons `204` |
-| `POST /submissions/{id}/submit` | `draft` → `submitted`; 422 bila dokumen wajib belum lengkap (`errors.documents` = daftar nama dokumen) |
+| `POST /submissions/{id}/submit` | `draft` → `submitted`; 422 bila `work_type` belum diisi (pengajuan lama) atau dokumen wajib belum lengkap (`errors.documents` = daftar nama dokumen) |
 | `POST /submissions/{id}/resubmit` | `needs_revision` → `resubmitted`; 422 bila dokumen wajib belum lengkap. Dokumen berstatus `rejected` tidak dihitung, jadi harus diganti dulu (berlaku juga untuk `submit`) |
 | `GET /submissions/{id}/history` | Riwayat status (timeline) milik sendiri |
 | `POST /submissions/{id}/documents` | Unggah multipart: `file`, `document_requirement_id` — hanya `draft`/`needs_revision` |
@@ -131,21 +131,22 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 | `GET /admin/submissions` | Seluruh pengajuan; filter `status`, `q` (judul / nomor pengajuan / penulis / **nama pemohon** via relasi `user`), tanggal, `user_id` (422 bila tidak valid); berpaginasi — tiap item memuat `user` + `status_label` |
 | `GET /admin/submissions/{id}` | Detail lengkap: data buku, profil pemohon, dokumen, histori |
 | `POST /admin/submissions/{id}/start-review` | `submitted`/`resubmitted` → `under_review` |
-| `POST /admin/submissions/{id}/request-revision` | `under_review` → `needs_revision`; body wajib `note` |
+| `POST /admin/submissions/{id}/request-revision` | `under_review`/`submitted_to_perpusnas` → `needs_revision`; body wajib `note` |
 | `POST /admin/submissions/{id}/approve` | `under_review` → `approved_for_processing` |
-| `POST /admin/submissions/{id}/reject` | `under_review` → `rejected`; body wajib `reason` |
-| `POST /admin/submissions/{id}/record-isbn` | `approved_for_processing` → `isbn_assigned`; body wajib `isbn_number` (dinormalkan ke **digit-only** sebelum validasi format ISBN-10/13 & pengecekan unik — varian `978-602-…` dan `978602…` dianggap nomor sama), `isbn_assigned_at`, `isbn_source_note` |
+| `POST /admin/submissions/{id}/reject` | `under_review`/`submitted_to_perpusnas` → `rejected`; body wajib `reason` |
+| `POST /admin/submissions/{id}/submit-to-perpusnas` | `approved_for_processing` → `submitted_to_perpusnas`; body wajib `perpusnas_submitted_at`, opsional `perpusnas_reference` |
+| `POST /admin/submissions/{id}/record-isbn` | `submitted_to_perpusnas` → `isbn_assigned`; body wajib `isbn_number` (dinormalkan ke **digit-only** sebelum validasi format ISBN-10/13 & pengecekan unik — varian `978-602-…` dan `978602…` dianggap nomor sama), `isbn_assigned_at`, `isbn_source_note` |
 | `PATCH /admin/documents/{documentId}/review` | Set `review_status` (`pending|approved|rejected`) + `admin_note` (`nullable`, maks 1000 karakter) |
 | `GET /admin/documents/{documentId}/download` | Stream dokumen (terotorisasi) |
 | `GET /admin/pemohon` | Daftar akun pemohon; filter `q` (nama/email), 15/halaman; tiap item memuat `submissions_count` |
-| `GET /admin/reports/submissions` | Ringkasan laporan: `generated_at`, `filters`, `total`, `by_status` (8 status); filter `status`, `date_from`, `date_to` (422 bila status tidak dikenal atau rentang terbalik) |
+| `GET /admin/reports/submissions` | Ringkasan laporan: `generated_at`, `filters`, `total`, `by_status` (9 status); filter `status`, `date_from`, `date_to` (422 bila status tidak dikenal atau rentang terbalik) |
 | `GET /admin/reports/submissions.csv` | Ekspor CSV streaming (BOM UTF-8; attachment `laporan-pengajuan-YYYY-MM-DD.csv`) dengan filter yang sama. Kolom: nomor, judul, subjudul, penulis utama, penerbit, pemohon, status, ISBN, tanggal dibuat, diperbarui — **tanpa email, catatan internal, atau URL dokumen privat**; setiap ekspor dicatat sebagai `report.exported` |
 | `GET /admin/audit-log` | Log audit 20/halaman; filter `action`, `actor_user_id`, `date_from`, `date_to`; item: `action`, `actor{id,name}`, `entity_type`, `entity_id`, `metadata`, `ip_address`, `created_at`; 422 bila aktor tidak ada/rentang terbalik |
 | `GET /admin/document-requirements` | Seluruh persyaratan (aktif & nonaktif), urut `sort_order` |
 | `POST /admin/document-requirements` | Body: `name` (unik), `description?`, `allowed_mime_types[]` (1–10, regex MIME), `max_file_size` (1024–4194304 byte), `is_required`, `is_active`, `sort_order` (0–999) |
 | `PUT /admin/document-requirements/{id}` | Penggantian penuh dengan aturan yang sama |
 | `DELETE /admin/document-requirements/{id}` | `204` sukses; **409** bila persyaratan sudah dipakai dokumen — nonaktifkan (`is_active=false`) alih-alih menghapus agar riwayat unggahan tetap utuh |
-| `GET /admin/dashboard` | Statistik terhitung dari DB: `total`, `needs_check` (submitted + resubmitted), `under_review`, `needs_revision`, `finished` (isbn_assigned + rejected), `by_status` (8 status), `recent` (10 terbaru, tiap baris menyertakan `user`) |
+| `GET /admin/dashboard` | Statistik terhitung dari DB: `total`, `needs_check` (submitted + resubmitted), `under_review`, `needs_revision`, `finished` (isbn_assigned + rejected), `by_status` (9 status), `recent` (10 terbaru, tiap baris menyertakan `user`) |
 | `GET/POST /admin/users`, `GET/PUT/DELETE /admin/users/{id}` | Manajemen akun — **hanya `super_admin`** (middleware + pemeriksaan di FormRequest/controller). `role` tidak pernah mass-assignable. `password` opsional saat `PUT` (kosong = tidak diubah). **403** mengubah role atau menghapus akun sendiri; **409** menghapus akun yang masih memiliki pengajuan atau menghapus admin utama terakhir |
 
 > **Notifikasi transisi** (lihat §3.3) dipancarkan oleh service transisi

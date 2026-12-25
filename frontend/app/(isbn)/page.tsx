@@ -38,7 +38,7 @@ const LANGKAH = [
   },
   {
     judul: "Pencatatan ISBN",
-    isi: "Nomor yang telah sah ditetapkan dicatat admin pada pengajuanmu.",
+    isi: "Pengajuan diteruskan ke Perpusnas, lalu nomor yang sah dicatat admin.",
     icon: Stamp,
   },
 ];
@@ -58,6 +58,8 @@ const PENJELASAN_STATUS: Record<SubmissionStatus, string> = {
   resubmitted: "Revisi telah dikirim ulang dan menunggu pemeriksaan.",
   approved_for_processing:
     "Disetujui untuk diproses (belum berarti ISBN diterbitkan).",
+  submitted_to_perpusnas:
+    "Sudah dikirim ke Perpusnas, menunggu nomor ISBN ditetapkan.",
   isbn_assigned: "Nomor ISBN yang sah telah dicatat oleh admin.",
   rejected: "Pengajuan ditolak beserta alasannya.",
 };
@@ -66,6 +68,7 @@ const PANEL_LANGKAH = [
   { label: "Diajukan", keterangan: "Selesai", state: "selesai" },
   { label: "Dalam verifikasi", keterangan: "Sedang berjalan", state: "aktif" },
   { label: "Disetujui untuk diproses", keterangan: "Menunggu", state: "menunggu" },
+  { label: "Diajukan ke Perpusnas", keterangan: "Menunggu", state: "menunggu" },
   { label: "ISBN dicatat", keterangan: "Menunggu", state: "menunggu" },
 ];
 

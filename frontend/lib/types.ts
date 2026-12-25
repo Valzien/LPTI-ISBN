@@ -16,6 +16,7 @@ export type SubmissionStatus =
   | "needs_revision"
   | "resubmitted"
   | "approved_for_processing"
+  | "submitted_to_perpusnas"
   | "isbn_assigned"
   | "rejected";
 
@@ -62,6 +63,10 @@ export interface BookSubmission {
   status: SubmissionStatus;
   status_label: string;
   is_editable: boolean;
+  /** null pada pengajuan lama yang belum melewati cek kelayakan. */
+  work_type: string | null;
+  work_type_label: string | null;
+  is_public: boolean | null;
   title: string;
   subtitle: string | null;
   main_author: string;
@@ -77,6 +82,8 @@ export interface BookSubmission {
   page_count: number | null;
   book_size: string | null;
   notes: string | null;
+  perpusnas_submitted_at: string | null;
+  perpusnas_reference: string | null;
   isbn_number: string | null;
   isbn_source_note: string | null;
   isbn_assigned_at: string | null;

@@ -266,7 +266,7 @@ container start (lihat bagian 9).
 - [ ] Teks disclaimer "bukan portal resmi Perpusnas" masih tampil di halaman
       publik.
 - [ ] Nomor ISBN hanya dapat dicatat manual oleh admin dari status
-      `approved_for_processing` (uji cepat di staging).
+      `submitted_to_perpusnas` (uji cepat di staging).
 - [ ] `npm run build` sukses dan `npm run start` berjalan tanpa galat runtime.
 - [ ] `php artisan test --compact` lulus di lingkungan CI/staging.
 

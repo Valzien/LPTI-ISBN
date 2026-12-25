@@ -14,6 +14,7 @@ import {
   rejectAction,
   requestRevisionAction,
   startReviewAction,
+  submitToPerpusnasAction,
   type AdminFormState,
 } from "@/lib/actions";
 import type { SubmissionStatus } from "@/lib/types";
@@ -87,6 +88,10 @@ export function VerificationPanel({
     kosong,
   );
   const [stTolak, actTolak, pendTolak] = useActionState(rejectAction, kosong);
+  const [stPerpusnas, actPerpusnas, pendPerpusnas] = useActionState(
+    submitToPerpusnasAction,
+    kosong,
+  );
   const [stIsbn, actIsbn, pendIsbn] = useActionState(recordIsbnAction, kosong);
 
   if (status === "submitted" || status === "resubmitted") {
@@ -106,37 +111,71 @@ export function VerificationPanel({
     );
   }
 
+  const panelRevisi = (
+    <Panel
+      title="Minta revisi"
+      description="Kembalikan pengajuan ke pemohon. Catatan wajib diisi — inilah satu-satunya panduan pemohon memperbaiki pengajuan."
+    >
+      <PesanGagal state={stRevisi} />
+      <form action={actRevisi} className="space-y-3">
+        <input type="hidden" name="id" value={submissionId} />
+        <div className="space-y-1.5">
+          <Label htmlFor="note">Catatan revisi</Label>
+          <Textarea
+            id="note"
+            name="note"
+            rows={3}
+            defaultValue={catatanAwal}
+            placeholder="Contoh: Sinopsis perlu dilengkapi dan halaman sampul wajib diganti."
+            aria-invalid={pesanField(stRevisi, "note") ? true : undefined}
+          />
+          {pesanField(stRevisi, "note") ? (
+            <p className="text-destructive text-xs">
+              {pesanField(stRevisi, "note")}
+            </p>
+          ) : null}
+        </div>
+        <Button type="submit" variant="outline" disabled={pendRevisi}>
+          {pendRevisi ? "Mengirim..." : "Kirim permintaan revisi"}
+        </Button>
+      </form>
+    </Panel>
+  );
+
+  const panelTolak = (
+    <Panel
+      title="Tolak pengajuan"
+      description="Menolak mengakhiri pengajuan. Alasan wajib diisi — tersimpan di histori status dan dilihat pemohon."
+    >
+      <PesanGagal state={stTolak} />
+      <form action={actTolak} className="space-y-3">
+        <input type="hidden" name="id" value={submissionId} />
+        <div className="space-y-1.5">
+          <Label htmlFor="reason">Alasan penolakan</Label>
+          <Textarea
+            id="reason"
+            name="reason"
+            rows={3}
+            placeholder="Contoh: Naskah tidak memenuhi kriteria keaslian yang dipersyaratkan."
+            aria-invalid={pesanField(stTolak, "reason") ? true : undefined}
+          />
+          {pesanField(stTolak, "reason") ? (
+            <p className="text-destructive text-xs">
+              {pesanField(stTolak, "reason")}
+            </p>
+          ) : null}
+        </div>
+        <Button type="submit" variant="destructive" disabled={pendTolak}>
+          {pendTolak ? "Mengirim..." : "Tolak pengajuan"}
+        </Button>
+      </form>
+    </Panel>
+  );
+
   if (status === "under_review") {
     return (
       <div className="space-y-4">
-        <Panel
-          title="Minta revisi"
-          description="Kembalikan pengajuan ke pemohon. Catatan wajib diisi — inilah satu-satunya panduan pemohon memperbaiki pengajuan."
-        >
-          <PesanGagal state={stRevisi} />
-          <form action={actRevisi} className="space-y-3">
-            <input type="hidden" name="id" value={submissionId} />
-            <div className="space-y-1.5">
-              <Label htmlFor="note">Catatan revisi</Label>
-              <Textarea
-                id="note"
-                name="note"
-                rows={3}
-                defaultValue={catatanAwal}
-                placeholder="Contoh: Sinopsis perlu dilengkapi dan halaman sampul wajib diganti."
-                aria-invalid={pesanField(stRevisi, "note") ? true : undefined}
-              />
-              {pesanField(stRevisi, "note") ? (
-                <p className="text-destructive text-xs">
-                  {pesanField(stRevisi, "note")}
-                </p>
-              ) : null}
-            </div>
-            <Button type="submit" variant="outline" disabled={pendRevisi}>
-              {pendRevisi ? "Mengirim..." : "Kirim permintaan revisi"}
-            </Button>
-          </form>
-        </Panel>
+        {panelRevisi}
 
         <Panel
           title="Persetujuan"
@@ -169,33 +208,7 @@ export function VerificationPanel({
           </form>
         </Panel>
 
-        <Panel
-          title="Tolak pengajuan"
-          description="Menolak mengakhiri pengajuan. Alasan wajib diisi — tersimpan di histori status dan dilihat pemohon."
-        >
-          <PesanGagal state={stTolak} />
-          <form action={actTolak} className="space-y-3">
-            <input type="hidden" name="id" value={submissionId} />
-            <div className="space-y-1.5">
-              <Label htmlFor="reason">Alasan penolakan</Label>
-              <Textarea
-                id="reason"
-                name="reason"
-                rows={3}
-                placeholder="Contoh: Naskah tidak memenuhi kriteria keaslian yang dipersyaratkan."
-                aria-invalid={pesanField(stTolak, "reason") ? true : undefined}
-              />
-              {pesanField(stTolak, "reason") ? (
-                <p className="text-destructive text-xs">
-                  {pesanField(stTolak, "reason")}
-                </p>
-              ) : null}
-            </div>
-            <Button type="submit" variant="destructive" disabled={pendTolak}>
-              {pendTolak ? "Mengirim..." : "Tolak pengajuan"}
-            </Button>
-          </form>
-        </Panel>
+        {panelTolak}
       </div>
     );
   }
@@ -203,79 +216,128 @@ export function VerificationPanel({
   if (status === "approved_for_processing") {
     return (
       <Panel
-        title="Catat nomor ISBN"
-        description={
-          <>
-            Pengajuan sudah disetujui untuk diproses. Catat di sini{" "}
-            <strong className="font-semibold text-foreground">
-              hanya nomor ISBN yang sudah sah ditetapkan
-            </strong>{" "}
-            oleh pihak berwenang — sistem tidak pernah menghasilkan nomor ISBN.
-          </>
-        }
+        title="Ajukan ke Perpusnas"
+        description="Kirim dulu pengajuannya di portal ISBN Perpusnas, lalu catat tanggalnya di sini supaya pemohon tahu prosesnya sudah sampai mana."
       >
-        <PesanGagal state={stIsbn} />
-        <form action={actIsbn} className="space-y-3">
+        <PesanGagal state={stPerpusnas} />
+        <form action={actPerpusnas} className="space-y-3">
           <input type="hidden" name="id" value={submissionId} />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="isbn_number">Nomor ISBN</Label>
+              <Label htmlFor="perpusnas_submitted_at">Tanggal diajukan</Label>
               <Input
-                id="isbn_number"
-                name="isbn_number"
-                placeholder="978-602-1234-56-7"
-                className="font-mono"
-                aria-invalid={
-                  pesanField(stIsbn, "isbn_number") ? true : undefined
-                }
-              />
-              {pesanField(stIsbn, "isbn_number") ? (
-                <p className="text-destructive text-xs">
-                  {pesanField(stIsbn, "isbn_number")}
-                </p>
-              ) : null}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="isbn_assigned_at">Tanggal penetapan</Label>
-              <Input
-                id="isbn_assigned_at"
-                name="isbn_assigned_at"
+                id="perpusnas_submitted_at"
+                name="perpusnas_submitted_at"
                 type="date"
+                required
                 aria-invalid={
-                  pesanField(stIsbn, "isbn_assigned_at") ? true : undefined
+                  pesanField(stPerpusnas, "perpusnas_submitted_at")
+                    ? true
+                    : undefined
                 }
               />
-              {pesanField(stIsbn, "isbn_assigned_at") ? (
-                <p className="text-destructive text-xs">
-                  {pesanField(stIsbn, "isbn_assigned_at")}
-                </p>
-              ) : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="perpusnas_reference">
+                Nomor referensi (bila ada)
+              </Label>
+              <Input
+                id="perpusnas_reference"
+                name="perpusnas_reference"
+                maxLength={255}
+              />
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="isbn_source_note">
-              Sumber / keterangan penerbitan
-            </Label>
-            <Textarea
-              id="isbn_source_note"
-              name="isbn_source_note"
-              rows={2}
-              placeholder="Contoh: Surat penetapan penerbit bernomor 001/2026."
-              aria-invalid={
-                pesanField(stIsbn, "isbn_source_note") ? true : undefined
-              }
-            />
-            {pesanField(stIsbn, "isbn_source_note") ? (
-              <p className="text-destructive text-xs">
-                {pesanField(stIsbn, "isbn_source_note")}
-              </p>
-            ) : null}
-          </div>
-          <Button type="submit" disabled={pendIsbn}>
-            {pendIsbn ? "Menyimpan..." : "Catat nomor ISBN"}
+          <Button type="submit" disabled={pendPerpusnas}>
+            {pendPerpusnas ? "Menyimpan..." : "Catat sudah diajukan"}
           </Button>
         </form>
       </Panel>
+    );
+  }
+
+  if (status === "submitted_to_perpusnas") {
+    return (
+      <div className="space-y-4">
+        <Panel
+          title="Catat nomor ISBN"
+          description={
+            <>
+              Catat di sini{" "}
+              <strong className="font-semibold text-foreground">
+                hanya nomor ISBN yang sudah sah ditetapkan
+              </strong>{" "}
+              oleh pihak berwenang — sistem tidak pernah menghasilkan nomor ISBN.
+            </>
+          }
+        >
+          <PesanGagal state={stIsbn} />
+          <form action={actIsbn} className="space-y-3">
+            <input type="hidden" name="id" value={submissionId} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="isbn_number">Nomor ISBN</Label>
+                <Input
+                  id="isbn_number"
+                  name="isbn_number"
+                  placeholder="978-602-1234-56-7"
+                  className="font-mono"
+                  aria-invalid={
+                    pesanField(stIsbn, "isbn_number") ? true : undefined
+                  }
+                />
+                {pesanField(stIsbn, "isbn_number") ? (
+                  <p className="text-destructive text-xs">
+                    {pesanField(stIsbn, "isbn_number")}
+                  </p>
+                ) : null}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="isbn_assigned_at">Tanggal penetapan</Label>
+                <Input
+                  id="isbn_assigned_at"
+                  name="isbn_assigned_at"
+                  type="date"
+                  aria-invalid={
+                    pesanField(stIsbn, "isbn_assigned_at") ? true : undefined
+                  }
+                />
+                {pesanField(stIsbn, "isbn_assigned_at") ? (
+                  <p className="text-destructive text-xs">
+                    {pesanField(stIsbn, "isbn_assigned_at")}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="isbn_source_note">
+                Sumber / keterangan penerbitan
+              </Label>
+              <Textarea
+                id="isbn_source_note"
+                name="isbn_source_note"
+                rows={2}
+                placeholder="Contoh: Surat penetapan penerbit bernomor 001/2026."
+                aria-invalid={
+                  pesanField(stIsbn, "isbn_source_note") ? true : undefined
+                }
+              />
+              {pesanField(stIsbn, "isbn_source_note") ? (
+                <p className="text-destructive text-xs">
+                  {pesanField(stIsbn, "isbn_source_note")}
+                </p>
+              ) : null}
+            </div>
+            <Button type="submit" disabled={pendIsbn}>
+              {pendIsbn ? "Menyimpan..." : "Catat nomor ISBN"}
+            </Button>
+          </form>
+        </Panel>
+
+        {panelRevisi}
+
+        {panelTolak}
+      </div>
     );
   }
 
