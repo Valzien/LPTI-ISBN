@@ -17,6 +17,7 @@ enum SubmissionStatus: string
     case NeedsRevision = 'needs_revision';
     case Resubmitted = 'resubmitted';
     case ApprovedForProcessing = 'approved_for_processing';
+    case SubmittedToPerpusnas = 'submitted_to_perpusnas';
     case IsbnAssigned = 'isbn_assigned';
     case Rejected = 'rejected';
 
@@ -32,6 +33,7 @@ enum SubmissionStatus: string
             self::NeedsRevision => 'Perlu Revisi',
             self::Resubmitted => 'Diajukan Ulang',
             self::ApprovedForProcessing => 'Disetujui untuk Diproses',
+            self::SubmittedToPerpusnas => 'Diajukan ke Perpusnas',
             self::IsbnAssigned => 'ISBN Ditetapkan',
             self::Rejected => 'Ditolak',
         };
@@ -83,7 +85,13 @@ enum SubmissionStatus: string
                 self::UnderReview->value => [UserRole::Admin, UserRole::SuperAdmin],
             ],
             self::ApprovedForProcessing => [
+                self::SubmittedToPerpusnas->value => [UserRole::Admin, UserRole::SuperAdmin],
+            ],
+            // Perpusnas bisa menerbitkan nomor, meminta perbaikan, atau menolak.
+            self::SubmittedToPerpusnas => [
                 self::IsbnAssigned->value => [UserRole::Admin, UserRole::SuperAdmin],
+                self::NeedsRevision->value => [UserRole::Admin, UserRole::SuperAdmin],
+                self::Rejected->value => [UserRole::Admin, UserRole::SuperAdmin],
             ],
             self::IsbnAssigned, self::Rejected => [],
         };

@@ -139,7 +139,10 @@
           <mxGeometry x="860" y="120" width="240" height="60" as="geometry" />
         </mxCell>
         <mxCell id="s5" value="ISBN Ditetapkan&lt;br&gt;(isbn_assigned) - FINAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="120" width="220" height="60" as="geometry" />
+          <mxGeometry x="1160" y="300" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s9" value="Diajukan ke Perpusnas&lt;br&gt;(submitted_to_perpusnas)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="120" width="240" height="60" as="geometry" />
         </mxCell>
         <mxCell id="s6" value="Ditolak&lt;br&gt;(rejected) - FINAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="880" y="300" width="200" height="60" as="geometry" />
@@ -159,7 +162,7 @@
         <mxCell id="d3" value="approve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s3" target="s4">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="d4" value="record-isbn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s4" target="s5">
+        <mxCell id="d4" value="record-isbn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s9" target="s5">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="d5" value="reject&lt;br&gt;(alasan wajib)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s3" target="s6">
@@ -172,6 +175,15 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="d8" value="start-review&lt;br&gt;(admin)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s8" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d9" value="submit-to-perpusnas" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s4" target="s9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d10" value="reject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s9" target="s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d11" value="request-revision" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="s9" target="s7">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="note2" value="Hanya transisi pada peta ini yang sah. Status final (isbn_assigned, rejected) tidak punya transisi keluar. Validasi di backend: SubmissionStatus::canTransitionTo()." style="shape=note;whiteSpace=wrap;html=1;background-color=#fffbe6;borderColor=#d6b656;size=14;fontSize=12;align=left;spacingLeft=8;" vertex="1" parent="1">

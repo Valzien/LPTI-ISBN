@@ -62,6 +62,12 @@ class StatusTransitionTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'approved_for_processing');
 
+        $this->postJson('/api/v1/admin/submissions/'.$submissionId.'/submit-to-perpusnas', [
+            'perpusnas_submitted_at' => now()->format('Y-m-d'),
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'submitted_to_perpusnas');
+
         $this->postJson('/api/v1/admin/submissions/'.$submissionId.'/record-isbn', [
             'isbn_number' => '978-602-1234-56-7',
             'isbn_assigned_at' => now()->format('Y-m-d'),
@@ -78,13 +84,13 @@ class StatusTransitionTest extends TestCase
         $this->assertSame('Ditetapkan melalui surat resmi Perpusnas.', $submission->isbn_source_note);
         $this->assertNotNull($submission->isbn_assigned_at);
 
-        $this->assertSame(8, $submission->statusHistories()->count());
+        $this->assertSame(9, $submission->statusHistories()->count());
         $this->assertSame(
             'Perbaiki halaman judul dan daftar isi.',
             $submission->statusHistories()->where('new_status', 'needs_revision')->value('note'),
         );
 
-        $this->assertSame(7, AuditLog::query()
+        $this->assertSame(8, AuditLog::query()
             ->where('action', 'submission.status_changed')
             ->where('entity_id', $submissionId)
             ->count());
@@ -97,7 +103,7 @@ class StatusTransitionTest extends TestCase
 
         // submitted & resubmitted → admin; keputusan lain → pemilik.
         $this->assertSame(2, $admin->notifications()->count());
-        $this->assertSame(5, $owner->notifications()->count());
+        $this->assertSame(6, $owner->notifications()->count());
     }
 
     public function test_start_review_is_rejected_from_draft(): void
@@ -277,10 +283,10 @@ class StatusTransitionTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_record_isbn_requires_approved_for_processing_status(): void
+    public function test_record_isbn_requires_submitted_to_perpusnas_status(): void
     {
         $this->actingAsAdmin();
-        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::UnderReview);
+        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::ApprovedForProcessing);
 
         $this->postJson('/api/v1/admin/submissions/'.$submission->id.'/record-isbn', [
             'isbn_number' => '9786021234567',
@@ -290,14 +296,61 @@ class StatusTransitionTest extends TestCase
             ->assertForbidden()
             ->assertJsonPath(
                 'message',
-                'Pencatatan ISBN hanya dapat dilakukan dari status Disetujui untuk Diproses (status saat ini: Dalam Verifikasi).',
+                'Pencatatan ISBN hanya dapat dilakukan dari status Diajukan ke Perpusnas (status saat ini: Disetujui untuk Diproses).',
             );
+    }
+
+    public function test_submit_to_perpusnas_records_date_and_notifies_applicant(): void
+    {
+        $this->actingAsAdmin();
+        $owner = $this->applicant();
+        $submission = $this->submissionFor($owner, SubmissionStatus::ApprovedForProcessing);
+        $url = '/api/v1/admin/submissions/'.$submission->id.'/submit-to-perpusnas';
+        $yesterday = now()->subDay()->format('Y-m-d');
+
+        $this->postJson($url, [])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.perpusnas_submitted_at.0', 'Tanggal pengajuan ke Perpusnas wajib diisi.');
+
+        $this->postJson($url, ['perpusnas_submitted_at' => now()->addDays(3)->format('Y-m-d')])
+            ->assertUnprocessable();
+
+        $this->assertSame(SubmissionStatus::ApprovedForProcessing, $submission->fresh()->status);
+
+        $this->postJson($url, [
+            'perpusnas_submitted_at' => $yesterday,
+            'perpusnas_reference' => 'REF-01',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'submitted_to_perpusnas')
+            ->assertJsonPath('data.perpusnas_submitted_at', $yesterday)
+            ->assertJsonPath('data.perpusnas_reference', 'REF-01');
+
+        $this->assertSame('Pengajuan dikirim ke Perpusnas', $owner->notifications()->firstOrFail()->data['title']);
+
+        $this->postJson($url, ['perpusnas_submitted_at' => $yesterday])->assertForbidden();
+    }
+
+    public function test_submission_returned_or_refused_by_perpusnas(): void
+    {
+        $this->actingAsAdmin();
+        $owner = $this->applicant();
+        $returned = $this->submissionFor($owner, SubmissionStatus::SubmittedToPerpusnas);
+        $refused = $this->submissionFor($owner, SubmissionStatus::SubmittedToPerpusnas);
+
+        $this->postJson('/api/v1/admin/submissions/'.$returned->id.'/request-revision', [
+            'note' => 'Perpusnas meminta halaman judul diperbaiki.',
+        ])->assertOk()->assertJsonPath('data.status', 'needs_revision');
+
+        $this->postJson('/api/v1/admin/submissions/'.$refused->id.'/reject', [
+            'reason' => 'Perpusnas menolak permohonan ini.',
+        ])->assertOk()->assertJsonPath('data.status', 'rejected');
     }
 
     public function test_record_isbn_validates_required_fields_and_format(): void
     {
         $this->actingAsAdmin();
-        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::ApprovedForProcessing);
+        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::SubmittedToPerpusnas);
 
         $this->postJson('/api/v1/admin/submissions/'.$submission->id.'/record-isbn', [])
             ->assertUnprocessable()
@@ -316,7 +369,7 @@ class StatusTransitionTest extends TestCase
                 'Format nomor ISBN tidak valid. Gunakan ISBN-10 atau ISBN-13 (contoh: 978-602-1234-56-7).',
             );
 
-        $this->assertSame(SubmissionStatus::ApprovedForProcessing, $submission->fresh()->status);
+        $this->assertSame(SubmissionStatus::SubmittedToPerpusnas, $submission->fresh()->status);
         $this->assertNull($submission->fresh()->isbn_number);
     }
 
@@ -324,8 +377,8 @@ class StatusTransitionTest extends TestCase
     {
         $this->actingAsAdmin();
         $owner = $this->applicant();
-        $first = $this->submissionFor($owner, SubmissionStatus::ApprovedForProcessing);
-        $second = $this->submissionFor($owner, SubmissionStatus::ApprovedForProcessing);
+        $first = $this->submissionFor($owner, SubmissionStatus::SubmittedToPerpusnas);
+        $second = $this->submissionFor($owner, SubmissionStatus::SubmittedToPerpusnas);
 
         $this->postJson('/api/v1/admin/submissions/'.$first->id.'/record-isbn', [
             'isbn_number' => '9786021234567',
@@ -345,7 +398,7 @@ class StatusTransitionTest extends TestCase
     public function test_record_isbn_rejects_far_future_assignment_date(): void
     {
         $this->actingAsAdmin();
-        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::ApprovedForProcessing);
+        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::SubmittedToPerpusnas);
 
         $this->postJson('/api/v1/admin/submissions/'.$submission->id.'/record-isbn', [
             'isbn_number' => '9786021234567',
@@ -359,7 +412,7 @@ class StatusTransitionTest extends TestCase
     public function test_record_isbn_stores_normalized_number_and_audit_metadata(): void
     {
         $admin = $this->actingAsAdmin();
-        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::ApprovedForProcessing);
+        $submission = $this->submissionFor($this->applicant(), SubmissionStatus::SubmittedToPerpusnas);
 
         $this->postJson('/api/v1/admin/submissions/'.$submission->id.'/record-isbn', [
             'isbn_number' => '978-602-1234-56-7',

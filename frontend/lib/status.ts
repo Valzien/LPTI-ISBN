@@ -66,6 +66,13 @@ export const STATUS_META: Record<SubmissionStatus, StatusMeta> = {
     editable: false,
     terminal: false,
   },
+  submitted_to_perpusnas: {
+    label: "Diajukan ke Perpusnas",
+    variant: "default",
+    className: "bg-blue-50! text-blue-700!",
+    editable: false,
+    terminal: false,
+  },
   isbn_assigned: {
     label: "ISBN Ditetapkan",
     variant: "default",
@@ -90,6 +97,7 @@ export const STATUS_ORDER: SubmissionStatus[] = [
   "needs_revision",
   "resubmitted",
   "approved_for_processing",
+  "submitted_to_perpusnas",
   "isbn_assigned",
   "rejected",
 ];

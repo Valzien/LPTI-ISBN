@@ -47,7 +47,12 @@ const ALUR_PROSES = [
   {
     judul: "Disetujui untuk Diproses",
     keterangan:
-      "Pengajuan disetujui. Pencatatan nomor ISBN menunggu penetapan nomor yang sah.",
+      "Data dan dokumen sudah sesuai dan siap diajukan admin ke Perpusnas.",
+  },
+  {
+    judul: "Diajukan ke Perpusnas",
+    keterangan:
+      "Pengajuan sudah dikirim ke Perpusnas dan menunggu nomor ISBN ditetapkan.",
   },
   {
     judul: "ISBN Ditetapkan",
@@ -224,7 +229,7 @@ export default async function DashboardPemohonPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ALUR_PROSES.map((langkah, indeks) => (
               <li key={langkah.judul} className="space-y-1">
                 <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">

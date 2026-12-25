@@ -47,6 +47,10 @@ erDiagram
         string edition "nullable"
         string language
         string publication_format
+        string work_type
+        boolean is_public
+        date perpusnas_submitted_at
+        string perpusnas_reference
         text synopsis "nullable"
         integer page_count "nullable"
         string book_size "nullable"
@@ -130,7 +134,9 @@ Per master prompt §7. Index: `email` unique.
 - `submission_number`: format `LPTI-ISBN-<tahun>-<urut 5 digit>`, dibuat sistem saat record dibuat (counter per tahun, aman terhadap race pakai transaksi/lock). **Bukan ISBN.**
 - `status`: default `draft`; Enum `SubmissionStatus` — nilai:
   `draft`, `submitted`, `under_review`, `needs_revision`, `resubmitted`,
-  `approved_for_processing`, `isbn_assigned`, `rejected`.
+  `approved_for_processing`, `submitted_to_perpusnas`, `isbn_assigned`, `rejected`.
+- `work_type` (Enum `WorkType`) & `is_public`: cek kelayakan ISBN; `nullable` hanya untuk pengajuan lama, wajib sebelum diajukan.
+- `perpusnas_submitted_at` & `perpusnas_reference`: diisi admin saat mencatat pengajuan ke Perpusnas.
 - `isbn_number`: `nullable` + `unique`. MySQL unique mengizinkan banyak `NULL`.
 - Index: `user_id`, `status`, `submission_number` (unique), `isbn_number` (unique), `(created_at)`.
 - Relasi: `belongsTo(User)`, `hasMany(SubmissionDocument)`, `hasMany(SubmissionStatusHistory)`.

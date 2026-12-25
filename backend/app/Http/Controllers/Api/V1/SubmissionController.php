@@ -185,7 +185,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Ajukan draft → submitted; 422 bila dokumen wajib belum lengkap.
+     * Ajukan draft → submitted; 422 bila kelayakan/dokumen wajib belum lengkap.
      */
     public function submit(Request $request, BookSubmission $submission): JsonResponse
     {
@@ -200,7 +200,7 @@ class SubmissionController extends Controller
             );
         }
 
-        if ($response = $this->failIfDocumentsMissing($submission)) {
+        if ($response = $this->failIfIncomplete($submission)) {
             return $response;
         }
 
@@ -215,7 +215,7 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Ajukan ulang needs_revision → resubmitted; 422 bila dokumen wajib belum lengkap.
+     * Ajukan ulang needs_revision → resubmitted; 422 bila kelayakan/dokumen wajib belum lengkap.
      */
     public function resubmit(Request $request, BookSubmission $submission): JsonResponse
     {
@@ -230,7 +230,7 @@ class SubmissionController extends Controller
             );
         }
 
-        if ($response = $this->failIfDocumentsMissing($submission)) {
+        if ($response = $this->failIfIncomplete($submission)) {
             return $response;
         }
 
@@ -259,10 +259,19 @@ class SubmissionController extends Controller
     }
 
     /**
-     * Respons 422 bila dokumen wajib belum lengkap; null bila sudah lengkap.
+     * Respons 422 bila kelayakan (pengajuan lama) atau dokumen wajib belum
+     * lengkap; null bila siap diajukan.
      */
-    private function failIfDocumentsMissing(BookSubmission $submission): ?JsonResponse
+    private function failIfIncomplete(BookSubmission $submission): ?JsonResponse
     {
+        if ($submission->work_type === null || ! $submission->is_public) {
+            return $this->failResponse(
+                'Lengkapi dulu jenis karya di Ubah Data Buku sebelum mengajukan.',
+                422,
+                ['work_type' => ['Jenis karya wajib dipilih.']],
+            );
+        }
+
         $missing = $this->documentService->missingRequiredRequirements($submission);
 
         if ($missing->isEmpty()) {

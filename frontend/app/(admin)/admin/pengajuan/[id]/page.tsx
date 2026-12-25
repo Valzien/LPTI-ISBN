@@ -42,6 +42,8 @@ const PESAN_FLAG: Record<string, string> = {
     "Permintaan revisi terkirim — catatan dilihat pemohon pada halaman pengajuannya.",
   disetujui:
     "Pengajuan disetujui untuk diproses — ini belum berarti nomor ISBN resmi terbit.",
+  perpusnas:
+    "Pengajuan ke Perpusnas tercatat dan pemohon sudah diberi tahu.",
   ditolak: "Pengajuan ditolak — alasan tercatat di histori status.",
   isbn: "Nomor ISBN berhasil dicatat pada pengajuan ini.",
 };
@@ -101,6 +103,14 @@ export default async function DetailVerifikasiAdminPage({
   const dataBuku = (
     <>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Baris
+          label="Jenis Karya"
+          value={submission.work_type_label ?? "Belum diisi (pengajuan lama)"}
+        />
+        <Baris
+          label="Disebarluaskan untuk Umum"
+          value={submission.is_public ? "Ya" : null}
+        />
         <Baris label="Penulis Utama" value={submission.main_author} />
         <Baris
           label="Penulis Tambahan"
@@ -125,6 +135,18 @@ export default async function DetailVerifikasiAdminPage({
           value={submission.page_count ? String(submission.page_count) : null}
         />
         <Baris label="Ukuran Buku" value={submission.book_size} />
+        <Baris
+          label="Diajukan ke Perpusnas"
+          value={
+            submission.perpusnas_submitted_at
+              ? formatTanggal(submission.perpusnas_submitted_at)
+              : null
+          }
+        />
+        <Baris
+          label="Nomor Referensi Perpusnas"
+          value={submission.perpusnas_reference}
+        />
         <Baris label="ISBN Dicatat" value={submission.isbn_number} />
         <Baris
           label="Tanggal Penetapan ISBN"

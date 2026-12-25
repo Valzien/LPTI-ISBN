@@ -167,7 +167,10 @@ stateDiagram-v2
     Resubmitted --> UnderReview : start-review (admin)
     UnderReview --> ApprovedForProcessing : approve (admin)
     UnderReview --> Rejected : reject (admin, wajib alasan)
-    ApprovedForProcessing --> IsbnAssigned : record-isbn (admin, manual)
+    ApprovedForProcessing --> SubmittedToPerpusnas : submit-to-perpusnas (admin)
+    SubmittedToPerpusnas --> IsbnAssigned : record-isbn (admin, manual)
+    SubmittedToPerpusnas --> NeedsRevision : request-revision (admin, dikembalikan Perpusnas)
+    SubmittedToPerpusnas --> Rejected : reject (admin, ditolak Perpusnas)
     IsbnAssigned --> [*]
     Rejected --> [*]
 ```
@@ -182,7 +185,9 @@ stateDiagram-v2
 | `under_review` | tolak | `POST /admin/submissions/{id}/reject` | admin / super_admin | `rejected` | alasan wajib (5–2000 karakter) |
 | `needs_revision` | ajukan ulang | `POST /submissions/{id}/resubmit` | pemohon | `resubmitted` | notifikasi ke semua admin |
 | `resubmitted` | mulai verifikasi | `POST /admin/submissions/{id}/start-review` | admin / super_admin | `under_review` | notifikasi ke pemohon |
-| `approved_for_processing` | catat ISBN | `POST /admin/submissions/{id}/record-isbn` | admin / super_admin | `isbn_assigned` | ISBN + tanggal + sumber dicatat |
+| `approved_for_processing` | catat pengajuan ke Perpusnas | `POST /admin/submissions/{id}/submit-to-perpusnas` | admin / super_admin | `submitted_to_perpusnas` | tanggal wajib, nomor referensi opsional; notifikasi ke pemohon |
+| `submitted_to_perpusnas` | minta revisi / tolak | `POST .../request-revision` / `POST .../reject` | admin / super_admin | `needs_revision` / `rejected` | catatan/alasan wajib |
+| `submitted_to_perpusnas` | catat ISBN | `POST /admin/submissions/{id}/record-isbn` | admin / super_admin | `isbn_assigned` | ISBN + tanggal + sumber dicatat |
 | `isbn_assigned`, `rejected` | — | — | — | final | tidak ada transisi keluar |
 
 Setiap transisi divalidasi di `SubmissionStatus::canTransitionTo()` (status asal +
@@ -232,7 +237,7 @@ flowchart LR
 | Pemicu | Penerima |
 |---|---|
 | `submitted`, `resubmitted` | semua pengguna ber-role `admin` dan `super_admin` |
-| `under_review`, `needs_revision`, `approved_for_processing`, `rejected`, `isbn_assigned` | pemohon pemilik pengajuan |
+| `under_review`, `needs_revision`, `approved_for_processing`, `submitted_to_perpusnas`, `rejected`, `isbn_assigned` | pemohon pemilik pengajuan |
 
 Notifikasi disimpan di tabel `notifications` (in-app); email sengaja belum aktif
 (`MAIL_MAILER=log`).

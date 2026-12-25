@@ -87,6 +87,10 @@ class SubmissionStatusChanged extends Notification
                 'Pengajuan ditolak',
                 'Pengajuan "'.$judul.'" ditolak. Alasan: '.($this->note ?? '-'),
             ],
+            SubmissionStatus::SubmittedToPerpusnas => [
+                'Pengajuan dikirim ke Perpusnas',
+                'Pengajuan "'.$judul.'" sudah diajukan ke Perpusnas. Tinggal menunggu nomor ISBN ditetapkan.',
+            ],
             SubmissionStatus::IsbnAssigned => [
                 'Nomor ISBN telah dicatat',
                 'Nomor ISBN '.($this->submission->isbn_number ?? '-').' telah dicatat pada pengajuan "'.$judul.'".',

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 
 import {
   createSubmissionAction,
@@ -27,11 +27,17 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import type { BookSubmission } from "@/lib/types";
+import { alasanTidakLayak, WORK_TYPES } from "@/lib/work-type";
 
 const initialState: SubmissionFormState = { ok: false, message: "" };
 
 /** Opsi format terbitan — backend menerima string bebas maks 255 karakter. */
 const FORMAT_TERBITAN = ["Cetak", "Digital", "Cetak & Digital"] as const;
+
+const UNTUK_UMUM = [
+  { value: "1", label: "Ya, untuk umum" },
+  { value: "0", label: "Tidak, hanya kalangan sendiri" },
+];
 
 interface FieldErrors {
   [key: string]: string[] | undefined;
@@ -66,6 +72,20 @@ export function SubmissionForm({ mode, initial }: SubmissionFormProps) {
   const action = mode === "create" ? createSubmissionAction : updateSubmissionAction;
   const [state, formAction, pending] = useActionState(action, initialState);
 
+  const [jenis, setJenis] = useState(initial?.work_type ?? "");
+  const [untukUmum, setUntukUmum] = useState(
+    initial?.is_public == null ? "" : initial.is_public ? "1" : "0",
+  );
+  const tidakLayak = alasanTidakLayak(jenis, untukUmum);
+
+  // Dikirim manual (bukan <form action>) karena React mengosongkan isian
+  // formulir setelah action selesai, termasuk saat ada isian yang salah.
+  const kirim = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  };
+
   const isEdit = mode === "edit" && initial !== undefined;
 
   return (
@@ -87,8 +107,76 @@ export function SubmissionForm({ mode, initial }: SubmissionFormProps) {
           </Alert>
         ) : null}
 
-        <form action={formAction} className="space-y-4">
+        <form onSubmit={kirim} className="space-y-4">
           {isEdit ? <input type="hidden" name="id" value={initial.id} /> : null}
+
+          <div className="grid items-start gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="work_type">
+                Jenis Karya <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                name="work_type"
+                items={WORK_TYPES}
+                value={jenis || null}
+                onValueChange={(nilai) => setJenis(nilai ?? "")}
+              >
+                <SelectTrigger
+                  id="work_type"
+                  className="w-full"
+                  aria-invalid={
+                    state.fieldErrors?.work_type ? true : undefined
+                  }
+                >
+                  <SelectValue placeholder="Pilih jenis karya" />
+                </SelectTrigger>
+                <SelectContent>
+                  {WORK_TYPES.map((opsi) => (
+                    <SelectItem key={opsi.value} value={opsi.value}>
+                      {opsi.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldError errors={state.fieldErrors} field="work_type" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="is_public">
+                Disebarluaskan untuk Umum? <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                name="is_public"
+                items={UNTUK_UMUM}
+                value={untukUmum || null}
+                onValueChange={(nilai) => setUntukUmum(nilai ?? "")}
+              >
+                <SelectTrigger
+                  id="is_public"
+                  className="w-full"
+                  aria-invalid={
+                    state.fieldErrors?.is_public ? true : undefined
+                  }
+                >
+                  <SelectValue placeholder="Pilih jawaban" />
+                </SelectTrigger>
+                <SelectContent>
+                  {UNTUK_UMUM.map((opsi) => (
+                    <SelectItem key={opsi.value} value={opsi.value}>
+                      {opsi.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldError errors={state.fieldErrors} field="is_public" />
+            </div>
+          </div>
+
+          {tidakLayak ? (
+            <Alert variant="destructive" id="alasan-tidak-layak">
+              <AlertDescription>{tidakLayak}</AlertDescription>
+            </Alert>
+          ) : null}
 
           <div className="space-y-2">
             <Label htmlFor="title">
@@ -311,7 +399,11 @@ export function SubmissionForm({ mode, initial }: SubmissionFormProps) {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="submit" disabled={pending}>
+            <Button
+              type="submit"
+              disabled={pending || tidakLayak !== null}
+              aria-describedby={tidakLayak ? "alasan-tidak-layak" : undefined}
+            >
               {pending
                 ? "Menyimpan..."
                 : isEdit

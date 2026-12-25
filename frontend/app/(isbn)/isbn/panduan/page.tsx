@@ -34,7 +34,7 @@ const LANGKAH = [
   },
   {
     judul: "Pencatatan ISBN",
-    isi: "Setelah disetujui, nomor ISBN yang telah sah ditetapkan dicatat oleh admin.",
+    isi: "Setelah disetujui, pengajuan diteruskan ke Perpusnas. Nomor ISBN yang sah lalu dicatat oleh admin.",
     icon: Stamp,
   },
 ];
@@ -70,6 +70,8 @@ const PENJELASAN_STATUS: Record<SubmissionStatus, string> = {
   resubmitted: "Revisi telah dikirim ulang dan menunggu pemeriksaan.",
   approved_for_processing:
     "Disetujui untuk diproses lebih lanjut (belum berarti ISBN diterbitkan).",
+  submitted_to_perpusnas:
+    "Sudah dikirim ke Perpusnas, menunggu nomor ISBN ditetapkan.",
   isbn_assigned: "Nomor ISBN yang sah telah dicatat oleh admin.",
   rejected: "Pengajuan ditolak beserta alasannya.",
 };

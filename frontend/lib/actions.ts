@@ -347,6 +347,8 @@ async function stateDariError(
  */
 function bacaFieldBuku(formData: FormData): Record<string, string> {
   const fields = [
+    "work_type",
+    "is_public",
     "title",
     "subtitle",
     "main_author",
@@ -376,6 +378,8 @@ function bacaFieldBuku(formData: FormData): Record<string, string> {
 /** Validasi wajib isi minimum yang sama dengan backend — untuk umpan balik cepat. */
 function fieldErrorsBukuWajib(payload: Record<string, string>): FormState | null {
   const wajib: Record<string, string> = {
+    work_type: "Jenis karya wajib dipilih.",
+    is_public: "Pilih apakah buku ini disebarluaskan untuk umum.",
     title: "Judul buku wajib diisi.",
     main_author: "Penulis utama wajib diisi.",
     publisher_name: "Nama penerbit wajib diisi.",
@@ -671,7 +675,7 @@ export async function startReviewAction(
   return { ok: false, message: "" };
 }
 
-/** Server Action admin: minta revisi — catatan wajib (under_review → needs_revision). */
+/** Server Action admin: minta revisi — catatan wajib (→ needs_revision). */
 export async function requestRevisionAction(
   _prevState: AdminFormState | null,
   formData: FormData,
@@ -738,7 +742,57 @@ export async function approveAction(
   return { ok: false, message: "" };
 }
 
-/** Server Action admin: tolak — alasan wajib (under_review → rejected). */
+/**
+ * Server Action admin: catat bahwa pengajuan sudah dikirim ke Perpusnas
+ * (approved_for_processing → submitted_to_perpusnas).
+ */
+export async function submitToPerpusnasAction(
+  _prevState: AdminFormState | null,
+  formData: FormData,
+): Promise<AdminFormState> {
+  await requireAdmin();
+
+  const id = bacaIdPengajuan(formData);
+  const tanggal =
+    formData.get("perpusnas_submitted_at")?.toString().trim() ?? "";
+  const referensi =
+    formData.get("perpusnas_reference")?.toString().trim() ?? "";
+
+  if (id === null) {
+    return { ok: false, message: "ID pengajuan tidak valid." };
+  }
+
+  if (!tanggal) {
+    const pesan = "Tanggal pengajuan ke Perpusnas wajib diisi.";
+
+    return {
+      ok: false,
+      message: pesan,
+      fieldErrors: { perpusnas_submitted_at: [pesan] },
+    };
+  }
+
+  try {
+    await apiFetch(`/api/v1/admin/submissions/${id}/submit-to-perpusnas`, {
+      method: "POST",
+      body: {
+        perpusnas_submitted_at: tanggal,
+        perpusnas_reference: referensi,
+      },
+    });
+
+    redirect(`/admin/pengajuan/${id}?perpusnas=1`);
+  } catch (error) {
+    return await stateDariError(
+      error,
+      "Gagal mencatat pengajuan ke Perpusnas.",
+    );
+  }
+
+  return { ok: false, message: "" };
+}
+
+/** Server Action admin: tolak — alasan wajib (→ rejected). */
 export async function rejectAction(
   _prevState: AdminFormState | null,
   formData: FormData,
@@ -781,7 +835,7 @@ export async function rejectAction(
 
 /**
  * Server Action admin: catat nomor ISBN yang sudah sah ditetapkan pihak
- * berwenang (approved_for_processing → isbn_assigned). Sistem TIDAK PERNAH
+ * berwenang (submitted_to_perpusnas → isbn_assigned). Sistem TIDAK PERNAH
  * menghasilkan nomor ISBN — hanya mencatat nomor yang ada (master prompt §2).
  */
 export async function recordIsbnAction(

@@ -307,6 +307,10 @@ draft ──submit──▶ submitted ──start-review──▶ under_review
                     │                              │
                     │                              ├─approve──▶ approved_for_processing
                     │                              │                     │
+                    │                              │          submit-to-perpusnas
+                    │                              │                     ▼
+                    │                              │          submitted_to_perpusnas
+                    │                              │                     │
                     │                              │              record-isbn
                     │                              │                     ▼
                     │                              │              isbn_assigned (final)
@@ -315,6 +319,8 @@ draft ──submit──▶ submitted ──start-review──▶ under_review
 
 - Pengajuan hanya dapat **diubah/dihapus** pada status `draft` dan
   `needs_revision`.
+- Dari `submitted_to_perpusnas`, admin juga dapat meminta revisi atau menolak
+  bila Perpusnas mengembalikan atau menolak permohonan.
 - `isbn_assigned` dan `rejected` bersifat **final** — tidak ada transisi keluar.
 - Setiap transisi divalidasi di server (satu jalur:
   `SubmissionStatusService`), dicatat pada riwayat status, dan menghasilkan

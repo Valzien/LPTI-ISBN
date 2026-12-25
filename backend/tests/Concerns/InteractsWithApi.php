@@ -83,6 +83,8 @@ trait InteractsWithApi
     protected function validSubmissionPayload(array $overrides = []): array
     {
         return array_merge([
+            'work_type' => 'textbook',
+            'is_public' => true,
             'title' => 'Naskah Uji Sistem',
             'main_author' => 'Penulis Uji',
             'publisher_name' => 'Penerbit Uji',
