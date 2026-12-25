@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\SubmissionStatus;
+use App\Models\SubmissionDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -330,5 +331,39 @@ class DocumentAccessTest extends TestCase
     public function test_document_requirements_require_authentication(): void
     {
         $this->getJson('/api/v1/document-requirements')->assertUnauthorized();
+    }
+
+    public function test_documents_use_the_configured_disk(): void
+    {
+        config(['documents.disk' => 's3']);
+        Storage::fake('s3');
+        Storage::fake('local');
+
+        $owner = $this->actingAsApplicant();
+        $submission = $this->submissionFor($owner, SubmissionStatus::Draft);
+        $requirement = $this->pdfRequirement();
+
+        $id = $this->postJson('/api/v1/submissions/'.$submission->id.'/documents', [
+            'document_requirement_id' => $requirement->id,
+            'file' => UploadedFile::fake()->create('ktp.pdf', 10, 'application/pdf'),
+        ])->assertCreated()->json('data.id');
+
+        $path = SubmissionDocument::query()->findOrFail($id)->stored_path;
+        Storage::disk('s3')->assertExists($path);
+        Storage::disk('local')->assertMissing($path);
+
+        $this->get('/api/v1/documents/'.$id.'/preview')->assertOk();
+        $this->deleteJson('/api/v1/submissions/'.$submission->id.'/documents/'.$id)->assertNoContent();
+        Storage::disk('s3')->assertMissing($path);
+    }
+
+    public function test_storage_check_reports_success_and_failure(): void
+    {
+        Storage::fake('local');
+        $this->artisan('documents:check')->assertSuccessful();
+        $this->assertSame([], Storage::disk('local')->allFiles());
+
+        config(['documents.disk' => 'tidak-ada']);
+        $this->artisan('documents:check')->assertFailed();
     }
 }

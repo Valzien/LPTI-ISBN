@@ -400,6 +400,11 @@ neon deploy           # terapkan policy + refresh .env.local
    | `QUEUE_CONNECTION` | `database` |
    | `CACHE_STORE` | `database` |
    | `FILESYSTEM_DISK` | `local` |
+   | `DOCUMENT_DISK` | `s3` agar dokumen pemohon tidak hilang (lihat catatan penyimpanan) |
+   | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | kunci yang hanya berlaku untuk bucket ini |
+   | `AWS_DEFAULT_REGION` / `AWS_BUCKET` | region dan nama bucket |
+   | `AWS_ENDPOINT` | mis. `https://s3.<region>.backblazeb2.com` |
+   | `AWS_USE_PATH_STYLE_ENDPOINT` | `true` |
    | `MAIL_MAILER` | `log` |
    | `DB_CONNECTION` | `pgsql` |
    | `DB_HOST` | host Neon (`ep-xxx.aws.neon.tech`) |
@@ -438,7 +443,10 @@ neon deploy           # terapkan policy + refresh .env.local
 5. **Catatan penyimpanan**: container Render bersifat **ephemeral** —
    dokumen terunggah di `storage/app/private` dan cover toko di
    `storage/app/public` **hilang** saat redeploy/restart pada instance gratis.
-   Untuk persistensi: instance berbayar + **Persistent Disk** dengan mount path
+   Untuk dokumen, isi `DOCUMENT_DISK=s3` + `AWS_*` ke bucket **privat** pada
+   layanan kompatibel S3. Log boot menampilkan hasil `documents:check`.
+   Dokumen lama di disk `local` tidak ikut pindah.
+   Alternatifnya: instance berbayar + **Persistent Disk** dengan mount path
    `/app/storage/app/private` (entrypoint membuat ulang direktori bila mount
    mengosongkan path tersebut), dan untuk cover produksi gunakan **object
    storage** (`STORE_COVER_DISK=s3` + kredensial `AWS_*` yang kompatibel S3/R2)

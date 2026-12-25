@@ -8,9 +8,9 @@ use App\Http\Requests\Admin\ReviewDocumentRequest;
 use App\Http\Resources\SubmissionDocumentResource;
 use App\Models\SubmissionDocument;
 use App\Services\AuditLogger;
+use App\Services\SubmissionDocumentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -22,9 +22,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class AdminDocumentController extends Controller
 {
     use ApiResponse;
-
-    /** Disk privat yang sama dengan SubmissionDocumentService. */
-    private const DISK = 'local';
 
     /**
      * Set hasil pemeriksaan satu dokumen (review_status + catatan admin).
@@ -50,7 +47,7 @@ class AdminDocumentController extends Controller
      */
     public function download(Request $request, SubmissionDocument $document): JsonResponse|StreamedResponse
     {
-        $disk = Storage::disk(self::DISK);
+        $disk = SubmissionDocumentService::disk();
 
         if (! $disk->exists($document->stored_path)) {
             return $this->failResponse('Berkas dokumen tidak ditemukan di penyimpanan.', 404);
