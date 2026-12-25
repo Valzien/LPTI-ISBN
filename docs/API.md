@@ -152,6 +152,10 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 > tunggal yang sama dengan pencatatan audit, sehingga tidak ada jalur
 > perubahan status yang melewatkan notifikasi.
 
+> **Pemeriksaan dokumen** — `request-revision`, `approve`, dan `reject` membalas
+> 422 (`errors.documents`) selama masih ada dokumen berstatus `pending`.
+> `approve` juga 422 bila dokumen wajib belum ada atau ditolak tanpa pengganti.
+
 > **Aturan transisi** semua endpoint `…/submit|resubmit|start-review|
 > request-revision|approve|reject|record-isbn` divalidasi oleh peta transisi
 > tunggal di backend (lihat [`ANALISIS.md` §4](ANALISIS.md)); pelanggaran

@@ -1,9 +1,8 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Check, Download, X } from "lucide-react";
 import { useActionState } from "react";
 
-import { ADMIN_SELECT_CLASS } from "@/components/admin/admin-ui";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,17 +25,13 @@ const WARNA_REVIEW: Record<DocumentReviewStatus, string> = {
   rejected: "border-transparent bg-destructive/10 text-destructive",
 };
 
-const OPSI_REVIEW: { value: DocumentReviewStatus; label: string }[] = [
-  { value: "pending", label: "Menunggu Pemeriksaan" },
-  { value: "approved", label: "Disetujui" },
-  { value: "rejected", label: "Ditolak" },
-];
-
 const kosong: AdminFormState = { ok: false, message: "" };
 
 interface DocumentReviewCardProps {
   document: SubmissionDocument;
   submissionId: number;
+  /** Form hasil pemeriksaan hanya tampil saat status Dalam Verifikasi. */
+  bisaDiperiksa: boolean;
 }
 
 /**
@@ -50,6 +45,7 @@ interface DocumentReviewCardProps {
 export function DocumentReviewCard({
   document,
   submissionId,
+  bisaDiperiksa,
 }: DocumentReviewCardProps) {
   const [state, formAction, pending] = useActionState(
     reviewDocumentAction,
@@ -80,7 +76,7 @@ export function DocumentReviewCard({
             — {formatTanggalPendek(document.created_at)}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant="outline"
             className={WARNA_REVIEW[document.review_status]}
@@ -104,38 +100,26 @@ export function DocumentReviewCard({
         </div>
       </div>
 
-      <div className="mt-3">
-        {state.message ? (
-          <Alert
-            variant={state.ok ? "default" : "destructive"}
-            className="mb-3"
-          >
-            <AlertDescription>{state.message}</AlertDescription>
-          </Alert>
-        ) : null}
+      {!bisaDiperiksa && document.admin_note ? (
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Catatan: {document.admin_note}
+        </p>
+      ) : null}
 
-        <form action={formAction} className="space-y-3">
-          <input type="hidden" name="submission_id" value={submissionId} />
-          <input type="hidden" name="document_id" value={document.id} />
+      {bisaDiperiksa ? (
+        <div className="mt-3">
+          {state.message ? (
+            <Alert
+              variant={state.ok ? "default" : "destructive"}
+              className="mb-3"
+            >
+              <AlertDescription>{state.message}</AlertDescription>
+            </Alert>
+          ) : null}
 
-          <div className="grid gap-3 sm:grid-cols-[12rem_1fr] sm:items-start">
-            <div className="space-y-1">
-              <Label htmlFor={`review-${document.id}`}>
-                Hasil pemeriksaan
-              </Label>
-              <select
-                id={`review-${document.id}`}
-                name="review_status"
-                defaultValue={document.review_status}
-                className={ADMIN_SELECT_CLASS}
-              >
-                {OPSI_REVIEW.map((op) => (
-                  <option key={op.value} value={op.value}>
-                    {op.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <form action={formAction} className="space-y-3">
+            <input type="hidden" name="submission_id" value={submissionId} />
+            <input type="hidden" name="document_id" value={document.id} />
 
             <div className="space-y-1">
               <Label htmlFor={`note-${document.id}`}>Catatan admin</Label>
@@ -144,20 +128,41 @@ export function DocumentReviewCard({
                 name="admin_note"
                 rows={2}
                 defaultValue={document.admin_note ?? ""}
-                placeholder="Catatan untuk pemohon (opsional)."
+                placeholder="Kalau ditolak, tulis apa yang perlu diperbaiki pemohon."
                 aria-invalid={catatanError ? true : undefined}
               />
               {catatanError ? (
                 <p className="text-destructive text-xs">{catatanError}</p>
               ) : null}
             </div>
-          </div>
 
-          <Button type="submit" size="sm" disabled={pending}>
-            {pending ? "Menyimpan..." : "Simpan hasil"}
-          </Button>
-        </form>
-      </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="submit"
+                name="review_status"
+                value="approved"
+                size="sm"
+                disabled={pending}
+              >
+                <Check />
+                Dokumen sesuai
+              </Button>
+              <Button
+                type="submit"
+                name="review_status"
+                value="rejected"
+                size="sm"
+                variant="outline"
+                className="text-destructive"
+                disabled={pending}
+              >
+                <X />
+                Tolak dokumen
+              </Button>
+            </div>
+          </form>
+        </div>
+      ) : null}
     </article>
   );
 }

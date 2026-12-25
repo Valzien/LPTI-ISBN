@@ -55,6 +55,10 @@ function InfoStatus({ judul, teks }: { judul: string; teks: string }) {
 interface VerificationPanelProps {
   submissionId: number;
   status: SubmissionStatus;
+  /** Alasan persetujuan belum bisa dilakukan; null bila boleh. */
+  alasanBelumSetuju?: string | null;
+  /** Isi awal catatan revisi, dirangkum dari dokumen yang ditolak. */
+  catatanAwal?: string;
 }
 
 /**
@@ -67,6 +71,8 @@ interface VerificationPanelProps {
 export function VerificationPanel({
   submissionId,
   status,
+  alasanBelumSetuju = null,
+  catatanAwal = "",
 }: VerificationPanelProps) {
   const [stMulai, actMulai, pendMulai] = useActionState(
     startReviewAction,
@@ -116,6 +122,7 @@ export function VerificationPanel({
                 id="note"
                 name="note"
                 rows={3}
+                defaultValue={catatanAwal}
                 placeholder="Contoh: Sinopsis perlu dilengkapi dan halaman sampul wajib diganti."
                 aria-invalid={pesanField(stRevisi, "note") ? true : undefined}
               />
@@ -147,7 +154,16 @@ export function VerificationPanel({
           <PesanGagal state={stSetuju} />
           <form action={actSetuju}>
             <input type="hidden" name="id" value={submissionId} />
-            <Button type="submit" disabled={pendSetuju}>
+            {alasanBelumSetuju ? (
+              <p id="alasan-setuju" className="mb-3 text-sm text-muted-foreground">
+                {alasanBelumSetuju}
+              </p>
+            ) : null}
+            <Button
+              type="submit"
+              disabled={pendSetuju || alasanBelumSetuju !== null}
+              aria-describedby={alasanBelumSetuju ? "alasan-setuju" : undefined}
+            >
               {pendSetuju ? "Mengirim..." : "Setujui untuk diproses"}
             </Button>
           </form>

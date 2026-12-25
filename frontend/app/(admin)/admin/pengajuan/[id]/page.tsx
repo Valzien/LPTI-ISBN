@@ -7,6 +7,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { DocumentReviewCard } from "@/components/admin/document-review-card";
 import { VerificationPanel } from "@/components/admin/verification-panel";
+import { VerificationWizard } from "@/components/admin/verification-wizard";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import { HistoryTimeline } from "@/components/submission/history-timeline";
 import { apiFetch, ApiError } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { formatTanggal } from "@/lib/format";
-import type { BookSubmission } from "@/lib/types";
+import type { BookSubmission, DocumentRequirement } from "@/lib/types";
 
 export const metadata = { title: "Detail Verifikasi" };
 
@@ -68,11 +69,18 @@ export default async function DetailVerifikasiAdminPage({
   const flag = Object.keys(PESAN_FLAG).find((key) => sp[key] === "1");
 
   let submission: BookSubmission;
+  let requirements: DocumentRequirement[] = [];
 
   try {
     submission = await apiFetch<BookSubmission>(
       `/api/v1/admin/submissions/${id}`,
     );
+
+    if (submission.status === "under_review") {
+      requirements = await apiFetch<DocumentRequirement[]>(
+        "/api/v1/document-requirements",
+      );
+    }
   } catch (error) {
     // Pengajuan tidak ada — tampilan 404 (admin boleh melihat semua
     // pengajuan yang valid, jadi hanya 404 nyata yang di-surface).
@@ -86,6 +94,83 @@ export default async function DetailVerifikasiAdminPage({
   const documents = submission.documents ?? [];
   const histories = submission.status_histories ?? [];
   const pemohon = submission.user ?? null;
+
+  const dataBuku = (
+    <>
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Baris label="Penulis Utama" value={submission.main_author} />
+        <Baris
+          label="Penulis Tambahan"
+          value={submission.additional_authors}
+        />
+        <Baris label="Penerbit" value={submission.publisher_name} />
+        <Baris label="Bahasa" value={submission.language} />
+        <Baris label="Format Terbitan" value={submission.publication_format} />
+        <Baris
+          label="Tahun Terbit Terencana"
+          value={
+            submission.planned_publication_year
+              ? String(submission.planned_publication_year)
+              : null
+          }
+        />
+        <Baris label="Edisi" value={submission.edition} />
+        <Baris label="Editor" value={submission.editor} />
+        <Baris label="Penerjemah" value={submission.translator} />
+        <Baris
+          label="Jumlah Halaman"
+          value={submission.page_count ? String(submission.page_count) : null}
+        />
+        <Baris label="Ukuran Buku" value={submission.book_size} />
+        <Baris label="ISBN Dicatat" value={submission.isbn_number} />
+        <Baris
+          label="Tanggal Penetapan ISBN"
+          value={
+            submission.isbn_assigned_at
+              ? formatTanggal(submission.isbn_assigned_at)
+              : null
+          }
+        />
+        <Baris label="Sumber ISBN" value={submission.isbn_source_note} />
+      </dl>
+
+      {submission.synopsis ? (
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="text-xs font-medium text-muted-foreground">
+            Sinopsis
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
+            {submission.synopsis}
+          </p>
+        </div>
+      ) : null}
+
+      {submission.notes ? (
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="text-xs font-medium text-muted-foreground">
+            Catatan untuk verifikator
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
+            {submission.notes}
+          </p>
+        </div>
+      ) : null}
+    </>
+  );
+
+  const profilPemohon = (
+    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Baris label="Nama" value={pemohon?.name ?? null} />
+      <Baris label="Email" value={pemohon?.email ?? null} />
+      <Baris label="Telepon" value={pemohon?.phone ?? null} />
+      <Baris
+        label="Jenis Pemohon"
+        value={pemohon?.applicant_type_label ?? null}
+      />
+      <Baris label="Nama Penerbit" value={pemohon?.publisher_name ?? null} />
+      <Baris label="Alamat" value={pemohon?.address ?? null} />
+    </dl>
+  );
 
   return (
     <div className="space-y-6">
@@ -119,109 +204,53 @@ export default async function DetailVerifikasiAdminPage({
         </Alert>
       ) : null}
 
-      <VerificationPanel
-        submissionId={submission.id}
-        status={submission.status}
-      />
-
-      <Panel title="Data buku">
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Baris label="Penulis Utama" value={submission.main_author} />
-          <Baris
-            label="Penulis Tambahan"
-            value={submission.additional_authors}
+      {submission.status === "under_review" ? (
+        <VerificationWizard
+          submissionId={submission.id}
+          dataBuku={dataBuku}
+          profilPemohon={profilPemohon}
+          requirements={requirements}
+          documents={documents}
+        />
+      ) : (
+        <>
+          <VerificationPanel
+            submissionId={submission.id}
+            status={submission.status}
           />
-          <Baris label="Penerbit" value={submission.publisher_name} />
-          <Baris label="Bahasa" value={submission.language} />
-          <Baris label="Format Terbitan" value={submission.publication_format} />
-          <Baris
-            label="Tahun Terbit Terencana"
-            value={
-              submission.planned_publication_year
-                ? String(submission.planned_publication_year)
-                : null
-            }
-          />
-          <Baris label="Edisi" value={submission.edition} />
-          <Baris label="Editor" value={submission.editor} />
-          <Baris label="Penerjemah" value={submission.translator} />
-          <Baris
-            label="Jumlah Halaman"
-            value={submission.page_count ? String(submission.page_count) : null}
-          />
-          <Baris label="Ukuran Buku" value={submission.book_size} />
-          <Baris label="ISBN Dicatat" value={submission.isbn_number} />
-          <Baris
-            label="Tanggal Penetapan ISBN"
-            value={
-              submission.isbn_assigned_at
-                ? formatTanggal(submission.isbn_assigned_at)
-                : null
-            }
-          />
-          <Baris label="Sumber ISBN" value={submission.isbn_source_note} />
-        </dl>
 
-        {submission.synopsis ? (
-          <div className="mt-5 border-t border-border pt-4">
-            <p className="text-xs font-medium text-muted-foreground">
-              Sinopsis
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
-              {submission.synopsis}
-            </p>
-          </div>
-        ) : null}
+          <Panel title="Data buku">{dataBuku}</Panel>
 
-        {submission.notes ? (
-          <div className="mt-5 border-t border-border pt-4">
-            <p className="text-xs font-medium text-muted-foreground">
-              Catatan untuk verifikator
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">
-              {submission.notes}
-            </p>
-          </div>
-        ) : null}
-      </Panel>
+          <Panel
+            title="Profil pemohon"
+            description="Data akun pemohon pengajuan ini."
+          >
+            {profilPemohon}
+          </Panel>
 
-      <Panel
-        title="Profil pemohon"
-        description="Data akun pemohon pengajuan ini."
-      >
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Baris label="Nama" value={pemohon?.name ?? null} />
-          <Baris label="Email" value={pemohon?.email ?? null} />
-          <Baris label="Telepon" value={pemohon?.phone ?? null} />
-          <Baris
-            label="Jenis Pemohon"
-            value={pemohon?.applicant_type_label ?? null}
-          />
-          <Baris label="Nama Penerbit" value={pemohon?.publisher_name ?? null} />
-          <Baris label="Alamat" value={pemohon?.address ?? null} />
-        </dl>
-      </Panel>
-
-      <Panel
-        title="Dokumen persyaratan"
-        description="Unduhan dokumen bersifat privat dan tercatat dalam log audit. Hasil pemeriksaan per dokumen terlihat oleh pemohon."
-      >
-        {documents.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Belum ada dokumen yang diunggah untuk pengajuan ini.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {documents.map((doc) => (
-              <DocumentReviewCard
-                key={doc.id}
-                document={doc}
-                submissionId={submission.id}
-              />
-            ))}
-          </div>
-        )}
-      </Panel>
+          <Panel
+            title="Dokumen persyaratan"
+            description="Unduhan dokumen bersifat privat dan tercatat dalam log audit. Hasil pemeriksaan diisi saat verifikasi berjalan."
+          >
+            {documents.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                Belum ada dokumen yang diunggah untuk pengajuan ini.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {documents.map((doc) => (
+                  <DocumentReviewCard
+                    key={doc.id}
+                    document={doc}
+                    submissionId={submission.id}
+                    bisaDiperiksa={false}
+                  />
+                ))}
+              </div>
+            )}
+          </Panel>
+        </>
+      )}
 
       <Panel
         title="Histori status"
