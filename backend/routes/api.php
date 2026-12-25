@@ -44,7 +44,7 @@ Route::prefix('v1')->group(function () {
     | Keranjang & checkout boleh diakses tamu. Keranjang tamu memakai header
     | X-Cart-Token; pesanan tamu memakai access_token pada query/header.
     */
-    Route::prefix('store')->group(function () {
+    Route::prefix('store')->middleware('store.enabled')->group(function () {
         Route::get('products', [StoreProductController::class, 'index']);
         Route::get('products/{slug}', [StoreProductController::class, 'show']);
         Route::get('categories', [StoreCategoryController::class, 'index']);
@@ -74,7 +74,7 @@ Route::prefix('v1')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
 
         // Riwayat pesanan toko milik akun yang login.
-        Route::get('store/orders', [StoreOrderController::class, 'index']);
+        Route::get('store/orders', [StoreOrderController::class, 'index'])->middleware('store.enabled');
 
         // Pengajuan & dokumen (docs/API.md §3.2 — Tahap 5).
         Route::get('document-requirements', [DocumentRequirementController::class, 'index']);
@@ -125,7 +125,7 @@ Route::prefix('v1')->group(function () {
             // ---------------------------------------------------------------
             // Toko Unpam Press — kelola katalog, pesanan, ongkir, laporan.
             // ---------------------------------------------------------------
-            Route::prefix('store')->group(function () {
+            Route::prefix('store')->middleware('store.enabled')->group(function () {
                 Route::get('dashboard', [AdminStoreDashboardController::class, 'index']);
 
                 Route::get('products', [AdminStoreProductController::class, 'index']);

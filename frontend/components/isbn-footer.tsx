@@ -4,7 +4,7 @@ import { IsbnMark } from "@/components/isbn-mark";
 import { getCurrentUser } from "@/lib/session";
 
 const NAVIGASI = [
-  { href: "/isbn", label: "Beranda" },
+  { href: "/", label: "Beranda" },
   { href: "/isbn/panduan", label: "Alur & persyaratan" },
   { href: "/isbn/dashboard", label: "Status pengajuan" },
 ];
@@ -16,7 +16,7 @@ export async function IsbnFooter() {
 
   const navigasi = isAdmin
     ? [
-        { href: "/isbn", label: "Beranda" },
+        { href: "/", label: "Beranda" },
         { href: "/isbn/panduan", label: "Alur & persyaratan" },
         { href: "/admin/pengajuan", label: "Pemantauan pengajuan" },
       ]
@@ -103,12 +103,6 @@ export async function IsbnFooter() {
           <p className="text-xs text-muted-foreground">
             © 2026 LPTI-ISBN. Data pemohon dan dokumen hanya diakses admin.
           </p>
-          <Link
-            href="/toko"
-            className="inline-flex min-h-9 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Toko Unpam Press ↗
-          </Link>
         </div>
       </div>
     </footer>

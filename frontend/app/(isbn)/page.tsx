@@ -16,7 +16,6 @@ import { STATUS_META, STATUS_ORDER } from "@/lib/status";
 import type { SubmissionStatus } from "@/lib/types";
 
 export const metadata = {
-  title: "Layanan ISBN",
   description:
     "Ajukan ISBN, unggah dokumen persyaratan, dan pantau verifikasi dalam satu alur yang jelas.",
 };

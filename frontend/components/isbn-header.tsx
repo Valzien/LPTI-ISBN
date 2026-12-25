@@ -7,19 +7,19 @@ import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/session";
 
 const ISBN_NAV = [
-  { href: "/isbn", label: "Beranda", exact: true },
+  { href: "/", label: "Beranda", exact: true },
   { href: "/isbn/panduan", label: "Alur & persyaratan" },
   { href: "/isbn/dashboard", label: "Status" },
 ];
 
-/** Header area Layanan ISBN — tanpa keranjang, katalog, atau menu toko. */
+/** Header area Layanan ISBN — navigasi publik. */
 export async function IsbnHeader() {
   const user = await getCurrentUser();
   const isAdmin = user?.role === "admin" || user?.role === "super_admin";
 
   const nav = isAdmin
     ? [
-        { href: "/isbn", label: "Beranda", exact: true },
+        { href: "/", label: "Beranda", exact: true },
         { href: "/isbn/panduan", label: "Alur & persyaratan" },
         { href: "/admin/pengajuan", label: "Pengajuan" },
       ]
@@ -42,7 +42,7 @@ export async function IsbnHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-sheet/95 backdrop-blur supports-[backdrop-filter]:bg-sheet/80">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4">
         <Link
-          href="/isbn"
+          href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sheet"
           aria-label="LPTI-ISBN, beranda layanan ISBN"
         >

@@ -72,7 +72,7 @@ Laravel 13 sebagai REST API dan Next.js 16 sebagai antarmuka web.
 - Seluruh kemampuan admin, ditambah kelola akun pengguna (buat/ubah/hapus).
 
 **Toko Buku Unpam Press (Tahap 10–14)**
-- Landing dua pilar: pendaftaran ISBN + toko buku; katalog publik dengan
+- Web terpisah di `frontend-toko/`; katalog publik dengan
   pencarian, kategori, urutan harga, dan paginasi.
 - Keranjang tamu (cookie httpOnly) maupun akun; checkout tamu tanpa daftar.
 - Pembayaran **transfer manual** + unggah bukti; verifikasi/tolak oleh admin.
@@ -91,7 +91,8 @@ Laravel 13 sebagai REST API dan Next.js 16 sebagai antarmuka web.
 
 | Direktori | Isi | Stack |
 |---|---|---|
-| `frontend/` | Antarmuka web | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui |
+| `frontend/` | Web layanan ISBN + admin ISBN | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui |
+| `frontend-toko/` | Web toko Unpam Press + admin toko (**ditunda**, API toko mati lewat `STORE_ENABLED`) | sama dengan `frontend/` |
 | `backend/` | REST API `/api/v1` | Laravel 13 · Sanctum · Eloquent · PostgreSQL (Neon) — MySQL 8 tetap didukung |
 | `docs/` | Dokumentasi desain, kontrak, deployment | Markdown · Mermaid |
 
@@ -121,17 +122,15 @@ Ekstensi PHP yang dibutuhkan: `pdo_mysql` atau `pdo_pgsql` (sesuai driver),
 
 ```text
 LPTI_ISBN/
-├── frontend/                     # Next.js App Router
-│   ├── app/                      # Route groups: (publik), (pemohon), (admin)
-│   │   └── api/auth/             # Route Handler BFF (login, logout, sesi, proxy)
-│   ├── components/               # UI, layout, komponen bersama
-│   ├── features/                 # auth, submissions, documents, admin
+├── frontend/                     # Web ISBN (Next.js App Router)
+│   ├── app/                      # Route groups: (isbn), (isbn-area), (auth), (admin)
+│   │   └── api/                  # Route Handler BFF (sesi, dokumen, CSV)
+│   ├── components/               # UI, layout, komponen per area
 │   ├── lib/                      # api.ts (BFF), auth.ts (guard), actions.ts (Server Actions)
-│   ├── schemas/                  # Skema validasi Zod
-│   ├── types/                    # Tipe TypeScript
 │   ├── proxy.ts                  # Pemeriksaan cookie optimistis (proteksi route awal)
 │   ├── next.config.ts            # Header keamanan
 │   └── .env.example
+├── frontend-toko/                # Web toko Unpam Press (Next.js, berdiri sendiri)
 ├── backend/                      # Laravel 13 REST API
 │   ├── app/
 │   │   ├── Enums/                # SubmissionStatus, UserRole
@@ -142,9 +141,9 @@ LPTI_ISBN/
 │   ├── database/
 │   │   ├── migrations/
 │   │   └── seeders/              # UserSeeder, BookSubmissionSeeder, DocumentRequirementSeeder
-│   ├── routes/api.php            # 44 endpoint di bawah /api/v1
+│   ├── routes/api.php            # Endpoint di bawah /api/v1
 │   ├── storage/app/private/      # Dokumen pemohon (PRIVAT — jangan diekspos)
-│   ├── tests/                    # 160 test (Feature + Unit)
+│   ├── tests/                    # Feature test
 │   └── .env.example
 ├── docs/
 │   ├── ANALISIS.md               # Tahap 1: kebutuhan, asumsi, arsitektur, alur status
@@ -235,6 +234,17 @@ cd D:\LPTI_ISBN\frontend; npm run dev
 
 Buka <http://localhost:3000>.
 
+### 4. Web toko (opsional, sedang ditunda)
+
+Set `STORE_ENABLED=true` di `backend/.env`, lalu:
+
+```powershell
+cd D:\LPTI_ISBN\frontend-toko
+npm install
+Copy-Item .env.example .env.local
+npm run dev -- -p 3001                # http://localhost:3001
+```
+
 ---
 
 ## Akun demo
@@ -321,7 +331,7 @@ draft ──submit──▶ submitted ──start-review──▶ under_review
 ```powershell
 cd D:\LPTI_ISBN\backend
 
-# Seluruh suite (160 test, 816 assertion; SQLite in-memory)
+# Seluruh suite (SQLite in-memory)
 php artisan test --compact
 
 # Satu berkas atau satu test

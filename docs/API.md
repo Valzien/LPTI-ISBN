@@ -197,6 +197,8 @@ Bearer token Sanctum; tamu memakai header `X-Cart-Token` (keranjang) dan
 
 ### 6.1 Publik & pembeli
 
+Semua endpoint toko (publik dan admin) membalas **404** selama `STORE_ENABLED=false`.
+
 | Method | Path | Keterangan |
 |---|---|---|
 | GET | `/store/products` | Katalog aktif. Filter: `q`, `category` (slug), `sort` (`newest`, `price_asc`, `price_desc`, `title`), `price_min`, `price_max`, `featured`, `page`, `per_page`. |

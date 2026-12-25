@@ -3,7 +3,6 @@ import { StoreHeader } from "@/components/store-header";
 
 /**
  * Layout Toko Unpam Press.
- * Header, navigasi, dan footer milik toko saja — tanpa menu pengajuan ISBN.
  */
 export default function TokoLayout({
   children,

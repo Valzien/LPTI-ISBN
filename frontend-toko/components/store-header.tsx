@@ -14,7 +14,7 @@ const STORE_NAV = [
   { href: "/toko/lacak", label: "Lacak pesanan" },
 ];
 
-/** Header Toko Unpam Press — keranjang dan akun milik toko, tanpa menu ISBN. */
+/** Header Toko Unpam Press — keranjang dan akun milik toko. */
 export async function StoreHeader() {
   const [user, cart] = await Promise.all([
     getCurrentUser(),

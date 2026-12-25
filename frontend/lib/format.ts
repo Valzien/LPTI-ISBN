@@ -57,21 +57,6 @@ export function formatUkuranFile(bytes: number): string {
   return `${(kilobyte / 1024).toFixed(1)} MB`;
 }
 
-const rupiahFormatter = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
-
-/** Format uang rupiah, contoh: "Rp80.000". */
-export function formatRupiah(nilai: number | null | undefined): string {
-  if (nilai === null || nilai === undefined || Number.isNaN(nilai)) {
-    return "—";
-  }
-
-  return rupiahFormatter.format(nilai).replace(/\u00a0/g, "");
-}
-
 const waktuFormatter = new Intl.DateTimeFormat("id-ID", {
   day: "2-digit",
   month: "short",

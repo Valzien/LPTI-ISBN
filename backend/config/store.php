@@ -4,6 +4,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Saklar modul toko
+    |--------------------------------------------------------------------------
+    |
+    | Selama false, semua endpoint /store dan /admin/store membalas 404.
+    | Tabel dan data tidak disentuh. Nyalakan saat web toko siap dirilis.
+    |
+    */
+
+    'enabled' => (bool) env('STORE_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Informasi pembayaran & kontak toko
     |--------------------------------------------------------------------------
     |
