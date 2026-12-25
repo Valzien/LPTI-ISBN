@@ -7,22 +7,26 @@ use App\Models\BookSubmission;
 use App\Models\DocumentRequirement;
 use App\Models\SubmissionDocument;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
- * Penyimpanan dokumen pengajuan pada disk PRIVAT (storage/app/private).
+ * Penyimpanan dokumen pengajuan pada disk PRIVAT (config/documents.php).
  *
  * Berkas tidak pernah diekspos ke publik — hanya dapat diakses lewat
  * endpoint terotorisasi (docs/API.md §3.2 preview).
  */
 class SubmissionDocumentService
 {
-    /** Disk privat Laravel; sesuaikan bila kelak memakai S3 (Tahap 9). */
-    private const DISK = 'local';
+    /** Disk privat tempat dokumen disimpan (config/documents.php). */
+    public static function disk(): FilesystemAdapter
+    {
+        return Storage::disk((string) config('documents.disk'));
+    }
 
     /**
      * Persyaratan aktif berstatus WAJIB yang belum terpenuhi pada pengajuan ini.
@@ -56,10 +60,10 @@ class SubmissionDocumentService
         DocumentRequirement $requirement,
         User $uploader,
     ): SubmissionDocument {
-        $path = $file->store(sprintf('submissions/%d', $submission->id), self::DISK);
+        $path = self::disk()->putFile(sprintf('submissions/%d', $submission->id), $file);
 
         if ($path === false) {
-            throw new RuntimeException('Berkas gagal disimpan. Silakan coba lagi.');
+            throw new ServiceUnavailableHttpException(message: 'Berkas gagal disimpan. Silakan coba lagi sebentar lagi.');
         }
 
         // Kolom foreign key diisi eksplisit (konvensi model: tidak mass-assignable).
@@ -84,7 +88,7 @@ class SubmissionDocumentService
      */
     public function delete(SubmissionDocument $document): void
     {
-        Storage::disk(self::DISK)->delete($document->stored_path);
+        self::disk()->delete($document->stored_path);
 
         $document->delete();
     }
@@ -98,7 +102,7 @@ class SubmissionDocumentService
     public function deleteFilesFor(BookSubmission $submission): int
     {
         $deleted = 0;
-        $disk = Storage::disk(self::DISK);
+        $disk = self::disk();
 
         foreach ($submission->documents()->pluck('stored_path') as $path) {
             if ($disk->delete($path)) {

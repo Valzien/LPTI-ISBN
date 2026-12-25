@@ -15,7 +15,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -27,9 +26,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class SubmissionDocumentController extends Controller
 {
     use ApiResponse;
-
-    /** Disk privat yang sama dengan yang dipakai SubmissionDocumentService. */
-    private const DISK = 'local';
 
     public function __construct(
         private readonly SubmissionDocumentService $documentService,
@@ -103,7 +99,7 @@ class SubmissionDocumentController extends Controller
     {
         abort_unless($document->submission->user_id === $request->user()->id, 404);
 
-        $disk = Storage::disk(self::DISK);
+        $disk = SubmissionDocumentService::disk();
 
         if (! $disk->exists($document->stored_path)) {
             return $this->failResponse('Berkas dokumen tidak ditemukan di penyimpanan.', 404);

@@ -60,6 +60,9 @@ fi
 # Tandai pesanan toko yang lewat batas bayar sebagai kedaluwarsa + balik stok.
 php artisan store:expire-orders
 
+# Uji penyimpanan dokumen; hasilnya terlihat di log dan tidak menghentikan boot.
+php artisan documents:check || true
+
 # Worker antrean ringan di latar belakang. Notifikasi in-app tersimpan langsung
 # ke database; worker disiapkan agar tugas antrean tidak menumpuk bila fitur
 # berbasis tugas ditambahkan kelak (lihat docs/DEPLOYMENT.md §2.5).
