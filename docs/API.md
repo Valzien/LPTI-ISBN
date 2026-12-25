@@ -86,8 +86,8 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 | `POST /logout` | auth | Cabut token aktif |
 | `GET /me` | auth | Profil user aktif |
 | `PUT /me` | auth | Update profil (nama, telepon, alamat, dsb.; role tidak bisa diubah sendiri) |
-| `POST /forgot-password` | publik | Kirim reset link (opsional, butuh SMTP); rate limited |
-| `POST /reset-password` | publik | Body: `token, email, password, password_confirmation` |
+| `POST /forgot-password` | publik | Body: `email`. Kirim link atur ulang password; jawaban sama walau email tidak terdaftar. 5/menit per email. **503** bila email belum aktif |
+| `POST /reset-password` | publik | Body: `token, email, password, password_confirmation`. Link berlaku 60 menit dan sekali pakai; semua sesi lama dicabut. **422** bila link tidak sah |
 
 ### 3.2 Pengajuan — pemohon (role `applicant`)
 | Method & Path | Keterangan |
@@ -122,8 +122,8 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 > **Pembuatan otomatis:** setiap transisi status pengajuan membuat notifikasi
 > database — `submitted`/`resubmitted` dikirim ke **seluruh admin**, transisi
 > lain dikirim ke **pemilik pengajuan** (termasuk catatan revisi/alasan
-> penolakan dan nomor ISBN yang dicatat). Kanal email tidak diaktifkan secara
-> default; notifikasi dasbor adalah fitur inti.
+> penolakan dan nomor ISBN yang dicatat). Email menyusul lewat antrean
+> bila `MAIL_MAILER=brevo`, kecuali untuk `draft` dan `under_review`.
 
 ### 3.4 Admin — role `admin`/`super_admin`
 | Method & Path | Keterangan |

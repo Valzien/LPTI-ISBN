@@ -98,7 +98,8 @@ python smoke_tahap8_frontend.py      # halaman, proteksi route, header keamanan
   test membuktikan tidak ada sampingan (histori/notifikasi) saat transisi ditolak.
 - Nomor pengajuan (`LPTI-ISBN-<tahun>-<urut>`) dibuat sistem di dalam transaksi
   dan **bukan** nomor ISBN.
-- Email tidak diaktifkan; notifikasi berjalan sepenuhnya lewat kanal database.
+- Email dikirim lewat antrean; kegagalannya tidak menggagalkan perubahan status
+  maupun notifikasi dasbor (`EmailTest`).
 
 ## 5. Interpretasi hasil
 

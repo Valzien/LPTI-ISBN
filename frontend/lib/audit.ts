@@ -10,6 +10,7 @@ const LABEL_AKSI: Record<string, string> = {
   "user.registered": "Registrasi akun",
   "user.login": "Masuk",
   "user.logout": "Keluar",
+  "user.password_reset": "Password diatur ulang",
   "user.profile_updated": "Profil diperbarui",
   "user.created": "Akun dibuat admin",
   "user.updated": "Akun diperbarui",

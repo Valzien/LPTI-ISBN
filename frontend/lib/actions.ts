@@ -120,6 +120,69 @@ export async function loginAction(
   return EMPTY_STATE;
 }
 
+/** Server Action: minta link atur ulang password lewat email. */
+export async function forgotPasswordAction(
+  _prevState: AuthFormState | null,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const email = formData.get("email")?.toString().trim() ?? "";
+
+  if (!email) {
+    return { ...EMPTY_STATE, fieldErrors: { email: ["Email wajib diisi."] } };
+  }
+
+  try {
+    await apiFetch("/api/v1/forgot-password", {
+      method: "POST",
+      body: { email },
+      auth: false,
+    });
+
+    return { ok: true, message: "" };
+  } catch (error) {
+    const err = error as { message?: string; errors?: Record<string, string[]> };
+
+    return {
+      ...EMPTY_STATE,
+      message: err.errors ? "" : err.message || "Terjadi kesalahan. Coba lagi, ya.",
+      fieldErrors: err.errors,
+    };
+  }
+}
+
+/** Server Action: simpan password baru memakai token dari email. */
+export async function resetPasswordAction(
+  _prevState: AuthFormState | null,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const ambil = (nama: string) => formData.get(nama)?.toString() ?? "";
+
+  try {
+    await apiFetch("/api/v1/reset-password", {
+      method: "POST",
+      body: {
+        token: ambil("token"),
+        email: ambil("email"),
+        password: ambil("password"),
+        password_confirmation: ambil("password_confirmation"),
+      },
+      auth: false,
+    });
+  } catch (error) {
+    const err = error as { message?: string; errors?: Record<string, string[]> };
+
+    return {
+      ...EMPTY_STATE,
+      message: err.message || "Terjadi kesalahan. Coba lagi, ya.",
+      fieldErrors: err.errors,
+    };
+  }
+
+  // Semua sesi lama sudah dicabut backend, termasuk di browser ini.
+  await hapusCookieSesi();
+  redirect("/masuk?reset=1");
+}
+
 interface RegisterPayload {
   name: string;
   email: string;

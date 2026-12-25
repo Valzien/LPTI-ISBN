@@ -4,7 +4,7 @@ import { IsbnMark } from "@/components/isbn-mark";
 
 /**
  * Kerangka halaman akun netral: tanpa header/nav area.
- * Dipakai hanya untuk masuk dan daftar.
+ * Dipakai untuk masuk, daftar, dan atur ulang password.
  */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (

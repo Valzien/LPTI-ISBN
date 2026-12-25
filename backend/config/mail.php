@@ -17,6 +17,12 @@ return [
     'default' => env('MAIL_MAILER', 'log'),
 
     /*
+    | Di produksi mailer "log" berarti email belum disiapkan: jangan kirim apa
+    | pun, supaya link atur ulang password tidak tertulis di log.
+    */
+    'active' => env('APP_ENV', 'production') !== 'production' || env('MAIL_MAILER', 'log') !== 'log',
+
+    /*
     |--------------------------------------------------------------------------
     | Mailer Configurations
     |--------------------------------------------------------------------------
@@ -63,6 +69,11 @@ return [
 
         'resend' => [
             'transport' => 'resend',
+        ],
+
+        // Lewat API HTTPS: Render gratis memblokir port SMTP.
+        'brevo' => [
+            'transport' => 'brevo',
         ],
 
         'sendmail' => [

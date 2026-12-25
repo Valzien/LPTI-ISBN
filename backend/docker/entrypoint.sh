@@ -63,9 +63,16 @@ php artisan store:expire-orders
 # Uji penyimpanan dokumen; hasilnya terlihat di log dan tidak menghentikan boot.
 php artisan documents:check || true
 
-# Worker antrean ringan di latar belakang. Notifikasi in-app tersimpan langsung
-# ke database; worker disiapkan agar tugas antrean tidak menumpuk bila fitur
-# berbasis tugas ditambahkan kelak (lihat docs/DEPLOYMENT.md §2.5).
-php artisan queue:work --tries=3 --timeout=90 &
+# Periksa layanan email (tanpa mengirim); tidak menghentikan boot.
+php artisan mail:check || true
+
+# Worker antrean di latar belakang: mengirim email. Diulang bila berhenti
+# (mis. koneksi database putus) supaya email tidak menumpuk.
+(
+    while true; do
+        php artisan queue:work --tries=3 --timeout=90 --max-time=3600 || true
+        sleep 5
+    done
+) &
 
 exec php artisan serve --host=0.0.0.0 --port="${PORT:-8000}"

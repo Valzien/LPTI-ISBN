@@ -239,8 +239,9 @@ flowchart LR
 | `submitted`, `resubmitted` | semua pengguna ber-role `admin` dan `super_admin` |
 | `under_review`, `needs_revision`, `approved_for_processing`, `submitted_to_perpusnas`, `rejected`, `isbn_assigned` | pemohon pemilik pengajuan |
 
-Notifikasi disimpan di tabel `notifications` (in-app); email sengaja belum aktif
-(`MAIL_MAILER=log`).
+Notifikasi disimpan di tabel `notifications` (in-app); email
+dikirim lewat antrean bila `MAIL_MAILER=brevo`, kecuali untuk status Draft dan
+Dalam Verifikasi.
 
 ---
 
