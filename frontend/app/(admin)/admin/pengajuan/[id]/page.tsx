@@ -5,7 +5,7 @@ import {
   AdminPageHeader,
   Panel,
 } from "@/components/admin/admin-ui";
-import { DocumentReviewCard } from "@/components/admin/document-review-card";
+import { DocumentViewer } from "@/components/admin/document-viewer";
 import { VerificationPanel } from "@/components/admin/verification-panel";
 import { VerificationWizard } from "@/components/admin/verification-wizard";
 import { StatusBadge } from "@/components/status-badge";
@@ -94,6 +94,9 @@ export default async function DetailVerifikasiAdminPage({
   const documents = submission.documents ?? [];
   const histories = submission.status_histories ?? [];
   const pemohon = submission.user ?? null;
+  const belumDiperiksa = ["draft", "submitted", "resubmitted"].includes(
+    submission.status,
+  );
 
   const dataBuku = (
     <>
@@ -230,23 +233,21 @@ export default async function DetailVerifikasiAdminPage({
 
           <Panel
             title="Dokumen persyaratan"
-            description="Unduhan dokumen bersifat privat dan tercatat dalam log audit. Hasil pemeriksaan diisi saat verifikasi berjalan."
+            description="Unduhan dokumen bersifat privat dan tercatat dalam log audit."
           >
-            {documents.length === 0 ? (
+            {belumDiperiksa ? (
+              <p className="text-sm text-muted-foreground">
+                Dokumen ditampilkan satu per satu setelah verifikasi dimulai.
+              </p>
+            ) : documents.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Belum ada dokumen yang diunggah untuk pengajuan ini.
               </p>
             ) : (
-              <div className="space-y-3">
-                {documents.map((doc) => (
-                  <DocumentReviewCard
-                    key={doc.id}
-                    document={doc}
-                    submissionId={submission.id}
-                    bisaDiperiksa={false}
-                  />
-                ))}
-              </div>
+              <DocumentViewer
+                submissionId={submission.id}
+                documents={documents}
+              />
             )}
           </Panel>
         </>
