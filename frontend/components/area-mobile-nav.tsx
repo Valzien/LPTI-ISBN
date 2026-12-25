@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LogIn, Menu, ShoppingCart } from "lucide-react";
+import { ArrowRight, LogIn, Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -24,9 +24,6 @@ interface AreaMobileNavProps {
   primaryAction?: { href: string; label: string };
   /** Tombol akun (mis. Masuk atau Dashboard). */
   secondaryAction?: { href: string; label: string };
-  /** Bila diisi, tampilkan pintasan keranjang di dalam sheet. */
-  cartHref?: string;
-  cartCount?: number;
 }
 
 /** Menu seluler milik satu area — tautan dan aksi tidak dicampur antar-area. */
@@ -36,8 +33,6 @@ export function AreaMobileNav({
   description,
   primaryAction,
   secondaryAction,
-  cartHref,
-  cartCount,
 }: AreaMobileNavProps) {
   const [open, setOpen] = useState(false);
   const tutup = () => setOpen(false);
@@ -71,29 +66,6 @@ export function AreaMobileNav({
           />
 
           <div className="space-y-2">
-            {cartHref ? (
-              <Button
-                variant="outline"
-                size="cta"
-                className="w-full justify-start"
-                render={
-                  <Link
-                    href={cartHref}
-                    onClick={tutup}
-                    aria-label={`Keranjang belanja, ${cartCount ?? 0} buku`}
-                  />
-                }
-              >
-                <ShoppingCart />
-                Keranjang
-                {(cartCount ?? 0) > 0 ? (
-                  <span className="ml-auto font-mono text-xs tabular-nums">
-                    {cartCount}
-                  </span>
-                ) : null}
-              </Button>
-            ) : null}
-
             {secondaryAction ? (
               <Button
                 variant="outline"

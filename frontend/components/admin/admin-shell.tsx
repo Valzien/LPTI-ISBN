@@ -1,16 +1,15 @@
 "use client";
 
-import { Bell, BookOpen, LogOut, Menu, Store } from "lucide-react";
+import { Bell, LogOut, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import {
-  ADMIN_ISBN_NAV_ITEMS,
-  ADMIN_STORE_NAV_ITEMS,
+  ADMIN_NAV_ITEMS,
   type NavItem,
 } from "@/components/dashboard/nav-links";
-import { PressMark } from "@/components/press-mark";
+import { IsbnMark } from "@/components/isbn-mark";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -31,33 +30,11 @@ interface AdminShellProps {
   children: React.ReactNode;
 }
 
-interface Workspace {
-  id: "isbn" | "store";
-  name: string;
-  description: string;
-  href: string;
-  items: NavItem[];
-  icon: typeof BookOpen;
-}
-
-const WORKSPACES: Workspace[] = [
-  {
-    id: "isbn",
-    name: "Layanan ISBN",
-    description: "Pendaftaran dan verifikasi ISBN.",
-    href: "/admin",
-    items: ADMIN_ISBN_NAV_ITEMS,
-    icon: BookOpen,
-  },
-  {
-    id: "store",
-    name: "Toko Unpam Press",
-    description: "Produk, pesanan, dan penjualan.",
-    href: "/admin/toko",
-    items: ADMIN_STORE_NAV_ITEMS,
-    icon: Store,
-  },
-];
+const AREA: { name: string; href: string; items: NavItem[] } = {
+  name: "Layanan ISBN",
+  href: "/admin",
+  items: ADMIN_NAV_ITEMS,
+};
 
 function inisialNama(nama: string): string {
   return nama
@@ -76,18 +53,12 @@ function itemAktif(pathname: string, item: NavItem): boolean {
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-function workspaceAktif(pathname: string): Workspace {
-  return pathname === "/admin/toko" || pathname.startsWith("/admin/toko/")
-    ? WORKSPACES[1]
-    : WORKSPACES[0];
-}
-
 /** Item terpanjang yang cocok — dipakai untuk jejak lokasi di topbar. */
-function labelHalaman(workspace: Workspace, pathname: string): string {
-  let hasil = workspace.name;
+function labelHalaman(pathname: string): string {
+  let hasil = AREA.name;
   let panjang = 0;
 
-  for (const item of workspace.items) {
+  for (const item of AREA.items) {
     if (itemAktif(pathname, item) && item.href.length > panjang) {
       hasil = item.label;
       panjang = item.href.length;
@@ -103,38 +74,36 @@ function Lockup() {
       href="/"
       className="flex items-center gap-2.5 rounded-md text-sm font-semibold"
     >
-      <PressMark className="size-7 shrink-0" />
+      <IsbnMark className="size-7 shrink-0" />
       <span className="flex flex-col leading-tight">
         <span className="text-sm font-semibold tracking-[-0.01em]">
           LPTI-ISBN
         </span>
         <span className="text-[0.6875rem] font-normal text-muted-foreground">
-          Unpam Press
+          Layanan ISBN
         </span>
       </span>
     </Link>
   );
 }
 
-function WorkspaceNav({
-  workspace,
+function AreaNav({
   pathname,
   onNavigate,
 }: {
-  workspace: Workspace;
   pathname: string;
   onNavigate?: () => void;
 }) {
   return (
     <nav
-      aria-label={workspace.name}
+      aria-label={AREA.name}
       className="flex-1 overflow-y-auto px-3 py-4"
     >
       <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
-        {workspace.name}
+        {AREA.name}
       </p>
       <ul className="space-y-0.5">
-        {workspace.items.map(({ href, label, icon: Icon, exact }) => {
+        {AREA.items.map(({ href, label, icon: Icon, exact }) => {
           const active = itemAktif(pathname, {
             href,
             label,
@@ -163,49 +132,6 @@ function WorkspaceNav({
         })}
       </ul>
     </nav>
-  );
-}
-
-function WorkspaceSwitch({
-  pathname,
-  onNavigate,
-}: {
-  pathname: string;
-  onNavigate?: () => void;
-}) {
-  const current = workspaceAktif(pathname);
-
-  return (
-    <div className="border-t border-border p-3">
-      <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
-        Pindah area
-      </p>
-      <ul className="space-y-0.5">
-        {WORKSPACES.map((workspace) => {
-          const active = workspace.id === current.id;
-          const Icon = workspace.icon;
-
-          return (
-            <li key={workspace.id}>
-              <Link
-                href={workspace.href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors",
-                  active
-                    ? "bg-muted font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                <Icon className="size-4 shrink-0" />
-                <span className="min-w-0 truncate">{workspace.name}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 }
 
@@ -244,11 +170,9 @@ function UserBlock({ user }: { user: User }) {
 }
 
 function AdminMobileNav({
-  workspace,
   pathname,
   user,
 }: {
-  workspace: Workspace;
   pathname: string;
   user: User;
 }) {
@@ -276,17 +200,12 @@ function AdminMobileNav({
         <SheetHeader className="border-b border-border px-4 py-3">
           <SheetTitle className="sr-only">Navigasi admin</SheetTitle>
           <SheetDescription className="sr-only">
-            Menu {workspace.name} dan area lainnya.
+            Menu {AREA.name}.
           </SheetDescription>
           <Lockup />
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col">
-          <WorkspaceNav
-            workspace={workspace}
-            pathname={pathname}
-            onNavigate={tutup}
-          />
-          <WorkspaceSwitch pathname={pathname} onNavigate={tutup} />
+          <AreaNav pathname={pathname} onNavigate={tutup} />
           <UserBlock user={user} />
         </div>
       </SheetContent>
@@ -295,14 +214,11 @@ function AdminMobileNav({
 }
 
 /**
- * Kerangka area admin dengan dua area terpisah:
- * Layanan ISBN dan Toko Unpam Press.
- * Navigasi mengikuti pathname; perpindahan area lewat tautan eksplisit.
+ * Kerangka area admin Layanan ISBN.
  */
 export function AdminShell({ user, unread, children }: AdminShellProps) {
   const pathname = usePathname() || "/admin";
-  const workspace = workspaceAktif(pathname);
-  const halaman = labelHalaman(workspace, pathname);
+  const halaman = labelHalaman(pathname);
 
   return (
     <div className="min-h-screen bg-paper">
@@ -310,19 +226,14 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
         <div className="flex h-14 items-center border-b border-border px-4">
           <Lockup />
         </div>
-        <WorkspaceNav workspace={workspace} pathname={pathname} />
-        <WorkspaceSwitch pathname={pathname} />
+        <AreaNav pathname={pathname} />
         <UserBlock user={user} />
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-[17rem]">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-sheet/95 px-4 backdrop-blur md:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <AdminMobileNav
-              workspace={workspace}
-              pathname={pathname}
-              user={user}
-            />
+            <AdminMobileNav pathname={pathname} user={user} />
             <div className="lg:hidden">
               <Lockup />
             </div>
@@ -331,10 +242,10 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
               className="hidden min-w-0 items-center gap-1.5 text-sm lg:flex"
             >
               <Link
-                href={workspace.href}
+                href={AREA.href}
                 className="text-muted-foreground transition-colors hover:text-foreground"
               >
-                {workspace.name}
+                {AREA.name}
               </Link>
               <span aria-hidden className="text-border">
                 /
@@ -346,14 +257,6 @@ export function AdminShell({ user, unread, children }: AdminShellProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="hidden h-8 px-3 sm:inline-flex"
-              render={<Link href="/toko" />}
-            >
-              Lihat toko
-            </Button>
             <Link
               href="/admin/notifikasi"
               aria-label={

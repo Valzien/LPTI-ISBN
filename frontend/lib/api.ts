@@ -43,21 +43,8 @@ interface ApiFetchOptions {
   formData?: FormData;
   /** Sertakan token Bearer dari cookie. Default: true. */
   auth?: boolean;
-  /** Header tambahan, mis. `X-Cart-Token` untuk keranjang tamu toko. */
+  /** Header tambahan, bila endpoint membutuhkannya. */
   headers?: Record<string, string>;
-}
-
-/** URL absolut aset backend (cover produk, dsb.) dari path relatif API. */
-export function apiAssetUrl(path: string | null | undefined): string | null {
-  if (!path) {
-    return null;
-  }
-
-  if (/^https?:\/\//i.test(path)) {
-    return path;
-  }
-
-  return `${API_URL}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
 /** Membaca token sesi dari cookie httpOnly (sisi server saja). */

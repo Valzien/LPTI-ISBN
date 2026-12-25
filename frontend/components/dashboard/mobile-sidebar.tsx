@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DashboardNavLinks } from "@/components/dashboard/nav-links";
-import { PressMark } from "@/components/press-mark";
+import { IsbnMark } from "@/components/isbn-mark";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,7 +57,7 @@ export function MobileSidebar({ variant, user }: MobileSidebarProps) {
       <SheetContent side="left" className="w-72 gap-0 p-0 sm:max-w-none">
         <SheetHeader className="border-b">
           <SheetTitle className="flex items-center gap-2.5 text-sm font-semibold">
-            <PressMark className="size-7" />
+            <IsbnMark className="size-7" />
             LPTI-ISBN
           </SheetTitle>
           <SheetDescription className="sr-only">

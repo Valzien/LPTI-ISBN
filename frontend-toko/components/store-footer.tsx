@@ -87,12 +87,6 @@ export async function StoreFooter() {
           <p className="text-xs text-muted-foreground">
             © 2026 Unpam Press. Harga dan stok mengikuti data toko.
           </p>
-          <Link
-            href="/isbn"
-            className="inline-flex min-h-9 items-center text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Layanan ISBN ↗
-          </Link>
         </div>
       </div>
     </footer>

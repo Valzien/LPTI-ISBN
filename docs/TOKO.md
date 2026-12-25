@@ -8,6 +8,19 @@ cukup detail untuk langsung dieksekusi, tapi belum mengubah kode apa pun.
 > Backend + frontend toko sudah berjalan dan teruji; belum di-push/deploy ke produksi.
 > Modul ISBN Tahap 1–9 tetap seperti semula.
 
+> **Pemisahan web (Des 2026):** antarmuka toko pindah ke `frontend-toko/` dan
+> akan memakai domain sendiri; `frontend/` khusus ISBN. Tidak ada lagi halaman
+> gerbang bersama. API toko mati secara bawaan (`STORE_ENABLED=false`) sampai
+> toko dilanjutkan. Bagian "landing dua pilar" di bawah tinggal catatan sejarah.
+>
+> **Harus dibereskan sebelum toko dirilis:**
+>
+> 1. Stok bisa dikembalikan dua kali bila pembatalan dan kedaluwarsa berjalan
+>    bersamaan (`OrderStatusService::apply()` tidak mengunci baris pesanan).
+> 2. Pesanan langsung kedaluwarsa bila bukti ditolak setelah batas bayar lewat.
+> 3. Notifikasi ISBN dan toko masih tercampur di endpoint `/notifications`.
+> 4. Peran `admin` masih mencakup ISBN dan toko sekaligus.
+
 ---
 
 ## 1. Keputusan yang sudah disepakati

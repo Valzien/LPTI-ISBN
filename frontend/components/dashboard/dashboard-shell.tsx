@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { MobileSidebar } from "@/components/dashboard/mobile-sidebar";
 import { DashboardNavLinks } from "@/components/dashboard/nav-links";
-import { PressMark } from "@/components/press-mark";
+import { IsbnMark } from "@/components/isbn-mark";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { logoutAction } from "@/lib/actions";
@@ -31,7 +31,7 @@ function Lockup({ href }: { href: string }) {
       href={href}
       className="flex items-center gap-2.5 text-sm font-semibold"
     >
-      <PressMark className="size-7 shrink-0" />
+      <IsbnMark className="size-7 shrink-0" />
       <span className="flex flex-col leading-tight">
         <span className="text-sm font-semibold tracking-[-0.01em]">
           LPTI-ISBN
@@ -55,7 +55,7 @@ export async function DashboardShell({
   children,
 }: DashboardShellProps) {
   const areaLabel = variant === "admin" ? "Admin" : "Area pemohon";
-  const homeHref = variant === "admin" ? "/admin" : "/isbn";
+  const homeHref = variant === "admin" ? "/admin" : "/";
   const notifHref =
     variant === "admin" ? "/admin/notifikasi" : "/isbn/notifikasi";
   const loginHref =

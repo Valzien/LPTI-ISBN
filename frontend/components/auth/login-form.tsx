@@ -29,7 +29,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       <CardHeader>
         <CardTitle className="text-xl">Masuk</CardTitle>
         <CardDescription>
-          Masuk ke akun LPTI-ISBN atau Toko Unpam Press.
+          Masuk ke akun LPTI-ISBN untuk mengelola pengajuanmu.
         </CardDescription>
       </CardHeader>
       <CardContent>

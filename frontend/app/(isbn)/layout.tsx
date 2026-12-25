@@ -3,7 +3,6 @@ import { IsbnHeader } from "@/components/isbn-header";
 
 /**
  * Layout area publik Layanan ISBN.
- * Navigasi dan footer milik ISBN saja — tidak ada katalog atau keranjang.
  */
 export default function IsbnLayout({
   children,

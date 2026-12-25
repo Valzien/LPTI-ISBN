@@ -8,11 +8,7 @@ import {
   FileText,
   LayoutDashboard,
   type LucideIcon,
-  Package,
   ScrollText,
-  ShoppingBag,
-  Store,
-  Truck,
   User,
   UserRound,
   Users,
@@ -41,10 +37,9 @@ export const PEMOHON_NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * Item navigasi Layanan ISBN — hanya alur pendaftaran dan verifikasi ISBN.
- * Toko punya daftar sendiri di ADMIN_STORE_NAV_ITEMS.
+ * Item navigasi admin — alur pendaftaran dan verifikasi ISBN.
  */
-export const ADMIN_ISBN_NAV_ITEMS: NavItem[] = [
+export const ADMIN_NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Ringkasan", icon: LayoutDashboard, exact: true },
   { href: "/admin/pengajuan", label: "Pengajuan ISBN", icon: ClipboardCheck },
   { href: "/admin/pemohon", label: "Daftar Pemohon", icon: UserRound },
@@ -53,16 +48,6 @@ export const ADMIN_ISBN_NAV_ITEMS: NavItem[] = [
   { href: "/admin/pengguna", label: "Pengguna", icon: Users },
   { href: "/admin/audit", label: "Log Audit", icon: ScrollText },
   { href: "/admin/notifikasi", label: "Notifikasi", icon: Bell },
-  { href: "/admin/profil", label: "Profil Saya", icon: User },
-];
-
-/** Item navigasi Toko Unpam Press — terpisah dari Layanan ISBN. */
-export const ADMIN_STORE_NAV_ITEMS: NavItem[] = [
-  { href: "/admin/toko", label: "Ringkasan Toko", icon: Store, exact: true },
-  { href: "/admin/toko/produk", label: "Produk", icon: Package },
-  { href: "/admin/toko/pesanan", label: "Pesanan", icon: ShoppingBag },
-  { href: "/admin/toko/ongkir", label: "Zona Ongkir", icon: Truck },
-  { href: "/admin/toko/laporan", label: "Laporan Penjualan", icon: FileBarChart },
   { href: "/admin/profil", label: "Profil Saya", icon: User },
 ];
 
@@ -77,7 +62,7 @@ export function DashboardNavLinks({
   variant,
   onNavigate,
 }: DashboardNavLinksProps) {
-  const items = variant === "admin" ? ADMIN_ISBN_NAV_ITEMS : PEMOHON_NAV_ITEMS;
+  const items = variant === "admin" ? ADMIN_NAV_ITEMS : PEMOHON_NAV_ITEMS;
 
   return (
     <ul className="flex flex-col gap-1">

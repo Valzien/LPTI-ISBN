@@ -1,0 +1,209 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  /* Font dari next/font (app/layout.tsx). Archivo membawa teks dan judul;
+     Geist Mono hanya untuk kode, nomor pesanan, dan angka. */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    Consolas, "Liberation Mono", monospace;
+  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-press-blue: var(--press-blue);
+  --color-press-red: var(--press-red);
+  --color-press-line: var(--press-line);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Netral institusional: permukaan putih, garis rambut dingin, satu aksen
+     biru Unpam. Merah hanya untuk kesalahan dan tindakan merusak. */
+  --paper: oklch(0.977 0.003 255);
+  --sheet: oklch(1 0 0);
+  --ink: oklch(0.235 0.016 260);
+  --press-blue: oklch(0.51 0.15 255);
+  --press-red: oklch(0.51 0.19 27);
+  --press-line: oklch(0.905 0.006 255);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--press-blue);
+  --primary-foreground: oklch(0.99 0.002 255);
+  --secondary: oklch(0.955 0.006 255);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.962 0.005 255);
+  --muted-foreground: oklch(0.485 0.013 260);
+  --accent: oklch(0.955 0.02 250);
+  --accent-foreground: oklch(0.36 0.09 255);
+  --destructive: var(--press-red);
+  --border: var(--press-line);
+  --input: oklch(0.64 0.01 255);
+  --ring: var(--press-blue);
+  --chart-1: var(--press-blue);
+  --chart-2: oklch(0.62 0.1 255);
+  --chart-3: oklch(0.52 0.012 260);
+  --chart-4: oklch(0.74 0.07 250);
+  --chart-5: oklch(0.82 0.035 255);
+  --radius: 0.375rem;
+  --sidebar: var(--sheet);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--press-blue);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: oklch(0.955 0.015 253);
+  --sidebar-accent-foreground: var(--press-blue);
+  --sidebar-border: var(--press-line);
+  --sidebar-ring: var(--press-blue);
+}
+
+.dark {
+  --paper: oklch(0.185 0.006 260);
+  --sheet: oklch(0.23 0.007 260);
+  --ink: oklch(0.95 0.004 250);
+  --press-blue: oklch(0.72 0.12 250);
+  --press-red: oklch(0.7 0.16 25);
+  --press-line: oklch(0.33 0.008 260);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--press-blue);
+  --primary-foreground: oklch(0.16 0.01 260);
+  --secondary: oklch(0.28 0.008 260);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.27 0.008 260);
+  --muted-foreground: oklch(0.74 0.01 255);
+  --accent: oklch(0.3 0.03 255);
+  --accent-foreground: oklch(0.85 0.06 250);
+  --destructive: var(--press-red);
+  --border: var(--press-line);
+  --input: oklch(0.45 0.01 260);
+  --ring: var(--press-blue);
+  --chart-1: var(--press-blue);
+  --chart-2: oklch(0.6 0.1 255);
+  --chart-3: oklch(0.82 0.01 255);
+  --chart-4: oklch(0.55 0.07 250);
+  --chart-5: oklch(0.42 0.04 255);
+  --sidebar: var(--sheet);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--press-blue);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: oklch(0.29 0.025 255);
+  --sidebar-accent-foreground: oklch(0.85 0.06 250);
+  --sidebar-border: var(--press-line);
+  --sidebar-ring: var(--press-blue);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--press-blue) 22%, white);
+    color: var(--ink);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline-color: var(--press-blue);
+  }
+}
+
+@layer utilities {
+  .rise-in {
+    animation: rise-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .rise-in-delay {
+    animation-delay: 90ms;
+  }
+
+  .surface-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--ink) 4%, transparent);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .rise-in-delay {
+    animation: none;
+  }
+}

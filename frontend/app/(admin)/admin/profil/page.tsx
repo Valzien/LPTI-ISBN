@@ -15,7 +15,7 @@ export default async function ProfilAdminPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Profil saya"
-        description="Data akun yang dipakai untuk masuk ke meja ISBN dan studio toko."
+        description="Data akun yang dipakai untuk masuk ke meja ISBN."
       />
 
       <div className="max-w-2xl">

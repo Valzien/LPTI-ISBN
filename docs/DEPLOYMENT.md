@@ -411,6 +411,7 @@ neon deploy           # terapkan policy + refresh .env.local
    | `ADMIN_EMAIL` | email super_admin produksi |
    | `ADMIN_PASSWORD` | password kuat (bukan demo!) |
    | `ADMIN_NAME` | opsional, default `Admin Utama LPTI` |
+   | `STORE_ENABLED` | `false` selama toko ditunda; `true` saat `frontend-toko` dirilis |
    | `STORE_PAYMENT_DRIVER` | `manual` |
    | `STORE_BANK_NAME` | nama bank tujuan transfer |
    | `STORE_BANK_ACCOUNT` | nomor rekening Unpam Press |
@@ -457,6 +458,24 @@ neon deploy           # terapkan policy + refresh .env.local
 5. Karena pola BFF (`docs/OTENTIKASI.md`), browser hanya bicara dengan origin
    Vercel → **tidak perlu CORS** antar domain. Cookie `lpti_isbn_token` otomatis
    `Secure` di produksi (`NODE_ENV=production`).
+
+#### Web toko (saat siap dirilis)
+
+`frontend-toko/` adalah aplikasi Next.js terpisah dengan backend yang sama:
+
+1. Pastikan bug toko yang tercatat di `docs/TOKO.md` sudah ditutup.
+2. Buat project Vercel **kedua** dari repo yang sama, Root Directory
+   `frontend-toko`, dengan `API_URL` yang sama, lalu pasang domain toko.
+3. Set `STORE_ENABLED=true` di Render dan redeploy.
+
+Akun dipakai bersama, tetapi cookie sesi tidak dibagi antar domain, jadi
+pengguna masuk sendiri-sendiri di tiap web. Bila URL `/toko/...` pernah dibuka
+publik di domain ISBN, tambahkan redirect ke domain toko di
+`frontend/next.config.ts`.
+
+Sebelum mematikan API toko di lingkungan yang pernah menerima pesanan, pastikan
+tidak ada pesanan berjalan: pembeli tidak bisa membuka halaman pesanannya
+selama `STORE_ENABLED=false`.
 
 ### 9.6 Catatan perilaku di balik proxy (IP & rate limit)
 

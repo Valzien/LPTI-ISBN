@@ -1,5 +1,5 @@
 /**
- * Tanda LPTI-ISBN × Unpam Press.
+ * Tanda Unpam Press.
  * Kotak biru sederhana dengan buku terbuka — penanda produk, bukan logo
  * resmi institusi mana pun.
  */

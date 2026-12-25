@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureStoreIsEnabled;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsSuperAdmin;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -41,6 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'super_admin' => EnsureUserIsSuperAdmin::class,
+            'store.enabled' => EnsureStoreIsEnabled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

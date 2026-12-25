@@ -17,7 +17,7 @@ export function useFilterPending(): boolean {
 
 interface FilterFormProps
   extends Omit<React.ComponentProps<"form">, "action" | "method"> {
-  /** Path daftar, mis. `/admin/pengajuan` atau `/toko/katalog`. */
+  /** Path daftar, mis. `/admin/pengajuan`. */
   action: string;
 }
 

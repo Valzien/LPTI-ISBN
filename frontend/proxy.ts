@@ -28,7 +28,6 @@ export const config = {
     "/isbn/dashboard/:path*",
     "/isbn/pengajuan/:path*",
     "/isbn/profil/:path*",
-    "/toko/akun/:path*",
     "/admin/:path*",
   ],
 };
