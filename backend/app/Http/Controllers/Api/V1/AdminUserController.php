@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Http\Resources\UserResource;
-use App\Models\SubmissionStatusHistory;
 use App\Models\User;
 use App\Services\ApplicantEraser;
 use App\Services\AuditLogger;
@@ -233,17 +232,6 @@ class AdminUserController extends Controller
         ], [
             'confirm_email.required' => 'Ketik email pemohon untuk konfirmasi.',
         ]);
-
-        // Mantan admin: riwayat pemeriksaannya pada pengajuan orang lain akan
-        // ikut terhapus bila akunnya dihapus.
-        $pernahMemeriksa = SubmissionStatusHistory::query()
-            ->where('actor_user_id', $user->id)
-            ->whereRelation('submission', 'user_id', '!=', $user->id)
-            ->exists();
-
-        if ($pernahMemeriksa) {
-            return $this->failResponse('Akun ini pernah memeriksa pengajuan orang lain sehingga tidak dapat dihapus.', 409);
-        }
 
         $eraser->erase($user, $request->user());
 

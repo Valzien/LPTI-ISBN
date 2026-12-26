@@ -95,20 +95,29 @@ class ApplicantErasureTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
     }
 
-    public function test_former_reviewer_is_not_erased(): void
+    public function test_histories_recorded_by_erased_former_reviewer_are_kept(): void
     {
         $target = $this->applicant();
-        $submission = $this->submissionFor($this->applicant());
-        (new SubmissionStatusHistory)->forceFill([
-            'book_submission_id' => $submission->id,
-            'actor_user_id' => $target->id,
-            'new_status' => SubmissionStatus::UnderReview,
-        ])->save();
+        $history = $this->riwayatOleh($target);
 
         $this->actingAsSuperAdmin();
-        $this->deleteJson("/api/v1/admin/users/{$target->id}/data", ['confirm_email' => $target->email])->assertStatus(409);
+        $this->deleteJson("/api/v1/admin/users/{$target->id}/data", ['confirm_email' => $target->email])->assertNoContent();
 
-        $this->assertDatabaseHas('users', ['id' => $target->id]);
+        $this->assertNull($history->fresh()->actor_user_id);
+    }
+
+    public function test_histories_are_kept_when_admin_account_is_deleted(): void
+    {
+        $admin = $this->admin();
+        $history = $this->riwayatOleh($admin);
+
+        $this->actingAsSuperAdmin();
+        $this->deleteJson("/api/v1/admin/users/{$admin->id}")->assertNoContent();
+
+        $this->assertDatabaseMissing('users', ['id' => $admin->id]);
+        $this->getJson("/api/v1/admin/submissions/{$history->book_submission_id}")
+            ->assertOk()
+            ->assertJsonFragment(['note' => 'Catatan lama', 'actor_name' => 'Akun sudah dihapus']);
     }
 
     public function test_nothing_is_removed_from_database_when_a_file_cannot_be_deleted(): void
@@ -128,6 +137,19 @@ class ApplicantErasureTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $target->id]);
         $this->assertDatabaseCount('submission_documents', 1);
         $this->assertDatabaseMissing('audit_logs', ['action' => 'user.data_erased']);
+    }
+
+    private function riwayatOleh(User $actor): SubmissionStatusHistory
+    {
+        $history = (new SubmissionStatusHistory)->forceFill([
+            'book_submission_id' => $this->submissionFor($this->applicant())->id,
+            'actor_user_id' => $actor->id,
+            'new_status' => SubmissionStatus::UnderReview,
+            'note' => 'Catatan lama',
+        ]);
+        $history->save();
+
+        return $history;
     }
 
     private function unggah(User $owner, $submission): string
