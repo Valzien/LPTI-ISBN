@@ -21,7 +21,7 @@ class SubmissionStatusHistoryResource extends JsonResource
             'new_status' => $this->new_status->value,
             'new_status_label' => $this->new_status->label(),
             'note' => $this->note,
-            'actor_name' => $this->actor?->name,
+            'actor_name' => $this->actor_user_id === null ? 'Akun sudah dihapus' : $this->actor?->name,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

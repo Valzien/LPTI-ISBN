@@ -93,7 +93,7 @@ erDiagram
     submission_status_histories {
         bigint id PK
         bigint book_submission_id FK
-        bigint actor_user_id FK "users.id"
+        bigint actor_user_id FK "nullable — jaga riwayat bila akun dihapus"
         string previous_status "nullable (saat pembuatan)"
         string new_status
         text note "nullable"
