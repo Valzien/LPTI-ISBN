@@ -16,6 +16,7 @@ const LABEL_AKSI: Record<string, string> = {
   "user.created": "Akun dibuat admin",
   "user.updated": "Akun diperbarui",
   "user.deleted": "Akun dihapus",
+  "user.data_erased": "Data pemohon dihapus atas permintaan",
   "submission.created": "Pengajuan dibuat",
   "submission.updated": "Pengajuan diperbarui",
   "submission.deleted": "Pengajuan dihapus",

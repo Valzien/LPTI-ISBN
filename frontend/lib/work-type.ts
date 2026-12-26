@@ -16,10 +16,15 @@ export const WORK_TYPES: WorkTypeOption[] = [
   { value: "nonfiction", label: "Buku nonfiksi umum", eligible: true },
   { value: "fiction", label: "Buku fiksi / sastra", eligible: true },
   { value: "other", label: "Buku lain untuk umum", eligible: true },
-  { value: "thesis", label: "Skripsi, tesis, atau disertasi", eligible: false },
+  { value: "thesis", label: "Skripsi, tesis, disertasi, atau tugas akhir", eligible: false },
   { value: "research_report", label: "Laporan penelitian", eligible: false },
-  { value: "practicum_guide", label: "Panduan praktikum", eligible: false },
+  { value: "practicum_guide", label: "Modul atau panduan praktikum", eligible: false },
   { value: "internal_document", label: "Dokumen internal", eligible: false },
+  { value: "diktat", label: "Diktat", eligible: false },
+  { value: "coursework", label: "Tugas kuliah atau laporan KKN", eligible: false },
+  { value: "book_chapter", label: "Satu bab buku (book chapter)", eligible: false },
+  { value: "policy_brief", label: "Policy brief atau policy paper", eligible: false },
+  { value: "periodical", label: "Majalah, jurnal, atau prosiding berkala", eligible: false },
 ];
 
 /** Alasan karya belum bisa diajukan; null bila layak atau belum dijawab. */

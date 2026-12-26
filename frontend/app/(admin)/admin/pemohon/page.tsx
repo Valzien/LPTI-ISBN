@@ -5,6 +5,7 @@ import {
   AdminPageHeader,
   Panel,
 } from "@/components/admin/admin-ui";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FilterForm } from "@/components/ui/filter-form";
 import { FilterSearch } from "@/components/ui/filter-search";
@@ -25,7 +26,7 @@ export default async function DaftarPemohonPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdmin();
+  const user = await requireAdmin();
 
   const sp = await searchParams;
 
@@ -71,6 +72,12 @@ export default async function DaftarPemohonPage({
         description="Seluruh akun pemohon beserta jumlah pengajuan ISBN-nya."
         meta={`${meta.total} pemohon · halaman ${meta.current_page} dari ${meta.last_page}`}
       />
+
+      {ambil("deleted") === "1" ? (
+        <Alert>
+          <AlertDescription>Data pemohon sudah dihapus permanen.</AlertDescription>
+        </Alert>
+      ) : null}
 
       <Panel title="Cari pemohon" bodyClassName="p-3 sm:p-4">
         <FilterForm
@@ -137,17 +144,29 @@ export default async function DaftarPemohonPage({
                     pengajuan
                   </p>
                 </div>
-                <Button
-                  render={
-                    <Link
-                      href={`/admin/pengajuan?q=${encodeURIComponent(pemohon.name)}`}
-                    />
-                  }
-                  variant="outline"
-                  size="sm"
-                >
-                  Lihat pengajuan
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    render={
+                      <Link
+                        href={`/admin/pengajuan?q=${encodeURIComponent(pemohon.name)}`}
+                      />
+                    }
+                    variant="outline"
+                    size="sm"
+                  >
+                    Lihat pengajuan
+                  </Button>
+                  {user.role === "super_admin" ? (
+                    <Button
+                      render={<Link href={`/admin/pemohon/${pemohon.id}/hapus`} />}
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive"
+                    >
+                      Hapus data
+                    </Button>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ul>

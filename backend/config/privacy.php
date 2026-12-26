@@ -7,6 +7,6 @@ return [
     | frontend/app/(isbn)/privasi/page.tsx bila maknanya berubah: semua
     | pemohon akan diminta menyetujui lagi saat membuka areanya.
     */
-    'version' => '2026-12-25',
+    'version' => '2026-12-26',
 
 ];

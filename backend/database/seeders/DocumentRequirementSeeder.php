@@ -6,8 +6,11 @@ use App\Models\DocumentRequirement;
 use Illuminate\Database\Seeder;
 
 /**
- * Contoh daftar persyaratan dokumen — SEMUA nilai bersifat fiktif dan
- * harus disesuaikan admin mengikuti ketentuan resmi yang berlaku.
+ * Daftar awal persyaratan dokumen; admin mengubahnya di /admin/persyaratan.
+ *
+ * Halaman depan, dummy, dan surat keaslian dipakai LPTI untuk mengajukan ke
+ * Perpusnas. KTP dan sinopsis adalah kebutuhan pemeriksaan internal LPTI.
+ * Surat permohonan ISBN dibuat penerbit, bukan diunggah pemohon.
  */
 class DocumentRequirementSeeder extends Seeder
 {
@@ -39,18 +42,25 @@ class DocumentRequirementSeeder extends Seeder
                 'sort_order' => 2,
             ],
             [
-                'name' => 'Sinopsis Buku',
-                'description' => 'Ringkasan isi buku dalam satu hingga dua halaman.',
+                'name' => 'Halaman Depan Buku',
+                'description' => 'Satu PDF berisi halaman judul, balik halaman judul, kata pengantar, dan daftar isi.',
                 'allowed_mime_types' => ['application/pdf'],
                 'is_required' => true,
                 'sort_order' => 3,
             ],
             [
-                'name' => 'Contoh Isi / Sampul Buku',
-                'description' => 'Cuplikan halaman awal dan sampul buku dalam format PDF.',
+                'name' => 'Sinopsis Buku',
+                'description' => 'Ringkasan isi buku dalam satu hingga dua halaman.',
+                'allowed_mime_types' => ['application/pdf'],
+                'is_required' => true,
+                'sort_order' => 4,
+            ],
+            [
+                'name' => 'Dummy Buku',
+                'description' => 'Sampul dan isi buku siap terbit dalam satu PDF. Kompres bila lebih dari 4 MB.',
                 'allowed_mime_types' => ['application/pdf'],
                 'is_required' => false,
-                'sort_order' => 4,
+                'sort_order' => 5,
             ],
         ];
 

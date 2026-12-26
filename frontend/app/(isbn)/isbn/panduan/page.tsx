@@ -15,11 +15,12 @@ import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/session";
 import type { SubmissionStatus } from "@/lib/types";
 import { STATUS_ORDER } from "@/lib/status";
+import { WORK_TYPES } from "@/lib/work-type";
 
 const LANGKAH = [
   {
     judul: "Daftar akun pemohon",
-    isi: "Buat akun dengan data diri yang valid, lalu tunggu verifikasi admin.",
+    isi: "Buat akun dengan data diri yang benar. Akun langsung bisa dipakai.",
     icon: UserPlus,
   },
   {
@@ -39,28 +40,36 @@ const LANGKAH = [
   },
 ];
 
-/**
- * DATA CONTOH (preview Tahap 3) — daftar riil dikelola admin lewat API
- * dan dapat berubah sewaktu-waktu (master prompt §Persyaratan Dokumen).
- */
-const PERSYARATAN_CONTOH = [
+/** Gambaran umum; daftar yang berlaku diatur admin di /admin/persyaratan. */
+const DOKUMEN = [
   {
-    nama: "KTP Penulis / Surat Keterangan Penerbit",
+    nama: "KTP penulis atau surat keterangan penerbit",
     ket: "Identitas pemohon dalam satu berkas PDF atau foto.",
+    wajib: true,
   },
   {
-    nama: "Surat Pernyataan Keaslian Naskah",
-    ket: "Ditandatangani penulis atau penerbit yang bertanggung jawab.",
+    nama: "Surat pernyataan keaslian naskah",
+    ket: "Bermeterai dan ditandatangani penulis atau penerbit.",
+    wajib: true,
   },
   {
-    nama: "Sinopsis Buku",
-    ket: "Ringkasan isi buku, kurang lebih satu halaman.",
+    nama: "Halaman depan buku",
+    ket: "Halaman judul, balik halaman judul, kata pengantar, dan daftar isi dalam satu PDF.",
+    wajib: true,
   },
   {
-    nama: "Contoh Isi / Sampul Buku",
-    ket: "Beberapa halaman awal naskah dan desain sampul.",
+    nama: "Sinopsis buku",
+    ket: "Ringkasan isi buku, satu sampai dua halaman.",
+    wajib: true,
+  },
+  {
+    nama: "Dummy buku",
+    ket: "Sampul dan isi buku yang siap terbit dalam satu PDF.",
+    wajib: false,
   },
 ];
+
+const TIDAK_DAPAT_ISBN = WORK_TYPES.filter((jenis) => !jenis.eligible);
 
 const PENJELASAN_STATUS: Record<SubmissionStatus, string> = {
   draft: "Pengajuan sedang disiapkan dan belum dikirim.",
@@ -208,19 +217,11 @@ export default async function AjukanIsbnPage() {
           <JudulSeksi
             eyebrow="Persyaratan dokumen"
             judul="Dokumen yang umumnya disiapkan"
-            deskripsi="Daftar persyaratan bersifat dinamis dan sepenuhnya dikelola oleh admin platform."
+            deskripsi="Daftar pastinya muncul saat kamu mengisi pengajuan dan bisa diperbarui admin."
           />
 
-          <div className="mb-5 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">Data contoh</Badge>
-            <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-              Nama dan ketentuan di bawah ini adalah data sementara untuk
-              pratinjau tampilan dan akan diganti dengan data dari admin.
-            </p>
-          </div>
-
           <div className="grid gap-4 sm:grid-cols-2">
-            {PERSYARATAN_CONTOH.map((syarat) => (
+            {DOKUMEN.map((syarat) => (
               <div
                 key={syarat.nama}
                 className="rounded-lg border border-border bg-card p-5"
@@ -230,7 +231,7 @@ export default async function AjukanIsbnPage() {
                     {syarat.nama}
                   </h3>
                   <Badge variant="outline" className="shrink-0">
-                    Wajib
+                    {syarat.wajib ? "Wajib" : "Opsional"}
                   </Badge>
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
@@ -239,6 +240,21 @@ export default async function AjukanIsbnPage() {
               </div>
             ))}
           </div>
+
+          <div className="mt-8 max-w-3xl">
+            <h3 className="text-base font-semibold">
+              Karya yang tidak dapat ISBN
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              Perpusnas hanya memberi ISBN untuk buku yang disebarluaskan ke
+              umum. Jenis berikut tidak bisa diajukan:
+            </p>
+            <ul className="mt-3 grid list-disc gap-x-8 gap-y-1.5 pl-5 text-sm text-muted-foreground sm:grid-cols-2">
+              {TIDAK_DAPAT_ISBN.map((jenis) => (
+                <li key={jenis.value}>{jenis.label}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -246,7 +262,7 @@ export default async function AjukanIsbnPage() {
         <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:py-16">
           <JudulSeksi
             eyebrow="Pelacakan status"
-            judul="Delapan status resmi untuk setiap pengajuan"
+            judul="Status yang dilalui setiap pengajuan"
             deskripsi="Perubahan status hanya terjadi melalui transisi yang sah dan tercatat dalam histori beserta pelakunya."
           />
           <div className="grid gap-3 sm:grid-cols-2">

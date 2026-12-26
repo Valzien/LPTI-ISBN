@@ -127,6 +127,8 @@ Route::prefix('v1')->group(function () {
             Route::apiResource('users', AdminUserController::class)
                 ->only(['index', 'store', 'show', 'update', 'destroy'])
                 ->middleware('super_admin');
+            Route::delete('users/{user}/data', [AdminUserController::class, 'eraseData'])
+                ->middleware('super_admin');
 
             // ---------------------------------------------------------------
             // Toko Unpam Press — kelola katalog, pesanan, ongkir, laporan.

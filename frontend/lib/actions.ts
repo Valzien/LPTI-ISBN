@@ -1297,6 +1297,38 @@ export async function deleteUserAction(
   return { ok: false, message: "" };
 }
 
+/**
+ * Hapus seluruh data pemohon atas permintaannya (khusus super_admin) —
+ * DELETE /admin/users/{id}/data. Email pemohon diketik ulang sebagai konfirmasi.
+ */
+export async function eraseApplicantAction(
+  _prevState: AdminFormState | null,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const ditolak = await pastikanAdminUtama();
+
+  if (ditolak !== null) {
+    return ditolak;
+  }
+
+  const id = formData.get("id")?.toString() ?? "";
+
+  if (!/^\d+$/.test(id)) {
+    return { ok: false, message: "ID pemohon tidak valid." };
+  }
+
+  try {
+    await apiFetch(`/api/v1/admin/users/${id}/data`, {
+      method: "DELETE",
+      body: { confirm_email: formData.get("confirm_email")?.toString() ?? "" },
+    });
+  } catch (error) {
+    return await stateDariError(error, "Gagal menghapus data pemohon.");
+  }
+
+  redirect("/admin/pemohon?deleted=1");
+}
+
 /* ===========================================================================
  * CRUD persyaratan dokumen (Tahap 7)
  * ========================================================================== */

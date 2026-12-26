@@ -55,6 +55,8 @@ export interface User {
   needs_privacy_consent?: boolean;
   /** Jumlah pengajuan — hanya diisi pada endpoint daftar/detail admin. */
   submissions_count?: number;
+  /** Jumlah pengajuan yang sudah punya nomor ISBN — hanya di detail admin. */
+  isbn_count?: number;
 }
 
 /** Bentuk objek pengajuan buku (kolom book_submissions + turunan resource). */

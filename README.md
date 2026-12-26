@@ -263,14 +263,15 @@ Dibuat oleh `php artisan db:seed`. Semua akun fiktif, **kata sandi: `password`**
 > Jangan menggunakan data pribadi nyata pada seeder. Ganti atau hapus akun demo
 > sebelum produksi (lihat [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)).
 
-Seeder juga membuat empat persyaratan dokumen:
+Seeder juga membuat lima persyaratan dokumen:
 
 | # | Persyaratan | Wajib | Format | Maks |
 |---|---|---|---|---|
 | 1 | KTP Penulis / Surat Keterangan Penerbit | Ya | pdf, jpeg, png | 4 MB |
 | 2 | Surat Pernyataan Keaslian Naskah | Ya | pdf, jpeg, png | 4 MB |
-| 3 | Sinopsis Buku | Ya | pdf | 4 MB |
-| 4 | Contoh Isi / Sampul Buku | Tidak | pdf, jpeg, png | 4 MB |
+| 3 | Halaman Depan Buku | Ya | pdf | 4 MB |
+| 4 | Sinopsis Buku | Ya | pdf | 4 MB |
+| 5 | Dummy Buku | Tidak | pdf | 4 MB |
 
 ---
 

@@ -149,6 +149,7 @@ Rate limiting: `login`, `register`, `forgot-password` memakai limiter ketat
 | `DELETE /admin/document-requirements/{id}` | `204` sukses; **409** bila persyaratan sudah dipakai dokumen — nonaktifkan (`is_active=false`) alih-alih menghapus agar riwayat unggahan tetap utuh |
 | `GET /admin/dashboard` | Statistik terhitung dari DB: `total`, `needs_check` (submitted + resubmitted), `under_review`, `needs_revision`, `finished` (isbn_assigned + rejected), `by_status` (9 status), `recent` (10 terbaru, tiap baris menyertakan `user`) |
 | `GET/POST /admin/users`, `GET/PUT/DELETE /admin/users/{id}` | Manajemen akun — **hanya `super_admin`** (middleware + pemeriksaan di FormRequest/controller). `role` tidak pernah mass-assignable. `password` opsional saat `PUT` (kosong = tidak diubah). **403** mengubah role atau menghapus akun sendiri; **409** menghapus akun yang masih memiliki pengajuan atau menghapus admin utama terakhir |
+| `DELETE /admin/users/{id}/data` | Hapus permanen seluruh data pemohon atas permintaannya (akun, pengajuan, berkas) — **hanya `super_admin`**. Body: `confirm_email` harus sama dengan email pemohon (**422**). **409** bila bukan pemohon atau pernah memeriksa pengajuan orang lain; **503** bila ada berkas gagal dihapus (data tetap utuh, bisa diulang); respons `204` |
 
 > **Notifikasi transisi** (lihat §3.3) dipancarkan oleh service transisi
 > tunggal yang sama dengan pencatatan audit, sehingga tidak ada jalur

@@ -46,8 +46,9 @@ const LANGKAH = [
 const PERSYARATAN = [
   "KTP penulis atau surat keterangan penerbit",
   "Surat pernyataan keaslian naskah",
+  "Halaman judul, balik halaman judul, kata pengantar, dan daftar isi",
   "Sinopsis buku",
-  "Contoh isi atau sampul buku",
+  "Dummy buku bila sudah ada",
 ];
 
 const PENJELASAN_STATUS: Record<SubmissionStatus, string> = {

@@ -31,6 +31,10 @@ class UserResource extends JsonResource
                 array_key_exists('submissions_count', $this->resource->getAttributes()),
                 fn () => (int) $this->resource->submissions_count,
             ),
+            'isbn_count' => $this->when(
+                array_key_exists('isbn_count', $this->resource->getAttributes()),
+                fn () => (int) $this->resource->isbn_count,
+            ),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

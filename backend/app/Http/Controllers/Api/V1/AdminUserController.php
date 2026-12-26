@@ -8,7 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Http\Resources\UserResource;
+use App\Models\SubmissionStatusHistory;
 use App\Models\User;
+use App\Services\ApplicantEraser;
 use App\Services\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -98,7 +100,10 @@ class AdminUserController extends Controller
     public function show(User $user): JsonResponse
     {
         return $this->successResponse(
-            new UserResource($user->loadCount('submissions')),
+            new UserResource($user->loadCount([
+                'submissions',
+                'submissions as isbn_count' => fn ($query) => $query->whereNotNull('isbn_number'),
+            ])),
         );
     }
 
@@ -184,7 +189,7 @@ class AdminUserController extends Controller
 
         if ($user->submissions()->exists()) {
             return $this->failResponse(
-                'Akun masih memiliki pengajuan sehingga tidak dapat dihapus.',
+                'Akun masih memiliki pengajuan. Bila pemohon meminta datanya dihapus, pakai Hapus data di Daftar Pemohon.',
                 409,
             );
         }
@@ -194,16 +199,53 @@ class AdminUserController extends Controller
         }
 
         $deletedId = $user->id;
-        $deletedName = $user->name;
+        $deletedName = $user->hasAdminPrivileges() ? $user->name : null;
 
         $user->tokens()->delete();
         $user->notifications()->delete();
         $user->delete();
 
-        AuditLogger::log($request->user(), 'user.deleted', null, [
+        AuditLogger::log($request->user(), 'user.deleted', null, array_filter([
             'deleted_user_id' => $deletedId,
             'deleted_user_name' => $deletedName,
+        ]));
+
+        return response()->noContent();
+    }
+
+    /**
+     * Hapus seluruh data pemohon atas permintaannya (khusus super_admin):
+     * akun, semua pengajuan, dan berkas dokumennya. Email pemohon wajib
+     * diketik ulang karena tindakan ini tidak bisa dibatalkan.
+     */
+    public function eraseData(Request $request, User $user, ApplicantEraser $eraser): JsonResponse|Response
+    {
+        if ($user->hasAdminPrivileges()) {
+            return $this->failResponse('Hanya data akun pemohon yang dapat dihapus lewat permintaan penghapusan.', 409);
+        }
+
+        $request->validate([
+            'confirm_email' => ['bail', 'required', 'string', function (string $attribute, mixed $value, \Closure $fail) use ($user): void {
+                if (mb_strtolower(trim((string) $value)) !== mb_strtolower($user->email)) {
+                    $fail('Email tidak cocok dengan akun pemohon ini.');
+                }
+            }],
+        ], [
+            'confirm_email.required' => 'Ketik email pemohon untuk konfirmasi.',
         ]);
+
+        // Mantan admin: riwayat pemeriksaannya pada pengajuan orang lain akan
+        // ikut terhapus bila akunnya dihapus.
+        $pernahMemeriksa = SubmissionStatusHistory::query()
+            ->where('actor_user_id', $user->id)
+            ->whereRelation('submission', 'user_id', '!=', $user->id)
+            ->exists();
+
+        if ($pernahMemeriksa) {
+            return $this->failResponse('Akun ini pernah memeriksa pengajuan orang lain sehingga tidak dapat dihapus.', 409);
+        }
+
+        $eraser->erase($user, $request->user());
 
         return response()->noContent();
     }

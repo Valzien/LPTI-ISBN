@@ -255,7 +255,7 @@ class AdminUserManagementTest extends TestCase
 
         $this->deleteJson('/api/v1/admin/users/'.$target->id)
             ->assertStatus(409)
-            ->assertJsonPath('message', 'Akun masih memiliki pengajuan sehingga tidak dapat dihapus.');
+            ->assertJsonPath('message', 'Akun masih memiliki pengajuan. Bila pemohon meminta datanya dihapus, pakai Hapus data di Daftar Pemohon.');
 
         $this->assertDatabaseHas('users', ['id' => $target->id]);
     }
