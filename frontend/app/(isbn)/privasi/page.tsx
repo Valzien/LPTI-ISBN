@@ -10,7 +10,7 @@ export const metadata: Metadata = {
  * Bila makna isinya berubah, ubah juga `version` di backend/config/privacy.php
  * supaya pemohon diminta menyetujui versi baru.
  */
-const BERLAKU_SEJAK = "25 Desember 2026";
+const BERLAKU_SEJAK = "26 Desember 2026";
 
 /** Kontak permintaan data. Kosong = arahkan ke admin LPTI. */
 const KONTAK = process.env.PRIVACY_CONTACT_EMAIL;
@@ -72,8 +72,7 @@ export default function PrivasiPage() {
           </li>
           <li>
             <strong>Dokumen:</strong> berkas yang kamu unggah, termasuk KTP
-            atau surat keterangan, surat pernyataan, sinopsis, dan contoh isi
-            buku.
+            atau surat keterangan, surat pernyataan, sinopsis, dan isi buku.
           </li>
           <li>
             <strong>Catatan aktivitas:</strong> waktu masuk, perubahan status,
@@ -125,9 +124,14 @@ export default function PrivasiPage() {
 
       <Bagian judul="Berapa lama disimpan">
         <p>
-          Data tidak dihapus otomatis. Kami menyimpannya selama dibutuhkan untuk
-          memproses pengajuan dan arsip ISBN, atau sampai kamu meminta
-          penghapusan dan permintaan itu bisa dipenuhi.
+          Data dan dokumenmu, termasuk KTP, disimpan pihak kampus sampai kamu
+          meminta penghapusan. Tidak ada penghapusan otomatis.
+        </p>
+        <p>
+          Setelah permintaan dipenuhi, akun, semua pengajuan, dan dokumenmu
+          dihapus permanen dari web ini. Yang tersisa hanya catatan tanpa nama
+          berisi nomor pengajuan dan nomor ISBN. Data yang sudah diteruskan ke
+          Perpusnas tidak ikut terhapus.
         </p>
       </Bagian>
 

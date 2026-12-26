@@ -6,8 +6,8 @@ namespace App\Enums;
  * Jenis karya untuk cek kelayakan ISBN di awal pengajuan.
  *
  * Jenis yang tidak layak mengikuti siaran pers Perpusnas tentang Peraturan
- * Perpusnas 11/2025: laporan penelitian, skripsi/tesis/disertasi, panduan
- * praktikum, dan dokumen internal. Selaraskan dengan frontend/lib/work-type.ts.
+ * Perpusnas 11/2025 dan daftar terbitan perguruan tinggi di halaman Info ISBN
+ * (isbn.perpusnas.go.id). Selaraskan dengan frontend/lib/work-type.ts.
  */
 enum WorkType: string
 {
@@ -20,6 +20,11 @@ enum WorkType: string
     case ResearchReport = 'research_report';
     case PracticumGuide = 'practicum_guide';
     case InternalDocument = 'internal_document';
+    case Diktat = 'diktat';
+    case Coursework = 'coursework';
+    case BookChapter = 'book_chapter';
+    case PolicyBrief = 'policy_brief';
+    case Periodical = 'periodical';
 
     public function label(): string
     {
@@ -29,10 +34,15 @@ enum WorkType: string
             self::Nonfiction => 'Buku nonfiksi umum',
             self::Fiction => 'Buku fiksi / sastra',
             self::Other => 'Buku lain untuk umum',
-            self::Thesis => 'Skripsi, tesis, atau disertasi',
+            self::Thesis => 'Skripsi, tesis, disertasi, atau tugas akhir',
             self::ResearchReport => 'Laporan penelitian',
-            self::PracticumGuide => 'Panduan praktikum',
+            self::PracticumGuide => 'Modul atau panduan praktikum',
             self::InternalDocument => 'Dokumen internal',
+            self::Diktat => 'Diktat',
+            self::Coursework => 'Tugas kuliah atau laporan KKN',
+            self::BookChapter => 'Satu bab buku (book chapter)',
+            self::PolicyBrief => 'Policy brief atau policy paper',
+            self::Periodical => 'Majalah, jurnal, atau prosiding berkala',
         };
     }
 
@@ -43,6 +53,11 @@ enum WorkType: string
             self::ResearchReport,
             self::PracticumGuide,
             self::InternalDocument,
+            self::Diktat,
+            self::Coursework,
+            self::BookChapter,
+            self::PolicyBrief,
+            self::Periodical,
         ], true);
     }
 }

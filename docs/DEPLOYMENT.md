@@ -450,6 +450,9 @@ neon deploy           # terapkan policy + refresh .env.local
    Untuk dokumen, isi `DOCUMENT_DISK=s3` + `AWS_*` ke bucket **privat** pada
    layanan kompatibel S3. Log boot menampilkan hasil `documents:check`.
    Dokumen lama di disk `local` tidak ikut pindah.
+   Di Backblaze, atur **Lifecycle Settings** bucket ke *Keep only the last
+   version*; bawaannya menyimpan semua versi, sehingga berkas yang dihapus dari
+   aplikasi sebenarnya hanya disembunyikan.
    Alternatifnya: instance berbayar + **Persistent Disk** dengan mount path
    `/app/storage/app/private` (entrypoint membuat ulang direktori bila mount
    mengosongkan path tersebut), dan untuk cover produksi gunakan **object

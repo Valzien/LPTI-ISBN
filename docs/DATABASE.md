@@ -186,7 +186,8 @@ Per master prompt §7. Index: `email` unique.
    histori pengajuan lama tetap utuh ketika admin menghapus/menonaktifkan
    sebuah jenis dokumen.
 3. **Soft delete tidak dipakai** untuk MVP; penghapusan hanya berlaku pengajuan
-   berstatus `draft` (hard delete + file dokumen ikut dihapus dari storage).
+   berstatus `draft` (hard delete + file dokumen ikut dihapus dari storage)
+   dan penghapusan data pemohon atas permintaan (`ApplicantEraser`).
 4. **`isbn_source_note`** ditambahkan di luar daftar minimum master prompt
    untuk memenuhi syarat "catatan sumber/rujukan internal" saat status
    `isbn_assigned`.
@@ -199,6 +200,6 @@ Per master prompt §7. Index: `email` unique.
 
 | Seeder | Isi |
 |---|---|
-| `DocumentRequirementSeeder` | Contoh fiktif: KTP/Surat keterangan penulis, Surat pernyataan keaslian naskah, Sinopsis, Contoh/sampul — semua PDF gambar (pdf/jpg/png), 4 MB |
+| `DocumentRequirementSeeder` | Daftar awal: KTP/surat keterangan, surat pernyataan keaslian, halaman depan buku, sinopsis, dummy (opsional); 4 MB |
 | `UserSeeder` | 1 super_admin, 2 admin, 3 pemohon (data dummy faker, password `password`) |
 | `BookSubmissionSeeder` | Contoh pengajuan per status untuk pratinjau dashboard (data fiktif) |

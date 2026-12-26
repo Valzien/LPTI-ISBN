@@ -63,6 +63,7 @@ python smoke_tahap8_frontend.py      # halaman, proteksi route, header keamanan
 | `AdminReportTest` | Ringkasan, filter, ekspor CSV (BOM, privasi kolom), audit ekspor |
 | `AdminAuditLogTest` | Akses admin, filter aksi/aktor/tanggal, paginasi, metadata aman |
 | `AdminUserManagementTest` | Daftar pemohon, CRUD akun super_admin, guard role sendiri & hapus |
+| `ApplicantErasureTest` | Hapus data pemohon atas permintaan: berkas, pengajuan, akun, sisa audit tanpa nama, kegagalan penyimpanan |
 | `AdminDocumentRequirementTest` | CRUD persyaratan, validasi, 409 saat masih dipakai |
 | `Unit\SubmissionStatusTest` | Matriks transisi, `isEditable()`, label Bahasa Indonesia |
 

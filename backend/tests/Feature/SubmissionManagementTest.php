@@ -457,7 +457,7 @@ class SubmissionManagementTest extends TestCase
     {
         $this->actingAsApplicant();
 
-        foreach (['thesis', 'research_report', 'practicum_guide', 'internal_document'] as $type) {
+        foreach (['thesis', 'research_report', 'practicum_guide', 'internal_document', 'diktat', 'coursework', 'book_chapter', 'policy_brief', 'periodical'] as $type) {
             $this->postJson('/api/v1/submissions', $this->validSubmissionPayload(['work_type' => $type]))
                 ->assertUnprocessable()
                 ->assertJsonValidationErrors('work_type');
